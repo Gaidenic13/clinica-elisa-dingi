@@ -44,6 +44,17 @@ const firstSessionArticle = slugFor('primo-colloquio');
 ---
 
 <Base lang={lang} title={h.title} description={h.description} alternates={routes.home} schema={[faqSchema(h.faq)]}>
+  <!-- Sugli schermi larghi la fotografia iniziale del film è la prima cosa che si vede: si chiede subito. -->
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    href="/film/poster.avif"
+    type="image/avif"
+    media="(min-width: 961px)"
+    fetchpriority="high"
+  />
+
   <!-- Apertura: il film e il titolo -->
   <HeroFilm lang={lang} />
 

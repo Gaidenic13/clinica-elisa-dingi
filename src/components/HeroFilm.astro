@@ -52,9 +52,11 @@ const second =
   <div class="stage" data-hero-stage>
     <div class="film" data-hero-film>
       <picture>
+        <source media="(max-width: 960px)" srcset="/film/poster-m.avif" type="image/avif" />
         <source media="(max-width: 960px)" srcset="/film/poster-m.webp" type="image/webp" />
+        <source srcset="/film/poster.avif" type="image/avif" />
         <source srcset="/film/poster.webp" type="image/webp" />
-        <img src="/film/poster.jpg" alt="" width="1600" height="900" fetchpriority="high" decoding="async" />
+        <img src="/film/poster.jpg" alt="" width="1600" height="900" decoding="async" />
       </picture>
       <canvas class="frames" aria-hidden="true" data-hero-frames></canvas>
       <span class="scrim scrim--light" aria-hidden="true" data-hero-light></span>
@@ -158,6 +160,7 @@ const second =
       if (started || still()) return;
       if (navigator.connection && navigator.connection.saveData) return;
       started = true;
+      loadSprites();
       var spec = (wide.matches ? hero.dataset.desktop : hero.dataset.mobile).split(':');
       set = { prefix: spec[0], count: parseInt(spec[1], 10), images: [], ready: [] };
       var order = [];
@@ -176,8 +179,12 @@ const second =
           draw();
           pump();
         };
-        image.onerror = pump;
-        image.src = '/film/' + set.prefix + '-' + ('00' + index).slice(-3) + '.webp';
+        image.onerror = function () {
+          // un browser che non legge il formato dei fotogrammi resta sulla fotografia iniziale
+          if (index === 0) next = order.length;
+          else pump();
+        };
+        image.src = '/film/' + set.prefix + '-' + ('00' + index).slice(-3) + '.avif';
       }
       for (var lane = 0; lane < 4; lane++) pump();
     }
@@ -247,6 +254,11 @@ const second =
 
     function draw() {
       if (!set) return;
+      // Da fermi, in cima alla pagina, resta la fotografia iniziale (più nitida dei fotogrammi).
+      if (shown < 0.004) {
+        frames.classList.remove('is-on');
+        return;
+      }
       var target = Math.round(shown * (set.count - 1));
       // il fotogramma già scaricato più vicino
       var best = -1;
@@ -273,11 +285,15 @@ const second =
     }
 
     // ------------------------------------------------------------------
-    // Le foglie
+    // Le foglie: fotografie di foglie vere (tre foglie, ciascuna a tre livelli
+    // di nitidezza) che cadono a tre profondità. Quelle lontane sono piccole,
+    // nitide e lente; quelle vicine all'obiettivo sono grandi, sfocate e veloci.
+    // Le foglie lontane e di mezzo, arrivate in fondo, si posano sul bordo
+    // della sezione che segue e restano lì; quelle vicine escono dal quadro.
     // ------------------------------------------------------------------
-    var COLORS = ['#2f4a27', '#4b7a3d', '#7d9f73', '#a9bfa2', '#c9a25a', '#b5654a'];
-    var WEIGHTS = [0.24, 0.26, 0.22, 0.12, 0.11, 0.05];
     var OVERHANG = 56; // quanto il foglio delle foglie scende sotto l'apertura
+    var SPRITES = {}; // '1-a' → Image
+    var spritesAsked = false;
     var falling = [];
     var resting = [];
     var holding = false;
@@ -286,6 +302,21 @@ const second =
     var lastTime = 0;
     var leafDpr = 1;
 
+    function loadSprites() {
+      if (spritesAsked) return;
+      spritesAsked = true;
+      ['1', '2', '3'].forEach(function (leaf) {
+        ['a', 'b', 'c'].forEach(function (sharpness) {
+          var image = new Image();
+          image.decoding = 'async';
+          image.onload = function () {
+            SPRITES[leaf + '-' + sharpness] = image;
+          };
+          image.src = '/images/riparo/foglie/' + leaf + '-' + sharpness + '.webp';
+        });
+      });
+    }
+
     function sizeLeaves() {
       var rect = stage.getBoundingClientRect();
       leafDpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -293,48 +324,59 @@ const second =
       leavesCanvas.height = Math.round((rect.height + OVERHANG) * leafDpr);
     }
 
-    function pick() {
-      var roll = Math.random();
-      for (var i = 0; i < WEIGHTS.length; i++) {
-        roll -= WEIGHTS[i];
-        if (roll <= 0) return COLORS[i];
-      }
-      return COLORS[0];
-    }
-
     function spawn(x) {
       var width = stage.offsetWidth;
+      var narrow = width < 700;
+      // profondità: 0 lontana, 1 di mezzo, 2 vicina all'obiettivo
+      var roll = Math.random();
+      var depth = roll < 0.5 ? 0 : roll < 0.9 ? 1 : 2;
+      var size =
+        depth === 0 ? 16 + Math.random() * 12 : depth === 1 ? 30 + Math.random() * 22 : (narrow ? 64 : 96) + Math.random() * 60;
+      // più verdi che dorate: è un albero in piena foglia, con qualche foglia che gira
+      var kind = Math.random() < 0.5 ? '1' : Math.random() < 0.62 ? '2' : '3';
+      var speed = depth === 0 ? 0.62 : depth === 1 ? 1 : 1.75;
       falling.push({
-        x: x == null ? width * (0.25 + Math.random() * 0.75) : x + (Math.random() - 0.5) * width * 0.5,
-        y: -20 - Math.random() * 40,
-        vx: (Math.random() - 0.5) * 20,
-        vy: 20 + Math.random() * 30,
-        size: 11 + Math.random() * 11,
+        x: x == null ? width * (0.18 + Math.random() * 0.82) : x + (Math.random() - 0.5) * width * 0.55,
+        y: -size - Math.random() * 60,
+        vx: (Math.random() - 0.5) * 18 * speed,
+        vy: (22 + Math.random() * 26) * speed,
+        speed: speed,
+        size: size,
+        depth: depth,
+        sprite: kind + '-' + (depth === 0 ? 'a' : depth === 1 ? (Math.random() < 0.6 ? 'a' : 'b') : 'c'),
         rot: Math.random() * Math.PI * 2,
-        spin: (Math.random() - 0.5) * 2.2,
+        spin: (Math.random() - 0.5) * 1.6,
         sway: Math.random() * Math.PI * 2,
-        swaySpeed: 1.2 + Math.random() * 1.4,
+        swaySpeed: 0.9 + Math.random() * 1.1,
         flip: Math.random() * Math.PI * 2,
-        color: pick(),
+        flipSpeed: 0.8 + Math.random() * 1.5,
+        alpha: depth === 2 ? 0.82 : 0.96,
         // dove si poserà: sul bordo inferiore, un po' dentro la sezione che segue
-        ground: stage.offsetHeight - 6 + Math.random() * (OVERHANG - 14),
+        ground: stage.offsetHeight - 10 + Math.random() * (OVERHANG - 22),
       });
     }
 
-    function leafPath(context, leaf, flat) {
-      var s = leaf.size;
+    function drawLeaf(context, leaf, flat) {
+      var image = SPRITES[leaf.sprite];
+      if (!image) return;
+      var h = leaf.size;
+      var w = (h * image.naturalWidth) / image.naturalHeight;
       context.save();
       context.translate(leaf.x, leaf.y);
+      if (flat) {
+        // l'ombra di contatto di una foglia posata: appena accennata
+        context.globalAlpha = 0.1;
+        context.fillStyle = '#2b2a24';
+        context.beginPath();
+        context.ellipse(1, h * 0.16, w * 0.4, h * 0.11, 0, 0, Math.PI * 2);
+        context.fill();
+      }
       context.rotate(leaf.rot);
       // la foglia che gira su se stessa si assottiglia e si riallarga
-      context.scale(flat ? 1 : 0.35 + 0.65 * Math.abs(Math.cos(leaf.flip)), 1);
-      context.beginPath();
-      context.moveTo(0, -0.5 * s);
-      context.bezierCurveTo(0.33 * s, -0.24 * s, 0.33 * s, 0.2 * s, 0, 0.5 * s);
-      context.bezierCurveTo(-0.33 * s, 0.2 * s, -0.33 * s, -0.24 * s, 0, -0.5 * s);
-      context.closePath();
-      context.fillStyle = leaf.color;
-      context.fill();
+      var turn = flat ? 1 : Math.cos(leaf.flip);
+      context.scale(flat ? 1 : (turn < 0 ? -1 : 1) * (0.22 + 0.78 * Math.abs(turn)), flat ? 0.62 : 1);
+      context.globalAlpha = leaf.alpha;
+      context.drawImage(image, -w / 2, -h / 2, w, h);
       context.restore();
     }
 
@@ -343,37 +385,43 @@ const second =
       lastTime = now;
       var moving = !still();
 
-      if (moving && holding && now - lastSpawn > 70) {
+      if (moving && holding && now - lastSpawn > 110) {
         spawn(holdX);
         lastSpawn = now;
       }
       if (moving && !holding && now > nextIdle && onScreen) {
         if (nextIdle) spawn(null);
-        nextIdle = now + 5000 + Math.random() * 4000;
+        nextIdle = now + 3200 + Math.random() * 3600;
       }
 
       for (var i = falling.length - 1; i >= 0; i--) {
         var leaf = falling[i];
         leaf.sway += leaf.swaySpeed * dt;
-        leaf.flip += (1.4 + Math.abs(leaf.spin)) * dt;
-        leaf.vy = Math.min(120, leaf.vy + 46 * dt);
-        leaf.vx += Math.sin(leaf.sway) * 34 * dt;
+        leaf.flip += leaf.flipSpeed * dt;
+        leaf.vy = Math.min(118 * leaf.speed, leaf.vy + 40 * leaf.speed * dt);
+        leaf.vx += Math.sin(leaf.sway) * 30 * leaf.speed * dt;
         leaf.vx *= 1 - 0.9 * dt;
         leaf.x += leaf.vx * dt;
-        leaf.y += leaf.vy * dt * (0.55 + 0.45 * Math.abs(Math.cos(leaf.flip)));
+        // di taglio la foglia scende più in fretta, di piatto plana
+        leaf.y += leaf.vy * dt * (0.5 + 0.5 * Math.abs(Math.sin(leaf.flip)));
         leaf.rot += leaf.spin * dt;
-        if (leaf.y >= leaf.ground) {
+        if (leaf.depth === 2) {
+          if (leaf.y - leaf.size > leavesCanvas.height / leafDpr) falling.splice(i, 1);
+        } else if (leaf.y >= leaf.ground) {
           leaf.y = leaf.ground;
           resting.push(leaf);
           falling.splice(i, 1);
-          if (resting.length > 70) resting.shift();
+          if (resting.length > 46) resting.shift();
         }
       }
 
       leafCtx.setTransform(leafDpr, 0, 0, leafDpr, 0, 0);
       leafCtx.clearRect(0, 0, leavesCanvas.width, leavesCanvas.height);
-      for (var r = 0; r < resting.length; r++) leafPath(leafCtx, resting[r], true);
-      for (var f = 0; f < falling.length; f++) leafPath(leafCtx, falling[f], false);
+      for (var r = 0; r < resting.length; r++) drawLeaf(leafCtx, resting[r], true);
+      // dalle più lontane alle più vicine
+      for (var d = 0; d < 3; d++) {
+        for (var f = 0; f < falling.length; f++) if (falling[f].depth === d) drawLeaf(leafCtx, falling[f], false);
+      }
     }
 
     // ------------------------------------------------------------------
@@ -734,9 +782,11 @@ const second =
       display: block;
     }
 
-    /* la carta sotto il testo, a sinistra: il film resta leggibile a destra */
+    /* un velo di nebbia chiara dietro il testo: l'albero resta nitido tutto intorno */
     .scrim--light {
-      background: linear-gradient(90deg, rgb(246 240 228 / 0.94) 0%, rgb(246 240 228 / 0.84) 36%, rgb(246 240 228 / 0) 64%);
+      background:
+        radial-gradient(ellipse 50% 70% at 17% 52%, rgb(246 240 228 / 0.95) 0%, rgb(246 240 228 / 0.88) 48%, rgb(246 240 228 / 0) 100%),
+        linear-gradient(90deg, rgb(246 240 228 / 0.6) 0%, rgb(246 240 228 / 0) 40%);
     }
 
     .scrim--dark {
@@ -756,14 +806,15 @@ const second =
     }
 
     .first {
-      max-width: min(36rem, 46vw);
+      max-width: min(34rem, 44vw);
       padding-block: clamp(3rem, 9vh, 6rem) 6rem;
     }
 
     .controls {
       position: absolute;
       z-index: 4;
-      left: max(var(--gutter), calc((100% - var(--wrap)) / 2));
+      /* in basso a destra: la colonna del testo resta libera a ogni altezza di schermo */
+      right: max(var(--gutter), calc((100% - var(--wrap)) / 2));
       bottom: 1rem;
       width: auto;
       margin: 0;
@@ -832,6 +883,27 @@ const second =
       color: var(--on-evening);
     }
 
+  }
+
+  /* Schermi larghi ma bassi (portatili): il testo si stringe per stare tutto nell'apertura. */
+  @media (min-width: 961px) and (min-height: 560px) and (max-height: 760px) {
+    h1 {
+      font-size: clamp(2.2rem, 7.6vh, 3.6rem);
+    }
+
+    .lead {
+      margin-top: 1rem;
+      font-size: 1.0625rem;
+      line-height: 1.5;
+    }
+
+    .btn-row {
+      margin-top: 1.25rem;
+    }
+
+    .first :global(.reassure) {
+      margin-top: 0.6rem;
+    }
   }
 
   .stage:global(.is-holding) .film {

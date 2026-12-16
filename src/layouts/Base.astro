@@ -71,6 +71,7 @@ const blocks = [practiceSchema(lang), personSchema(lang), websiteSchema(lang), .
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+    <slot name="head" />
     <script is:inline>
       document.documentElement.classList.add('js');
       try {
