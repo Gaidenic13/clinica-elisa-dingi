@@ -1,0 +1,840 @@
+---
+// L'apertura della home: "Il riparo".
+//
+// Un film (una ripresa unica che sale dal tronco alla chioma di un grande
+// albero) scorre avanti e indietro con la pagina.
+// - Schermi larghi: il film riempie l'apertura, che resta ferma mentre la
+//   pagina scorre per un'altezza di schermo; il titolo lascia il posto a una
+//   frase sotto la chioma.
+// - Telefoni e schermi bassi: prima il testo sulla carta, poi il film sotto un
+//   arco (il portico), che avanza mentre attraversa lo schermo.
+// - Senza JavaScript, con "riduci movimento" o con il movimento fermato: resta
+//   il primo fotogramma, come una fotografia. I fotogrammi non vengono scaricati.
+//
+// "Tieni premuto: cadono le foglie": tenendo premuto sul film (o sul pulsante,
+// anche da tastiera) le foglie cadono; quelle che arrivano in fondo si posano
+// sul bordo della sezione successiva e restano lì.
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { film } from '../data/film';
+import { getContent } from '../i18n/content';
+import { appointmentHref, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { t } = getContent(lang);
+const h = t.home;
+const u = ui(lang);
+
+// Il titolo, riga per riga (ogni riga entra con una maschera morbida).
+const lines =
+  lang === 'it'
+    ? ['Uno spazio di', 'ascolto <em>autentico</em>,', 'a Bologna.']
+    : ['A space where you', 'are truly <em>heard</em>,', 'in Bologna.'];
+
+const second =
+  lang === 'it'
+    ? { voice: 'Non serve avere già le parole giuste.', link: 'Da dove vuoi cominciare?' }
+    : { voice: 'You do not need to have the right words yet.', link: 'Where would you like to begin?' };
+---
+
+<section
+  class="hero"
+  aria-labelledby="hero-title"
+  data-hero
+  data-desktop={`${film.desktop.prefix}:${film.desktop.count}`}
+  data-mobile={`${film.mobile.prefix}:${film.mobile.count}`}
+>
+  <div class="stage" data-hero-stage>
+    <div class="film" data-hero-film>
+      <picture>
+        <source media="(max-width: 960px)" srcset="/film/poster-m.webp" type="image/webp" />
+        <source srcset="/film/poster.webp" type="image/webp" />
+        <img src="/film/poster.jpg" alt="" width="1600" height="900" fetchpriority="high" decoding="async" />
+      </picture>
+      <canvas class="frames" aria-hidden="true" data-hero-frames></canvas>
+      <span class="scrim scrim--light" aria-hidden="true" data-hero-light></span>
+      <span class="scrim scrim--dark" aria-hidden="true" data-hero-dark></span>
+    </div>
+
+    <canvas class="leaves" aria-hidden="true" data-hero-leaves></canvas>
+
+    <div class="wrap content">
+      <div class="first" data-hero-first>
+        <p class="label">{h.label}</p>
+        <h1 id="hero-title">
+          {
+            lines.map((line, index) => (
+              <>
+                <span class="line" style={`--i:${index}`}>
+                  <span set:html={line} />
+                </span>{' '}
+              </>
+            ))
+          }
+        </h1>
+        <p class="lead">{h.lead}</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href={appointmentHref(lang)} data-appointment data-magnet>{u.request}</a>
+          <a class="btn btn--outline" href={site.phoneHref}>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M5 4h3.5l1.6 4.2-2 1.5a12 12 0 0 0 6.2 6.2l1.5-2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"></path>
+            </svg>
+            {u.call}
+            <span class="figure">{site.phone}</span>
+          </a>
+        </div>
+        <p class="reassure">{u.reassure}</p>
+      </div>
+
+      <div class="second" data-hero-second>
+        <p class="voice">{second.voice}</p>
+        <a class="arrow-link" href="#esplora">{second.link}</a>
+      </div>
+    </div>
+
+    <div class="controls" data-hero-controls hidden>
+      <button type="button" class="hold" data-hero-hold>{t.tree.hold}</button>
+      <button type="button" class="pause" aria-pressed="false" data-motion-global>
+        <span class="when-playing"><Icon name="pausa" size={16} /> {u.stopMotion}</span>
+        <span class="when-paused"><Icon name="play" size={16} /> {u.resumeMotion}</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var hero = document.querySelector('[data-hero]');
+    if (!hero) return;
+    var stage = hero.querySelector('[data-hero-stage]');
+    var filmBox = hero.querySelector('[data-hero-film]');
+    var frames = hero.querySelector('[data-hero-frames]');
+    var leavesCanvas = hero.querySelector('[data-hero-leaves]');
+    var first = hero.querySelector('[data-hero-first]');
+    var second = hero.querySelector('[data-hero-second]');
+    var light = hero.querySelector('[data-hero-light]');
+    var dark = hero.querySelector('[data-hero-dark]');
+    var controls = hero.querySelector('[data-hero-controls]');
+    var holdButton = hero.querySelector('[data-hero-hold]');
+    var ctx = frames.getContext && frames.getContext('2d');
+    var leafCtx = leavesCanvas.getContext && leavesCanvas.getContext('2d');
+    if (!ctx || !leafCtx || !window.movimento) return;
+
+    var wide = window.matchMedia('(min-width: 961px) and (min-height: 560px)');
+    var still = function () {
+      return window.movimento.fermo();
+    };
+
+    controls.hidden = false;
+
+    // ------------------------------------------------------------------
+    // Modalità: "fissa" (schermi larghi, il film resta fermo mentre si scorre)
+    // oppure "arco" (il film avanza mentre attraversa lo schermo).
+    // ------------------------------------------------------------------
+    function setMode() {
+      hero.classList.toggle('is-pinned', wide.matches && !still());
+      measure();
+      onScroll();
+    }
+
+    // ------------------------------------------------------------------
+    // I fotogrammi: si scaricano solo se il movimento è attivo, dopo il
+    // caricamento della pagina, prima uno ogni otto e poi gli altri.
+    // ------------------------------------------------------------------
+    var set = null; // { prefix, count, images: [], loaded: [] }
+    var started = false;
+
+    function startLoading() {
+      if (started || still()) return;
+      if (navigator.connection && navigator.connection.saveData) return;
+      started = true;
+      var spec = (wide.matches ? hero.dataset.desktop : hero.dataset.mobile).split(':');
+      set = { prefix: spec[0], count: parseInt(spec[1], 10), images: [], ready: [] };
+      var order = [];
+      [8, 4, 2, 1].forEach(function (step) {
+        for (var i = 0; i < set.count; i += step) if (order.indexOf(i) === -1) order.push(i);
+      });
+      var next = 0;
+      function pump() {
+        if (next >= order.length) return;
+        var index = order[next++];
+        var image = new Image();
+        image.decoding = 'async';
+        image.onload = function () {
+          set.ready[index] = true;
+          set.images[index] = image;
+          draw();
+          pump();
+        };
+        image.onerror = pump;
+        image.src = '/film/' + set.prefix + '-' + ('00' + index).slice(-3) + '.webp';
+      }
+      for (var lane = 0; lane < 4; lane++) pump();
+    }
+
+    // ------------------------------------------------------------------
+    // Misure e avanzamento
+    // ------------------------------------------------------------------
+    var progress = 0; // dove la pagina dice di essere (0–1)
+    var shown = 0; // dove il film è arrivato (insegue "progress" con dolcezza)
+    var box = { w: 0, h: 0 };
+    var raf = 0;
+
+    function measure() {
+      var rect = filmBox.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      box.w = Math.max(1, Math.round(rect.width));
+      box.h = Math.max(1, Math.round(rect.height));
+      frames.width = Math.round(box.w * dpr);
+      frames.height = Math.round(box.h * dpr);
+      sizeLeaves();
+      draw();
+    }
+
+    function onScroll() {
+      var view = window.innerHeight;
+      if (hero.classList.contains('is-pinned')) {
+        var rect = hero.getBoundingClientRect();
+        var top = parseFloat(getComputedStyle(stage).top) || 0;
+        var travel = rect.height - stage.offsetHeight;
+        progress = travel > 0 ? (top - rect.top) / travel : 0;
+      } else {
+        var film = filmBox.getBoundingClientRect();
+        // dall'ingresso dal basso fino a quando il film ha superato il centro
+        progress = (view - film.top) / (view * 0.5 + film.height);
+      }
+      progress = Math.max(0, Math.min(1, progress));
+      if (still()) {
+        progress = 0;
+        shown = 0;
+      }
+      paintText();
+      wake();
+    }
+
+    function paintText() {
+      if (!hero.classList.contains('is-pinned')) {
+        first.style.opacity = '';
+        first.style.translate = '';
+        second.style.opacity = '';
+        second.style.translate = '';
+        light.style.opacity = '';
+        dark.style.opacity = '';
+        return;
+      }
+      var p = progress;
+      var out = Math.max(0, Math.min(1, (p - 0.16) / 0.26)); // il titolo esce
+      var inn = Math.max(0, Math.min(1, (p - 0.56) / 0.26)); // la frase entra
+      first.style.opacity = String(1 - out);
+      first.style.translate = '0 ' + (-24 * out).toFixed(1) + 'px';
+      first.style.visibility = out >= 1 ? 'hidden' : '';
+      second.style.opacity = String(inn);
+      second.style.translate = '0 ' + (16 * (1 - inn)).toFixed(1) + 'px';
+      second.style.visibility = inn <= 0 ? 'hidden' : '';
+      light.style.opacity = String(1 - out);
+      dark.style.opacity = String(inn);
+    }
+
+    function draw() {
+      if (!set) return;
+      var target = Math.round(shown * (set.count - 1));
+      // il fotogramma già scaricato più vicino
+      var best = -1;
+      for (var d = 0; d < set.count; d++) {
+        if (set.ready[target - d]) {
+          best = target - d;
+          break;
+        }
+        if (set.ready[target + d]) {
+          best = target + d;
+          break;
+        }
+      }
+      if (best < 0) return;
+      var image = set.images[best];
+      var cw = frames.width;
+      var ch = frames.height;
+      var scale = Math.max(cw / image.naturalWidth, ch / image.naturalHeight);
+      var w = image.naturalWidth * scale;
+      var hgt = image.naturalHeight * scale;
+      // sugli schermi stretti l'inquadratura segue il tronco (a destra del centro)
+      var focusX = hero.classList.contains('is-pinned') ? 0.5 : 0.62;
+      ctx.drawImage(image, (cw - w) * focusX, (ch - hgt) * 0.5, w, hgt);
+      frames.classList.add('is-on');
+    }
+
+    // ------------------------------------------------------------------
+    // Le foglie
+    // ------------------------------------------------------------------
+    var COLORS = ['#2f4a27', '#4b7a3d', '#7d9f73', '#a9bfa2', '#c9a25a', '#b5654a'];
+    var WEIGHTS = [0.24, 0.26, 0.22, 0.12, 0.11, 0.05];
+    var OVERHANG = 56; // quanto il foglio delle foglie scende sotto l'apertura
+    var falling = [];
+    var resting = [];
+    var holding = false;
+    var lastSpawn = 0;
+    var nextIdle = 0;
+    var lastTime = 0;
+    var leafDpr = 1;
+
+    function sizeLeaves() {
+      var rect = stage.getBoundingClientRect();
+      leafDpr = Math.min(window.devicePixelRatio || 1, 2);
+      leavesCanvas.width = Math.round(rect.width * leafDpr);
+      leavesCanvas.height = Math.round((rect.height + OVERHANG) * leafDpr);
+    }
+
+    function pick() {
+      var roll = Math.random();
+      for (var i = 0; i < WEIGHTS.length; i++) {
+        roll -= WEIGHTS[i];
+        if (roll <= 0) return COLORS[i];
+      }
+      return COLORS[0];
+    }
+
+    function spawn(x) {
+      var width = stage.offsetWidth;
+      falling.push({
+        x: x == null ? width * (0.25 + Math.random() * 0.75) : x + (Math.random() - 0.5) * width * 0.5,
+        y: -20 - Math.random() * 40,
+        vx: (Math.random() - 0.5) * 20,
+        vy: 20 + Math.random() * 30,
+        size: 11 + Math.random() * 11,
+        rot: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 2.2,
+        sway: Math.random() * Math.PI * 2,
+        swaySpeed: 1.2 + Math.random() * 1.4,
+        flip: Math.random() * Math.PI * 2,
+        color: pick(),
+        // dove si poserà: sul bordo inferiore, un po' dentro la sezione che segue
+        ground: stage.offsetHeight - 6 + Math.random() * (OVERHANG - 14),
+      });
+    }
+
+    function leafPath(context, leaf, flat) {
+      var s = leaf.size;
+      context.save();
+      context.translate(leaf.x, leaf.y);
+      context.rotate(leaf.rot);
+      // la foglia che gira su se stessa si assottiglia e si riallarga
+      context.scale(flat ? 1 : 0.35 + 0.65 * Math.abs(Math.cos(leaf.flip)), 1);
+      context.beginPath();
+      context.moveTo(0, -0.5 * s);
+      context.bezierCurveTo(0.33 * s, -0.24 * s, 0.33 * s, 0.2 * s, 0, 0.5 * s);
+      context.bezierCurveTo(-0.33 * s, 0.2 * s, -0.33 * s, -0.24 * s, 0, -0.5 * s);
+      context.closePath();
+      context.fillStyle = leaf.color;
+      context.fill();
+      context.restore();
+    }
+
+    function stepLeaves(now) {
+      var dt = Math.min(0.05, (now - lastTime) / 1000 || 0);
+      lastTime = now;
+      var moving = !still();
+
+      if (moving && holding && now - lastSpawn > 70) {
+        spawn(holdX);
+        lastSpawn = now;
+      }
+      if (moving && !holding && now > nextIdle && onScreen) {
+        if (nextIdle) spawn(null);
+        nextIdle = now + 5000 + Math.random() * 4000;
+      }
+
+      for (var i = falling.length - 1; i >= 0; i--) {
+        var leaf = falling[i];
+        leaf.sway += leaf.swaySpeed * dt;
+        leaf.flip += (1.4 + Math.abs(leaf.spin)) * dt;
+        leaf.vy = Math.min(120, leaf.vy + 46 * dt);
+        leaf.vx += Math.sin(leaf.sway) * 34 * dt;
+        leaf.vx *= 1 - 0.9 * dt;
+        leaf.x += leaf.vx * dt;
+        leaf.y += leaf.vy * dt * (0.55 + 0.45 * Math.abs(Math.cos(leaf.flip)));
+        leaf.rot += leaf.spin * dt;
+        if (leaf.y >= leaf.ground) {
+          leaf.y = leaf.ground;
+          resting.push(leaf);
+          falling.splice(i, 1);
+          if (resting.length > 70) resting.shift();
+        }
+      }
+
+      leafCtx.setTransform(leafDpr, 0, 0, leafDpr, 0, 0);
+      leafCtx.clearRect(0, 0, leavesCanvas.width, leavesCanvas.height);
+      for (var r = 0; r < resting.length; r++) leafPath(leafCtx, resting[r], true);
+      for (var f = 0; f < falling.length; f++) leafPath(leafCtx, falling[f], false);
+    }
+
+    // ------------------------------------------------------------------
+    // Un solo ciclo di disegno, che dorme quando non c'è nulla da muovere
+    // ------------------------------------------------------------------
+    var onScreen = true;
+
+    function frame(now) {
+      raf = 0;
+      var gap = progress - shown;
+      if (Math.abs(gap) > 0.0015) {
+        shown += gap * 0.16;
+        draw();
+      } else if (shown !== progress) {
+        shown = progress;
+        draw();
+      }
+      stepLeaves(now);
+      if (Math.abs(progress - shown) > 0.0005 || falling.length || holding || (!still() && onScreen)) wake();
+    }
+
+    function wake() {
+      if (!raf && onScreen && !document.hidden) raf = requestAnimationFrame(frame);
+    }
+
+    // ------------------------------------------------------------------
+    // Tenere premuto: puntatore sul film, oppure il pulsante (anche tastiera)
+    // ------------------------------------------------------------------
+    var holdX = null;
+
+    function setHold(on, x) {
+      if (on && still()) return;
+      holding = on;
+      holdX = x == null ? null : x;
+      stage.classList.toggle('is-holding', on);
+      if (on) wake();
+    }
+
+    filmBox.addEventListener('pointerdown', function (event) {
+      if (event.button) return;
+      setHold(true, event.clientX - stage.getBoundingClientRect().left);
+    });
+    ['pointerup', 'pointercancel', 'blur'].forEach(function (name) {
+      window.addEventListener(name, function () {
+        if (holding) setHold(false);
+      });
+    });
+    filmBox.addEventListener('contextmenu', function (event) {
+      if (holding) event.preventDefault();
+    });
+
+    holdButton.addEventListener('pointerdown', function () {
+      setHold(true, null);
+    });
+    holdButton.addEventListener('keydown', function (event) {
+      if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) {
+        event.preventDefault();
+        setHold(true, null);
+      }
+    });
+    holdButton.addEventListener('keyup', function (event) {
+      if (event.key === ' ' || event.key === 'Enter') setHold(false);
+    });
+    holdButton.addEventListener('blur', function () {
+      setHold(false);
+    });
+
+    // ------------------------------------------------------------------
+    // Avvio
+    // ------------------------------------------------------------------
+    document.addEventListener('ambient-motion', function () {
+      if (still()) {
+        setHold(false);
+        falling.length = 0;
+      }
+      setMode();
+      startLoading();
+      wake();
+    });
+    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', setMode);
+    wide.addEventListener('change', function () {
+      // la serie di fotogrammi dipende dalla larghezza: si riparte
+      started = false;
+      set = null;
+      frames.classList.remove('is-on');
+      setMode();
+      startLoading();
+    });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', function () {
+      measure();
+      onScroll();
+    });
+    document.addEventListener('visibilitychange', wake);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(
+        function (entries) {
+          onScreen = entries[0].isIntersecting;
+          wake();
+        },
+        { rootMargin: '80px' }
+      ).observe(hero);
+    }
+
+    setMode();
+    var begin = function () {
+      if (window.requestIdleCallback) window.requestIdleCallback(startLoading, { timeout: 1500 });
+      else window.setTimeout(startLoading, 400);
+    };
+    if (document.readyState === 'complete') begin();
+    else window.addEventListener('load', begin);
+  })();
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    --stage-top: 4.5rem;
+  }
+
+  .stage {
+    position: relative;
+  }
+
+  .film {
+    position: relative;
+    overflow: hidden;
+    background: var(--paper-deep);
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .film img,
+  .frames {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 62% 50%;
+  }
+
+  .frames {
+    opacity: 0;
+  }
+
+  .frames:global(.is-on) {
+    opacity: 1;
+  }
+
+  .scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .leaves {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+    width: 100%;
+    height: calc(100% + 56px);
+    pointer-events: none;
+  }
+
+  .content {
+    position: relative;
+    z-index: 2;
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 5vw, 4.4rem);
+    line-height: 1.04;
+  }
+
+  h1 :global(em) {
+    font-style: italic;
+  }
+
+  .line {
+    display: inline-block;
+    overflow: hidden;
+    /* spazio per le discendenti e per il corsivo, senza spostare le righe */
+    padding: 0 0.08em 0.14em 0;
+    margin-bottom: -0.14em;
+    vertical-align: top;
+  }
+
+  .line > span {
+    display: inline-block;
+  }
+
+  /* Il titolo entra riga per riga, da sotto una maschera. Solo con il movimento attivo. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js:not(.motion-off)) .line > span {
+      animation: line-in 1000ms var(--ease-out) both;
+      animation-delay: calc(120ms + var(--i) * 110ms);
+    }
+  }
+
+  @keyframes line-in {
+    from {
+      translate: 0 108%;
+    }
+    to {
+      translate: 0 0;
+    }
+  }
+
+  .lead {
+    max-width: 33rem;
+    margin-top: 1.5rem;
+    color: var(--ink);
+  }
+
+  .btn-row {
+    margin-top: 2rem;
+  }
+
+  .second .voice {
+    font-size: clamp(1.9rem, 4.4vw, 3.5rem);
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  .second .arrow-link {
+    margin-top: 1rem;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+  }
+
+  .controls[hidden] {
+    display: none;
+  }
+
+  .controls button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.3rem 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .controls .hold {
+    font-weight: 600;
+  }
+
+  .pause span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .pause .when-paused,
+  :global(html.motion-off) .pause .when-playing {
+    display: none;
+  }
+
+  :global(html.motion-off) .pause .when-paused {
+    display: inline-flex;
+  }
+
+  :global(html.motion-off) .hold {
+    display: none;
+  }
+
+  /* ------------------------------------------------------------------
+     Telefoni e schermi bassi: testo sulla carta, poi il film sotto un arco.
+     ------------------------------------------------------------------ */
+  .stage {
+    display: grid;
+    grid-template-areas:
+      'content'
+      'film'
+      'controls';
+    padding-top: clamp(2rem, 6vw, 3.5rem);
+  }
+
+  .content {
+    grid-area: content;
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .film {
+    grid-area: film;
+    width: min(100% - var(--gutter) * 2, 34rem);
+    aspect-ratio: 4 / 5;
+    margin: 2.5rem auto 0;
+    border-radius: var(--arch);
+  }
+
+  .controls {
+    grid-area: controls;
+    width: min(100% - var(--gutter) * 2, 34rem);
+    margin: 0.5rem auto 0;
+    padding-bottom: 1.5rem;
+    color: var(--ink-soft);
+  }
+
+  .scrim {
+    display: none;
+  }
+
+  .second {
+    order: 2;
+  }
+
+  /* ------------------------------------------------------------------
+     Schermi larghi: il film a tutta larghezza dietro il titolo.
+     ------------------------------------------------------------------ */
+  @media (min-width: 961px) and (min-height: 560px) {
+    .stage {
+      display: block;
+      min-height: min(calc(100svh - var(--stage-top)), 56rem);
+      padding-top: 0;
+      color: var(--ink);
+    }
+
+    .film {
+      position: absolute;
+      inset: 0;
+      width: auto;
+      aspect-ratio: auto;
+      margin: 0;
+      border-radius: 0;
+    }
+
+    .film img,
+    .frames {
+      object-position: 50% 50%;
+    }
+
+    .scrim {
+      display: block;
+    }
+
+    /* la carta sotto il testo, a sinistra: il film resta leggibile a destra */
+    .scrim--light {
+      background: linear-gradient(90deg, rgb(246 240 228 / 0.94) 0%, rgb(246 240 228 / 0.84) 36%, rgb(246 240 228 / 0) 64%);
+    }
+
+    .scrim--dark {
+      background: linear-gradient(90deg, rgb(31 51 25 / 0.78) 0%, rgb(31 51 25 / 0.5) 44%, rgb(31 51 25 / 0) 78%);
+      opacity: 0;
+    }
+
+    .content {
+      display: block;
+      min-height: inherit;
+      pointer-events: none;
+    }
+
+    .content :global(a),
+    .content :global(button) {
+      pointer-events: auto;
+    }
+
+    .first {
+      max-width: min(36rem, 46vw);
+      padding-block: clamp(3rem, 9vh, 6rem) 6rem;
+    }
+
+    .controls {
+      position: absolute;
+      z-index: 4;
+      left: max(var(--gutter), calc((100% - var(--wrap)) / 2));
+      bottom: 1rem;
+      width: auto;
+      margin: 0;
+      padding: 0 0.9rem;
+      /* una targhetta di carta: leggibile sia sulla nebbia chiara sia sotto la chioma scura */
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-m);
+      color: var(--ink);
+    }
+
+    /* Senza scorrimento guidato (movimento fermo, niente JavaScript): la frase resta sotto il testo. */
+    .second {
+      max-width: 36rem;
+      padding-bottom: 5rem;
+      margin-top: -3.5rem;
+    }
+
+    .second .voice {
+      font-size: clamp(1.5rem, 2.4vw, 2rem);
+    }
+
+    /* --- Il film resta fermo mentre la pagina scorre per un'altezza di schermo --- */
+    .hero:global(.is-pinned) {
+      height: calc(200svh - var(--stage-top));
+    }
+
+    .hero:global(.is-pinned) .stage {
+      position: sticky;
+      top: var(--stage-top);
+      height: calc(100svh - var(--stage-top));
+      min-height: 0;
+    }
+
+    .hero:global(.is-pinned) .content {
+      height: 100%;
+      min-height: 0;
+    }
+
+    .hero:global(.is-pinned) .first {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      padding: 0;
+      margin-top: -1.5rem;
+      transform: translateY(-50%);
+    }
+
+    .hero:global(.is-pinned) .second {
+      position: absolute;
+      left: 0;
+      bottom: 22%;
+      max-width: 40rem;
+      margin: 0;
+      padding: 0;
+      opacity: 0;
+      color: var(--on-evening);
+    }
+
+    .hero:global(.is-pinned) .second .voice {
+      font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+      color: var(--on-evening);
+    }
+
+    .hero:global(.is-pinned) .second .arrow-link {
+      color: var(--on-evening);
+    }
+
+  }
+
+  .stage:global(.is-holding) .film {
+    cursor: grabbing;
+  }
+
+  @media (hover: hover) {
+    .film {
+      cursor: grab;
+    }
+  }
+</style>

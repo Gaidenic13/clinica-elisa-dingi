@@ -7,7 +7,8 @@
 import Icon from './Icon.astro';
 import { site } from '../data/site';
 import { getContent } from '../i18n/content';
-import { path, type Lang } from '../i18n';
+import { appointmentHref, path, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -90,11 +91,15 @@ const steps = [
         <p class="scene-intro">{inizio.intro}</p>
         <p>{inizio.body}</p>
         <div class="btn-row">
+          <a class="btn btn--primary" href={appointmentHref(lang, { area: 'non-so' })} data-appointment>
+            {ui(lang).request}
+          </a>
           <a class="btn btn--outline" href={site.phoneHref}>{e.call}</a>
           <a class="btn btn--outline" href={site.whatsappHref} rel="noopener">
             {e.message}
           </a>
         </div>
+        <p class="small">{ui(lang).reassure}</p>
       </div>
     </section>
 
@@ -178,13 +183,17 @@ const steps = [
                       <p class="scene-intro">{primoPasso.body}</p>
                       <p class="small">{primoPasso.note}</p>
                       <div class="btn-row">
-                        <a class="btn btn--primary" href={site.phoneHref}>
+                        <a class="btn btn--primary" href={appointmentHref(lang, { area: area.id })} data-appointment>
+                          {ui(lang).request}
+                        </a>
+                        <a class="btn btn--outline" href={site.phoneHref}>
                           {e.call}
                         </a>
                         <a class="btn btn--outline" href={site.whatsappHref} rel="noopener">
                           {e.message}
                         </a>
                       </div>
+                      <p class="small">{ui(lang).reassure}</p>
                     </>
                   )}
 
@@ -966,7 +975,7 @@ const steps = [
 
   @media (prefers-reduced-motion: no-preference) {
     .cluster .bubble {
-      animation: float 8s ease-in-out infinite alternate;
+      animation: float 5.5s ease-in-out infinite alternate;
       animation-delay: calc(var(--i) * -1.4s);
     }
 

@@ -39,6 +39,13 @@
   --bar-h: 0px;
 }
 
+/* ---------- Paper grain ----------
+   A faint cotton-paper texture under the page colour (a seamless tile). The
+   flat sections (surface, sand, evening) sit on top of it. */
+body {
+  background: var(--paper) url('/images/riparo/carta.webp') 0 0 / 360px 360px;
+}
+
 /* ---------- Type: more editorial ---------- */
 
 h1 {
@@ -279,7 +286,7 @@ h2 {
 html.motion-off *,
 html.motion-off *::before,
 html.motion-off *::after {
-  animation-play-state: paused !important;
+  animation: none !important;
   scroll-behavior: auto !important;
 }
 

@@ -70,6 +70,7 @@ const blocks = [practiceSchema(lang), personSchema(lang), websiteSchema(lang), .
     {blocks.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
   </head>
   <body>
+    <Motion />
     <a class="skip-link" href="#contenuto">{t.nav.skip}</a>
     <Header lang={lang} otherPath={otherPath} />
     <main id="contenuto">
@@ -78,6 +79,5 @@ const blocks = [practiceSchema(lang), personSchema(lang), websiteSchema(lang), .
     <Footer lang={lang} />
     <ActionBar lang={lang} />
     <AppointmentDialog lang={lang} />
-    <Motion />
   </body>
 </html>
