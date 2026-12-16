@@ -375,8 +375,11 @@ a:hover {
   right: 0;
   bottom: 0;
   width: min(44vw, 38rem);
-  /* fills the opening from top to bottom: the section's edge crops it */
+  /* fills the opening from top to bottom: the section's edge crops it; the
+     left side fades out, so the crop never shows as a straight cut */
   background: url('/covers/ramo-a.svg') no-repeat right top / cover;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 45%);
+  mask-image: linear-gradient(to right, transparent, #000 45%);
   pointer-events: none;
 }
 
@@ -389,7 +392,8 @@ a:hover {
   z-index: 1;
 }
 
-@media (max-width: 980px) {
+/* Shown only where there is room beside the text. */
+@media (max-width: 1280px) {
   .page-hero--branch::after {
     display: none;
   }
