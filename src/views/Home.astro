@@ -54,6 +54,15 @@ const firstSessionArticle = slugFor('primo-colloquio');
     media="(min-width: 961px)"
     fetchpriority="high"
   />
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    href="/film/poster-m.avif"
+    type="image/avif"
+    media="(max-width: 960px)"
+    fetchpriority="high"
+  />
 
   <!-- Apertura: il film e il titolo -->
   <HeroFilm lang={lang} />
