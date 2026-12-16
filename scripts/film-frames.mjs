@@ -1,18 +1,25 @@
-// Extract frames from a video with Chrome (no ffmpeg on this machine).
-// usage: node frames.mjs <video file> <out dir> <count> <width> <format: webp|jpeg> <quality 0-1> [prefix]
+// Estrae i fotogrammi del film dell'apertura con Chrome (non serve ffmpeg).
+// uso: node scripts/film-frames.mjs <video> <cartella> <quanti> <larghezza> <webp|jpeg> <qualità 0-1> [prefisso] [ritaglio]
+// ritaglio (facoltativo): proporzioni e punto di interesse orizzontale, es. 4:5@0.62
+// Le due serie del sito:
+//   node scripts/film-frames.mjs film.mp4 public/film 61 1280 webp 0.62 d
+//   node scripts/film-frames.mjs film.mp4 public/film 31 576 webp 0.6 m 4:5@0.62
+// Serve Playwright (non è una dipendenza del sito): PLAYWRIGHT_DIR indica dove si trova.
 import http from 'node:http';
 import { createReadStream, statSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-const [file, outDir, countArg, widthArg, format = 'webp', qualityArg = '0.7', prefix = 'f'] = process.argv.slice(2);
+const [file, outDir, countArg, widthArg, format = 'webp', qualityArg = '0.7', prefix = 'f', cropArg = ''] = process.argv.slice(2);
+const cropMatch = /^(\d+):(\d+)@([\d.]+)$/.exec(cropArg);
+const crop = cropMatch ? { ratio: Number(cropMatch[1]) / Number(cropMatch[2]), focus: Number(cropMatch[3]) } : null;
 const count = Number(countArg);
 const width = Number(widthArg);
 const quality = Number(qualityArg);
 mkdirSync(outDir, { recursive: true });
 
-const require = createRequire(join(homedir(), 'Library/Caches/hairline-look/node_modules/'));
+const require = createRequire(join(process.env.PLAYWRIGHT_DIR || join(homedir(), 'Library/Caches/hairline-look'), 'node_modules/'));
 const { chromium } = require('playwright-core');
 
 const size = statSync(file).size;
@@ -58,14 +65,21 @@ for (let i = 0; i < count; i++) {
   // leave out the very last instant, where some encoders hold a blank frame
   const t = count === 1 ? 0 : (i / (count - 1)) * (info.duration - 0.08);
   const data = await page.evaluate(
-    ({ t, width, format, quality }) =>
+    ({ t, width, format, quality, crop }) =>
       new Promise((resolve) => {
         const v = document.getElementById('v');
         const c = document.getElementById('c');
         const done = () => {
+          // la parte del fotogramma da tenere: tutta, oppure un ritaglio attorno al punto di interesse
+          let sw = v.videoWidth;
+          let sx = 0;
+          if (crop) {
+            sw = Math.round(v.videoHeight * crop.ratio);
+            sx = Math.max(0, Math.min(v.videoWidth - sw, Math.round(v.videoWidth * crop.focus - sw / 2)));
+          }
           c.width = width;
-          c.height = Math.round((width * v.videoHeight) / v.videoWidth);
-          c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+          c.height = Math.round((width * v.videoHeight) / sw);
+          c.getContext('2d').drawImage(v, sx, 0, sw, v.videoHeight, 0, 0, c.width, c.height);
           resolve(c.toDataURL(`image/${format}`, quality));
         };
         // requestVideoFrameCallback non scatta su una pagina senza schermo: basta 'seeked'
@@ -73,7 +87,7 @@ for (let i = 0; i < count; i++) {
         v.addEventListener('seeked', () => setTimeout(done, 30), { once: true });
         v.currentTime = t;
       }),
-    { t, width, format, quality }
+    { t, width, format, quality, crop }
   );
   const buffer = Buffer.from(data.split(',')[1], 'base64');
   total += buffer.length;

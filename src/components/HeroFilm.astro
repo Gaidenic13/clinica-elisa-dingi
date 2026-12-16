@@ -267,9 +267,8 @@ const second =
       var scale = Math.max(cw / image.naturalWidth, ch / image.naturalHeight);
       var w = image.naturalWidth * scale;
       var hgt = image.naturalHeight * scale;
-      // sugli schermi stretti l'inquadratura segue il tronco (a destra del centro)
-      var focusX = hero.classList.contains('is-pinned') ? 0.5 : 0.62;
-      ctx.drawImage(image, (cw - w) * focusX, (ch - hgt) * 0.5, w, hgt);
+      // (la serie per i telefoni è già ritagliata in verticale attorno al tronco)
+      ctx.drawImage(image, (cw - w) * 0.5, (ch - hgt) * 0.5, w, hgt);
       frames.classList.add('is-on');
     }
 
