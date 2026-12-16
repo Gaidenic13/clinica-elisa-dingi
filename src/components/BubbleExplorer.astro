@@ -1,10 +1,25 @@
 ---
-// Esploratore a bolle: si entra in una bolla e ci si avvicina, un livello alla
-// volta (aree → un'area → un approfondimento → il primo passo), come in Prezi.
+// Esploratore delle aree ("Da dove vuoi cominciare?"): un menu di sette
+// medaglioni, ognuno con la sua fotografia; si entra in un medaglione e ci si
+// avvicina, un livello alla volta (aree → un'area → un passo → il primo passo).
 //
-// Senza JavaScript ogni "scena" è una normale sezione della pagina, una sotto
-// l'altra, e le bolle sono link interni: il contenuto è sempre raggiungibile.
+// - Il menu: sei aree attorno a "Non so da dove cominciare". Ogni medaglione ha
+//   la fotografia nella calotta, un filetto, e sotto il nome sul colore
+//   dell'area (le classi tint-*). Il testo non sta mai sopra una fotografia.
+// - Dentro un'area tutte le scene hanno la stessa griglia: a sinistra il
+//   collegamento per tornare, il titolo, il testo e, in basso, l'azione; a
+//   destra la fotografia dell'area sotto un arco; in fondo i tre passi. Il passo
+//   in corso è l'unico segno in terracotta.
+// - Senza JavaScript ogni scena è una normale sezione della pagina, una sotto
+//   l'altra, e i medaglioni sono collegamenti interni: nulla resta nascosto.
+// - Il movimento: l'entrata dei medaglioni è affidata a Motion.astro
+//   (data-reveal); il comando "Ferma il movimento" è quello di tutto il sito
+//   (data-motion-global). A movimento fermo le scene si scambiano all'istante.
+//
+// Le fotografie di public/images/riparo/aree/ sono generate: sono d'atmosfera
+// (alt vuoto) e portano la dicitura "Immagine illustrativa".
 import Icon from './Icon.astro';
+import type { Area } from '../data/aree';
 import { site } from '../data/site';
 import { getContent } from '../i18n/content';
 import { appointmentHref, path, type Lang } from '../i18n';
@@ -17,11 +32,39 @@ interface Props {
 const { lang } = Astro.props;
 const { t, aree, inizio, primoPasso } = getContent(lang);
 const e = t.explorer;
+const u = ui(lang);
 
 // "Ansia e panico" / "Anxiety and panic": la congiunzione resta attaccata alla parola che segue.
 const tie = (title: string) => title.replace(/ (e|and) /, ' $1\u00a0');
 
-// Posizioni a nido d'ape attorno alla bolla centrale (in % del riquadro).
+// Nel medaglione il nome sta su due righe, e la seconda comincia dalla
+// congiunzione: "Ansia" / "e panico", "Disturbi" / "alimentari".
+const twoLines = (title: string) => {
+  const tied = tie(title);
+  const cut = tied.indexOf(' ');
+  return cut < 0 ? [tied] : [tied.slice(0, cut), tied.slice(cut + 1)];
+};
+
+// Il titolo del medaglione centrale è più lungo: si divide dove le due righe
+// si somigliano di più, meglio se la prima è la più lunga (il cerchio, sotto,
+// si stringe): "Non so da dove" / "cominciare", "I don't know" / "where to begin".
+const balanced = (title: string) => {
+  const words = title.split(' ');
+  let best = [title];
+  let bestCost = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const a = words.slice(0, i).join(' ');
+    const b = words.slice(i).join(' ');
+    const cost = Math.abs(a.length - b.length) - (a.length > b.length ? 1.5 : 0);
+    if (cost < bestCost) {
+      bestCost = cost;
+      best = [a, b];
+    }
+  }
+  return best;
+};
+
+// Posizioni a nido d'ape attorno al medaglione centrale (in % del riquadro).
 const ring = [
   { x: 50, y: 17 },
   { x: 78.58, y: 33.5 },
@@ -36,6 +79,101 @@ const steps = [
   { key: 'insieme', label: e.steps[1] },
   { key: 'primo-passo', label: e.steps[2] },
 ];
+
+// ---- Le fotografie (quadrate, 480 e 800 px) ----
+const IMG = '/images/riparo/aree/';
+const srcset = (id: string, ext: string) => `${IMG}${id}-480.${ext} 480w, ${IMG}${id}-800.${ext} 800w`;
+const sizes = {
+  // il medaglione: circa 160 px sui telefoni, fino a 184 px altrove
+  medal: '(max-width: 620px) 160px, 184px',
+  // l'arco dentro una scena: piccolo accanto al titolo sui telefoni, poi poco più di un quarto dello schermo
+  arch: '(max-width: 620px) 116px, (max-width: 1428px) 28vw, 400px',
+};
+
+// Che cosa si vede di ogni fotografia nei due ritagli: la calotta del
+// medaglione (larga e bassa) e l'arco (alto e stretto).
+const focus: Record<string, { medal: string; arch: string }> = {
+  'ansia-e-panico': { medal: '50% 34%', arch: '34% 50%' },
+  'umore-e-personalita': { medal: '50% 30%', arch: '50% 50%' },
+  'fobie-e-doc': { medal: '50% 50%', arch: '50% 50%' },
+  'disturbi-alimentari': { medal: '50% 24%', arch: '46% 50%' },
+  'sessualita-e-sonno': { medal: '50% 50%', arch: '26% 50%' },
+  'supporto-familiare': { medal: '50% 42%', arch: '52% 50%' },
+  'non-so-da-dove-cominciare': { medal: '50% 68%', arch: '50% 50%' },
+};
+
+// ---- Il menu: sei aree e, al centro, "Non so da dove cominciare" ----
+const entries = [
+  ...aree.map((area, i) => ({
+    id: area.id,
+    lines: twoLines(area.title),
+    tint: `tint-${area.tint}`,
+    n: String(i + 1).padStart(2, '0'),
+    x: ring[i].x,
+    y: ring[i].y,
+    center: false,
+  })),
+  { id: inizio.id, lines: balanced(inizio.title), tint: '', n: '', x: 50, y: 50, center: true },
+];
+
+// ---- Le scene: una sola forma per tutte, così i livelli si somigliano ----
+type Kind = 'center' | 'area' | 'segnali' | 'insieme' | 'primo-passo';
+
+interface View {
+  id: string;
+  parent: string;
+  parentTitle: string;
+  title: string;
+  kind: Kind;
+  /** il nome del file della fotografia */
+  pic: string;
+  /** l'area a cui la scena appartiene (nessuna per il medaglione centrale) */
+  area: Area | null;
+  /** il passo in corso (0, 1, 2), oppure -1 */
+  step: number;
+  /** il passo a cui porta "Continua" */
+  next: { key: string; label: string } | null;
+}
+
+const views: View[] = [
+  {
+    id: inizio.id,
+    parent: 'aree',
+    parentTitle: e.rootTitle,
+    title: inizio.title,
+    kind: 'center',
+    pic: inizio.id,
+    area: null,
+    step: -1,
+    next: null,
+  },
+  ...aree.flatMap((area): View[] => [
+    {
+      id: area.id,
+      parent: 'aree',
+      parentTitle: e.rootTitle,
+      title: area.title,
+      kind: 'area',
+      pic: area.id,
+      area,
+      step: -1,
+      next: steps[0],
+    },
+    ...steps.map(
+      (step, index): View => ({
+        id: `${area.id}-${step.key}`,
+        parent: area.id,
+        parentTitle: area.title,
+        title: step.label,
+        kind: step.key as Kind,
+        pic: area.id,
+        area,
+        step: index,
+        next: steps[index + 1] ?? null,
+      })
+    ),
+  ]),
+];
 ---
 
 <div class="explorer" data-explorer>
@@ -43,186 +181,231 @@ const steps = [
     <nav aria-label={e.crumbsLabel}>
       <ol class="crumbs" data-crumbs></ol>
     </nav>
-    <button class="motion-toggle" type="button" aria-pressed="false" data-motion-toggle>
+    <button class="motion-toggle" type="button" aria-pressed="false" data-motion-global>
       <span class="when-playing"><Icon name="pausa" size={16} /> {e.pause}</span>
       <span class="when-paused"><Icon name="play" size={16} /> {e.resume}</span>
     </button>
   </div>
 
   <div class="stage" data-stage>
-    <!-- Livello 0: tutte le aree -->
+    <!-- Livello 0: il menu -->
     <section class="scene scene--root is-active" id="aree" data-scene data-title={e.rootTitle}>
       <h3 class="visually-hidden" tabindex="-1" data-scene-title>{e.rootTitle}</h3>
       <div class="root-grid">
-        <div class="root-text">
-          <p class="scene-intro">{e.rootIntro}</p>
-          <p>{e.rootText}</p>
+        <div class="root-text" data-reveal>
+          <p class="label">{e.rootLabel}</p>
+          <p class="voice root-voice">{e.rootIntro}</p>
+          <p class="root-body">{e.rootText}</p>
+          <ul class="legend" role="list">
+            <li>
+              <span class="key figure">{entries.length}</span>
+              <span>{e.rootCount}</span>
+            </li>
+            <li>
+              <span class="key figure">{steps.length}</span>
+              <span>{e.rootSteps}</span>
+            </li>
+            <li class="legend-keys">
+              <span class="key"><kbd>Esc</kbd></span>
+              <span>{e.rootEsc}</span>
+            </li>
+          </ul>
         </div>
-        <div class="cluster" data-cluster>
-        {
-          aree.map((area, i) => (
-            <a
-              class={`bubble tint-${area.tint}`}
-              href={`#${area.id}`}
-              style={`--x:${ring[i].x}%;--y:${ring[i].y}%;--i:${i}`}
-            >
-              <span>{tie(area.title)}</span>
-            </a>
-          ))
-        }
-        <a class="bubble bubble--center" href={`#${inizio.id}`} style="--x:50%;--y:50%;--i:6">
-          <span>{inizio.title}</span>
-        </a>
-        </div>
-      </div>
-    </section>
 
-    <!-- Bolla centrale -->
-    <section
-      class="scene scene--center"
-      id={inizio.id}
-      data-scene
-      data-parent="aree"
-      data-title={inizio.title}
-    >
-      <div class="scene-inner narrow">
-        <a class="back" href="#aree"><Icon name="indietro" size={18} /> {e.rootTitle}</a>
-        <h3 tabindex="-1" data-scene-title>{inizio.title}</h3>
-        <p class="scene-intro">{inizio.intro}</p>
-        <p>{inizio.body}</p>
-        <div class="btn-row">
-          <a class="btn btn--primary" href={appointmentHref(lang, { area: 'non-so' })} data-appointment>
-            {ui(lang).request}
-          </a>
-          <a class="btn btn--outline" href={site.phoneHref}>{e.call}</a>
-          <a class="btn btn--outline" href={site.whatsappHref} rel="noopener">
-            {e.message}
-          </a>
+        <div class="root-visual">
+          <ul class="cluster" role="list" data-cluster>
+            {
+              entries.map((entry, i) => (
+                <li style={`--x:${entry.x}%;--y:${entry.y}%;--k:${i};--i:${i + 1}`} data-reveal>
+                  <a class:list={['medal', entry.tint, entry.center && 'medal--center']} href={`#${entry.id}`} data-origin>
+                    <span class="medal-pic">
+                      <picture>
+                        <source type="image/avif" srcset={srcset(entry.id, 'avif')} sizes={sizes.medal} />
+                        <source type="image/webp" srcset={srcset(entry.id, 'webp')} sizes={sizes.medal} />
+                        <img
+                          src={`${IMG}${entry.id}.jpg`}
+                          alt=""
+                          width="800"
+                          height="800"
+                          loading="lazy"
+                          decoding="async"
+                          style={`--focus:${focus[entry.id].medal}`}
+                        />
+                      </picture>
+                    </span>
+                    <span class="medal-label">
+                      {
+                        entry.n && (
+                          <span class="medal-n figure" aria-hidden="true">
+                            {entry.n}
+                          </span>
+                        )
+                      }
+                      <span class="medal-title">
+                        {entry.lines.map((line, k) => (
+                          <>
+                            {k > 0 && ' '}
+                            <span>{line}</span>
+                          </>
+                        ))}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          {/* Le fotografie sono d'atmosfera (alt vuoto): la nota serve solo a chi le vede. */}
+          <p class="pictures-note" aria-hidden="true">
+            {e.rootPictures}
+          </p>
         </div>
-        <p class="small">{ui(lang).reassure}</p>
       </div>
     </section>
 
     {
-      aree.map((area) => (
-        <>
-          {/* Livello 1: l'area */}
-          <section
-            class={`scene scene--area tint-${area.tint}`}
-            id={area.id}
-            data-scene
-            data-parent="aree"
-            data-title={area.title}
-          >
-            <div class="scene-inner split">
-              <div class="scene-text">
-                <a class="back" href="#aree">
-                  <Icon name="indietro" size={18} /> {e.rootTitle}
-                </a>
-                <h3 tabindex="-1" data-scene-title>
-                  {area.title}
-                </h3>
-                <p class="scene-intro">{area.intro}</p>
-                <p>{area.short}</p>
-              </div>
-              <div class="subs" role="group" aria-label={`${e.deeper}: ${area.title}`}>
-                {steps.map((step, i) => (
-                  <a class="bubble bubble--sub" href={`#${area.id}-${step.key}`} style={`--i:${i}`}>
-                    <span class="num" aria-hidden="true">
-                      {i + 1}
-                    </span>
-                    <span>{step.label}</span>
+      views.map((v) => (
+        <section
+          class:list={['scene', v.area ? `scene--area tint-${v.area.tint}` : 'scene--center']}
+          id={v.id}
+          data-scene
+          data-parent={v.parent}
+          data-group={v.area ? v.area.id : undefined}
+          data-title={v.title}
+        >
+          <div class="scene-inner">
+            <div class="scene-head">
+              <a class="back" href={`#${v.parent}`}>
+                <Icon name="indietro" size={18} /> {v.parentTitle}
+              </a>
+              <h3 tabindex="-1" data-scene-title>
+                {v.title}
+              </h3>
+            </div>
+
+            {/* La fotografia dell'area: d'atmosfera, quindi nascosta a chi ascolta la pagina. */}
+            <figure class="scene-figure" aria-hidden="true">
+              <span class="arch">
+                <picture>
+                  <source type="image/avif" srcset={srcset(v.pic, 'avif')} sizes={sizes.arch} />
+                  <source type="image/webp" srcset={srcset(v.pic, 'webp')} sizes={sizes.arch} />
+                  <img
+                    src={`${IMG}${v.pic}.jpg`}
+                    alt=""
+                    width="800"
+                    height="800"
+                    loading="lazy"
+                    decoding="async"
+                    style={`--focus:${focus[v.pic].arch}`}
+                  />
+                </picture>
+              </span>
+              <figcaption>{u.illustrative}</figcaption>
+            </figure>
+
+            <div class="scene-content">
+              {v.kind === 'center' && (
+                <>
+                  <p class="scene-intro">{inizio.intro}</p>
+                  <p>{inizio.body}</p>
+                </>
+              )}
+
+              {v.kind === 'area' && v.area && (
+                <>
+                  <p class="scene-intro">{v.area.intro}</p>
+                  <p>{v.area.short}</p>
+                </>
+              )}
+
+              {v.kind === 'segnali' && v.area && (
+                <>
+                  <ul class="signals" role="list">
+                    {v.area.segnali.map((s) => (
+                      <li>{s}</li>
+                    ))}
+                  </ul>
+                  <p class="small">{e.signalsNote}</p>
+                </>
+              )}
+
+              {v.kind === 'insieme' && v.area && (
+                <>
+                  <p class="scene-intro">{v.area.insieme}</p>
+                  <a class="arrow-link" href={path('therapies', lang)}>
+                    {e.pathsLink}
                   </a>
-                ))}
+                </>
+              )}
+
+              {v.kind === 'primo-passo' && (
+                <>
+                  <p class="scene-intro">{primoPasso.body}</p>
+                  <p class="small">{primoPasso.note}</p>
+                </>
+              )}
+
+              {/* L'azione, sempre nello stesso punto: in basso a sinistra. */}
+              <div class="scene-actions">
+                {v.next && v.area ? (
+                  <a class="btn btn--primary next" href={`#${v.area.id}-${v.next.key}`}>
+                    <span>
+                      <span class="next-pre">{e.next} </span>
+                      {v.next.label}
+                    </span>
+                    <svg viewBox="0 0 12 10" aria-hidden="true" focusable="false">
+                      <path d="M0 5h11M7 1l4 4-4 4" />
+                    </svg>
+                  </a>
+                ) : (
+                  <>
+                    <div class="btn-row">
+                      <a
+                        class="btn btn--primary"
+                        href={appointmentHref(lang, { area: v.area ? v.area.id : 'non-so' })}
+                        data-appointment
+                      >
+                        {u.request}
+                      </a>
+                      <a class="btn btn--outline" href={site.phoneHref}>
+                        {e.call}
+                      </a>
+                      <a class="btn btn--outline" href={site.whatsappHref} rel="noopener">
+                        {e.message}
+                      </a>
+                    </div>
+                    <p class="reassure">{u.reassure}</p>
+                  </>
+                )}
               </div>
             </div>
-          </section>
+          </div>
 
-          {/* Livello 2: approfondimenti */}
-          {steps.map((step, index) => (
-            <section
-              class={`scene scene--deep tint-${area.tint}`}
-              id={`${area.id}-${step.key}`}
-              data-scene
-              data-parent={area.id}
-              data-title={step.label}
-            >
-              <div class="scene-inner split">
-                <div class="scene-text">
-                  <a class="back" href={`#${area.id}`}>
-                    <Icon name="indietro" size={18} /> {area.title}
-                  </a>
-                  <h3 tabindex="-1" data-scene-title>
-                    {step.label}
-                  </h3>
-
-                  {step.key === 'segnali' && (
-                    <>
-                      <ul class="signals">
-                        {area.segnali.map((s) => (
-                          <li>{s}</li>
-                        ))}
-                      </ul>
-                      <p class="small">
-                        {e.signalsNote}
-                      </p>
-                    </>
-                  )}
-
-                  {step.key === 'insieme' && (
-                    <>
-                      <p class="scene-intro">{area.insieme}</p>
-                      <p class="small">
-                        <a href={path('therapies', lang)}>{e.pathsLink}</a>
-                      </p>
-                    </>
-                  )}
-
-                  {step.key === 'primo-passo' && (
-                    <>
-                      <p class="scene-intro">{primoPasso.body}</p>
-                      <p class="small">{primoPasso.note}</p>
-                      <div class="btn-row">
-                        <a class="btn btn--primary" href={appointmentHref(lang, { area: area.id })} data-appointment>
-                          {ui(lang).request}
-                        </a>
-                        <a class="btn btn--outline" href={site.phoneHref}>
-                          {e.call}
-                        </a>
-                        <a class="btn btn--outline" href={site.whatsappHref} rel="noopener">
-                          {e.message}
-                        </a>
-                      </div>
-                      <p class="small">{ui(lang).reassure}</p>
-                    </>
-                  )}
-
-                  {index < steps.length - 1 && (
-                    <a class="next" href={`#${area.id}-${steps[index + 1].key}`}>
-                      <span class="next-pre">{e.next}&nbsp;</span>
-                      {steps[index + 1].label}
+          {/* I tre passi: stessa fascia, stesso posto, in tutte le scene di un'area. */}
+          {v.area && (
+            <nav class="steps" aria-label={`${e.stepsNav}: ${v.area.title}`}>
+              <p class="label steps-label" aria-hidden="true">
+                {e.stepsNav}
+              </p>
+              <ol role="list">
+                {steps.map((step, i) => (
+                  <li>
+                    <a
+                      href={`#${v.area ? v.area.id : ''}-${step.key}`}
+                      aria-current={i === v.step ? 'step' : undefined}
+                      data-origin
+                    >
+                      <span class="step-n figure" aria-hidden="true">
+                        {i + 1}
+                      </span>
+                      <span class="step-label">{step.label}</span>
                     </a>
-                  )}
-                </div>
-
-                <nav class="step-nav" aria-label={`${e.stepsNav}: ${area.title}`}>
-                  <ol>
-                    {steps.map((other, i) => (
-                      <li>
-                        <a href={`#${area.id}-${other.key}`} aria-current={i === index ? 'step' : undefined}>
-                          <span class="num" aria-hidden="true">
-                            {i + 1}
-                          </span>
-                          <span>{other.label}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ol>
-                </nav>
-              </div>
-            </section>
-          ))}
-        </>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
+        </section>
       ))
     }
   </div>
@@ -236,8 +419,10 @@ const steps = [
     try {
       init();
     } catch (error) {
-      // If anything goes wrong, fall back to the plain stacked sections.
+      // Se qualcosa va storto restano le sezioni normali, una sotto l'altra.
       root.classList.remove('is-enhanced');
+      var bar = root.querySelector('[data-toolbar]');
+      if (bar) bar.hidden = true;
       console.error(error);
     }
 
@@ -246,17 +431,24 @@ const steps = [
       var toolbar = root.querySelector('[data-toolbar]');
       var crumbs = root.querySelector('[data-crumbs]');
       var cluster = root.querySelector('[data-cluster]');
-      var motionToggle = root.querySelector('[data-motion-toggle]');
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+      // Fermo se chi naviga ha fermato il movimento, o se il dispositivo lo chiede.
+      function still() {
+        if (window.movimento && typeof window.movimento.fermo === 'function') return window.movimento.fermo();
+        return reduce.matches;
+      }
+
       var scenes = {};
-      root.querySelectorAll('[data-scene]').forEach(function (scene) {
+      var all = Array.prototype.slice.call(root.querySelectorAll('[data-scene]'));
+      all.forEach(function (scene) {
         scenes[scene.id] = scene;
       });
       var rootScene = scenes.aree;
       var current = rootScene;
       var busy = false;
       var queued = null;
+      var running = [];
 
       var EASE = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
       var DURATION = 1000;
@@ -270,8 +462,8 @@ const steps = [
         return list;
       }
 
-      Object.keys(scenes).forEach(function (id) {
-        scenes[id].dataset.depth = String(trail(scenes[id]).length - 1);
+      all.forEach(function (scene) {
+        scene.dataset.depth = String(trail(scene).length - 1);
       });
 
       function renderCrumbs() {
@@ -286,7 +478,7 @@ const steps = [
             node.href = '#' + scene.id;
           } else {
             node = document.createElement('span');
-            node.setAttribute('aria-current', 'step');
+            node.setAttribute('aria-current', 'location');
           }
           node.textContent = scene.dataset.title;
           li.appendChild(node);
@@ -294,39 +486,113 @@ const steps = [
         });
       }
 
-      // Centre and radius of an element, in the stage's own coordinates.
+      // Le scene di una stessa area (l'area e i suoi tre passi) occupano lo
+      // spazio insieme, anche quando non si vedono: così la scena ha sempre
+      // l'altezza della più alta, e passando da un passo all'altro il titolo,
+      // la fotografia, l'azione e i tre passi restano dove sono.
+      function hold(scene) {
+        var group = scene.dataset.group;
+        all.forEach(function (other) {
+          other.classList.toggle('is-held', Boolean(group) && other.dataset.group === group);
+        });
+      }
+
+      // Centro e raggio di un elemento, nelle coordinate del palco.
       function origin(el) {
         var s = stage.getBoundingClientRect();
         if (!el) return { x: s.width / 2, y: s.height / 2, r: 0 };
         var r = el.getBoundingClientRect();
-        return { x: r.left + r.width / 2 - s.left, y: r.top + r.height / 2 - s.top, r: r.width / 2 };
+        return {
+          x: r.left + r.width / 2 - s.left,
+          y: r.top + r.height / 2 - s.top,
+          r: Math.min(r.width, r.height) / 2,
+        };
       }
 
-      // Radius of the circle, centred on the origin, that covers the whole stage.
+      // Raggio del cerchio, centrato in o, che copre tutto il palco.
       function cover(o) {
         var s = stage.getBoundingClientRect();
         return Math.hypot(Math.max(o.x, s.width - o.x), Math.max(o.y, s.height - o.y)) + 4;
       }
 
-      function bubbleFor(parent, child) {
-        return parent.querySelector('.bubble[href="#' + child.id + '"]');
+      // Il collegamento che, nella scena "parent", porta alla scena "child".
+      function linkFor(parent, child) {
+        return (
+          parent.querySelector('a[data-origin][href="#' + child.id + '"]') ||
+          parent.querySelector('a[href="#' + child.id + '"]')
+        );
       }
 
       function circle(radius, o) {
         return 'circle(' + radius + 'px at ' + o.x + 'px ' + o.y + 'px)';
       }
 
-      function keepInView() {
-        // Keep the breadcrumb and the top of the stage just below the sticky header.
+      // Dove deve stare il bordo alto dell'esploratore: appena sotto l'intestazione.
+      function topOffset() {
         var header = document.querySelector('[data-header]');
-        var offset = (header ? header.offsetHeight : 0) + 16;
+        return (header ? header.offsetHeight : 0) + 16;
+      }
+
+      // Scorre la pagina di dy pixel: con calma, oppure subito.
+      function scrollPage(dy, smooth) {
+        if (!dy) return;
+        if (smooth) {
+          window.scrollBy({ top: dy, behavior: 'smooth' });
+          return;
+        }
+        var html = document.documentElement;
+        var was = html.style.scrollBehavior;
+        html.style.scrollBehavior = 'auto';
+        window.scrollBy(0, dy);
+        html.style.scrollBehavior = was;
+      }
+
+      // Tiene il bordo alto dell'esploratore appena sotto l'intestazione.
+      function keepInView() {
+        var offset = topOffset();
         var box = root.getBoundingClientRect();
         var top = box.top;
-        // also when the new scene is taller than what is left of the screen
+        // anche quando la nuova scena è più alta di ciò che resta dello schermo
         var cutOff = box.bottom > window.innerHeight && top > offset + 8;
-        if (top < offset - 8 || top > window.innerHeight * 0.45 || cutOff) {
-          window.scrollBy({ top: top - offset, behavior: reduce.matches ? 'auto' : 'smooth' });
-        }
+        if (top < offset - 8 || top > window.innerHeight * 0.45 || cutOff) scrollPage(top - offset, !still());
+      }
+
+      // Porta in vista un elemento, di quel tanto che basta (lo spazio per
+      // l'intestazione e per la barra dei telefoni è già in scroll-padding).
+      function reveal(el) {
+        var html = document.documentElement;
+        var was = html.style.scrollBehavior;
+        if (still()) html.style.scrollBehavior = 'auto';
+        el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        html.style.scrollBehavior = was;
+      }
+
+      // L'altezza che il palco avrà a passaggio finito, quando la scena "from"
+      // non sarà più quella in vista (potrà ancora tenere il posto, se è della
+      // stessa area: per questo si tolgono le classi, non la scena).
+      function heightWithout(from) {
+        var active = from.classList.contains('is-active');
+        var leaving = from.classList.contains('is-leaving');
+        from.classList.remove('is-active', 'is-leaving');
+        var height = stage.offsetHeight;
+        if (active) from.classList.add('is-active');
+        if (leaving) from.classList.add('is-leaving');
+        return height;
+      }
+
+      // Durante un passaggio le due scene stanno insieme nel palco, che prende
+      // l'altezza della più alta: fissando la misura di una scena, il suo
+      // contenuto (i tre passi in fondo, per esempio) non si sposta a metà strada.
+      function pin(scene, height) {
+        scene.style.height = height + 'px';
+        scene.style.minHeight = '0px';
+        scene.style.alignSelf = 'start';
+      }
+
+      function unpin(scene) {
+        scene.style.height = '';
+        scene.style.minHeight = '';
+        scene.style.alignSelf = '';
       }
 
       function go(to, opts) {
@@ -339,30 +605,56 @@ const steps = [
 
         var from = current;
         var kind = to.dataset.parent === from.id ? 'in' : from.dataset.parent === to.id ? 'out' : 'fade';
-        var animated = !reduce.matches && opts.animate !== false && typeof to.animate === 'function';
+        var animated = !still() && opts.animate !== false && typeof to.animate === 'function';
 
         if (opts.push !== false) {
-          // Going back to where we came from is a real "Back", so the browser's
-          // own Back button never re-opens a level that was just closed.
+          // Tornare da dove si è venuti è un vero "Indietro": così il tasto
+          // Indietro del browser non riapre mai un livello appena chiuso.
           if (kind === 'out' && history.state && history.state.prev === to.id) {
             history.back();
             return;
           }
           history.pushState({ scene: to.id, prev: from.id }, '', '#' + to.id);
         }
+
+        // Su uno schermo piccolo il menu è più alto dello schermo: chi sceglie
+        // un medaglione in basso ha l'esploratore già scivolato sotto
+        // l'intestazione. La nuova scena compare allora dove finirà (lift), e
+        // alla fine la pagina scorre di colpo della stessa misura: a schermo
+        // non si muove nulla.
+        var lift = 0;
+        if (animated && kind !== 'out' && opts.push !== false) {
+          lift = Math.max(0, Math.round(topOffset() - root.getBoundingClientRect().top));
+        }
+
+        var fromHeight = from.offsetHeight;
         current = to;
         renderCrumbs();
+        hold(to);
 
         function settle() {
           from.classList.remove('is-active', 'is-leaving');
           from.style.transformOrigin = '';
           to.style.transformOrigin = '';
+          to.style.translate = '';
+          unpin(from);
+          unpin(to);
+          stage.style.minHeight = '';
+          running = [];
           busy = false;
 
+          if (lift) {
+            var top = root.getBoundingClientRect().top;
+            scrollPage(top - topOffset(), false);
+          }
+
           if (opts.focus !== false) {
-            var target = (kind === 'out' && bubbleFor(to, from)) || to.querySelector('[data-scene-title]');
+            var back = kind === 'out' && linkFor(to, from);
+            var target = back || to.querySelector('[data-scene-title]');
             if (target) target.focus({ preventScroll: true });
-            keepInView();
+            // tornando indietro si ritrova il punto da cui si era partiti
+            if (back) reveal(back);
+            else keepInView();
           }
 
           if (queued) {
@@ -381,16 +673,29 @@ const steps = [
         busy = true;
         from.classList.add('is-leaving');
         var timing = { duration: DURATION, easing: EASE, fill: 'both' };
+        var soft = 'cubic-bezier(0.22, 0.61, 0.36, 1)';
         var animations = [];
-        var o, full;
+        var o, local, full;
+
+        // La scena che arriva ha da subito la misura e il posto che avrà alla fine.
+        function place() {
+          var height = heightWithout(from);
+          pin(to, height);
+          if (!lift) return;
+          to.style.translate = '0 ' + lift + 'px';
+          // se sporge sotto il palco, il palco si allunga: nulla resta tagliato
+          if (lift + height > stage.offsetHeight) stage.style.minHeight = lift + height + 'px';
+        }
 
         if (kind === 'in') {
-          // The chosen bubble grows until it fills the stage; the scene we
-          // leave rushes past the "camera".
-          o = origin(bubbleFor(from, to));
-          full = cover(o);
+          // Il medaglione scelto cresce fino a riempire il palco; la scena che
+          // si lascia scorre oltre la "cinepresa".
+          o = origin(opts.origin && from.contains(opts.origin) ? opts.origin : linkFor(from, to));
+          place();
+          local = { x: o.x, y: o.y - lift, r: o.r };
+          full = cover(local);
           from.style.transformOrigin = o.x + 'px ' + o.y + 'px';
-          animations.push(to.animate([{ clipPath: circle(o.r, o) }, { clipPath: circle(full, o) }], timing));
+          animations.push(to.animate([{ clipPath: circle(local.r, local) }, { clipPath: circle(full, local) }], timing));
           animations.push(
             from.animate(
               [
@@ -400,27 +705,27 @@ const steps = [
               timing
             )
           );
-          var inner = to.querySelector('.scene-inner');
-          if (inner) {
+          // il contenuto della nuova scena arriva un attimo dopo
+          Array.prototype.forEach.call(to.children, function (part) {
             animations.push(
-              inner.animate(
+              part.animate(
                 [
                   { opacity: 0, transform: 'translateY(14px)' },
                   { opacity: 1, transform: 'none' },
                 ],
-                { duration: 600, delay: 320, easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)', fill: 'both' }
+                { duration: 600, delay: 320, easing: soft, fill: 'both' }
               )
             );
-          }
+          });
         } else if (kind === 'out') {
-          // The reverse: the scene shrinks back into its bubble.
-          o = origin(bubbleFor(to, from));
+          // Il contrario: la scena si richiude nel suo medaglione.
+          pin(from, fromHeight);
+          o = origin(linkFor(to, from));
           full = cover(o);
           to.style.transformOrigin = o.x + 'px ' + o.y + 'px';
-          var leavingInner = from.querySelector('.scene-inner');
-          if (leavingInner) {
-            animations.push(leavingInner.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease', fill: 'both' }));
-          }
+          Array.prototype.forEach.call(from.children, function (part) {
+            animations.push(part.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease', fill: 'both' }));
+          });
           animations.push(
             from.animate(
               [
@@ -441,11 +746,14 @@ const steps = [
             )
           );
         } else {
+          // Da un passo all'altro: una dissolvenza.
+          place();
           var fade = { duration: 380, easing: 'ease', fill: 'both' };
           animations.push(from.animate([{ opacity: 1 }, { opacity: 0 }], fade));
           animations.push(to.animate([{ opacity: 0 }, { opacity: 1 }], fade));
         }
 
+        running = animations;
         Promise.all(
           animations.map(function (a) {
             return a.finished;
@@ -466,7 +774,7 @@ const steps = [
         return scenes[id] || null;
       }
 
-      // ---- Start ----
+      // ---- Avvio ----
       root.classList.add('is-enhanced');
       toolbar.hidden = false;
 
@@ -477,14 +785,18 @@ const steps = [
         current = initial;
       }
       renderCrumbs();
+      hold(current);
 
       root.addEventListener('click', function (event) {
+        // con un tasto modificatore il collegamento fa il suo corso (nuova scheda)
+        if (event.defaultPrevented || event.button !== 0) return;
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         var link = event.target.closest('a[href^="#"]');
         if (!link || !root.contains(link)) return;
         var to = scenes[link.getAttribute('href').slice(1)];
         if (!to) return;
         event.preventDefault();
-        go(to);
+        go(to, { origin: link });
       });
 
       document.addEventListener('keydown', function (event) {
@@ -501,83 +813,131 @@ const steps = [
       window.addEventListener('popstate', onHistory);
       window.addEventListener('hashchange', onHistory);
 
-      // ---- Gentle floating of the bubbles: pausable, and asleep off screen ----
-      motionToggle.addEventListener('click', function () {
-        var paused = root.classList.toggle('is-paused');
-        motionToggle.setAttribute('aria-pressed', String(paused));
+      // Se il movimento viene fermato a metà di un passaggio, il passaggio finisce subito.
+      document.addEventListener('ambient-motion', function () {
+        if (!still()) return;
+        running.forEach(function (a) {
+          try {
+            a.finish();
+          } catch (error) {}
+        });
       });
 
+      // La fotografia grande dell'area si comincia a caricare appena il
+      // medaglione viene sfiorato, così è pronta quando la scena si apre.
+      function warm(event) {
+        var link = event.target.closest && event.target.closest('a[href^="#"]');
+        var scene = link && scenes[link.getAttribute('href').slice(1)];
+        if (!scene || scene.dataset.warm) return;
+        scene.dataset.warm = '1';
+        scene.querySelectorAll('img[loading="lazy"]').forEach(function (img) {
+          img.loading = 'eager';
+        });
+      }
+      ['pointerover', 'focusin', 'touchstart'].forEach(function (type) {
+        cluster.addEventListener(type, warm, { passive: true });
+      });
+
+      // Il lento respiro dei medaglioni dorme quando l'esploratore non si vede.
       if ('IntersectionObserver' in window) {
         new IntersectionObserver(function (entries) {
           root.classList.toggle('is-offscreen', !entries[0].isIntersecting);
         }).observe(root);
-
-        // Entrance: the bubbles settle in, one after another, the first time
-        // the cluster scrolls into view.
-        var below = cluster.getBoundingClientRect().top > window.innerHeight * 0.9;
-        if (below && !reduce.matches && current === rootScene && typeof cluster.animate === 'function') {
-          cluster.classList.add('will-enter');
-          var entrance = new IntersectionObserver(
-            function (entries) {
-              if (!entries[0].isIntersecting) return;
-              entrance.disconnect();
-              cluster.querySelectorAll('.bubble').forEach(function (bubble, index) {
-                bubble.animate(
-                  [
-                    { opacity: 0, scale: 0.6 },
-                    { opacity: 1, scale: 1 },
-                  ],
-                  { duration: 800, delay: index * 80, easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)', fill: 'backwards' }
-                );
-              });
-              cluster.classList.remove('will-enter');
-            },
-            { threshold: 0.25 }
-          );
-          entrance.observe(cluster);
-        }
       }
     }
   })();
 </script>
 
 <style>
-  /* ---------- Toolbar ---------- */
+  .explorer {
+    /* gli stessi margini interni per la barra, il menu, le scene e i tre passi */
+    --pad-x: clamp(1.25rem, 4.4vw, 3.5rem);
+    --pad-y: clamp(1.5rem, 3.4vw, 2.75rem);
+    /* il lato del menu: sta tutto nello schermo, ma i medaglioni restano leggibili */
+    --menu-h: clamp(26rem, 100vh - 12rem, 36rem);
+    --menu: var(--menu-h);
+    /* l'altezza della fascia dei tre passi */
+    --band: 4.875rem;
+    /* la fotografia dell'area sotto l'arco (4:5): alta quanto lo spazio della scena, ma mai troppo larga */
+    --arch-w: min(clamp(11rem, 28vw, 25rem), (var(--menu) - var(--band)) * 0.8);
+    /* i colori del testo nelle scene: sui colori delle aree solo l'inchiostro pieno regge il contrasto AA */
+    --soft: var(--ink-soft);
+    --rule: var(--line);
+  }
+
+  @supports (height: 100svh) {
+    .explorer {
+      --menu-h: clamp(26rem, 100svh - 12rem, 36rem);
+    }
+  }
+
+  /* con il testo accanto, il menu non può essere più largo della sua colonna */
+  @media (min-width: 901px) {
+    .explorer {
+      --menu: min(51vw, var(--menu-h));
+    }
+  }
+
+  /* ---------- La cornice e la barra (solo con JavaScript) ---------- */
+
+  .is-enhanced {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    overflow: hidden;
+  }
 
   .toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem 1.5rem;
-    min-height: 2.75rem;
-    margin-bottom: 0.75rem;
+    gap: 0 1.5rem;
+    min-height: 3.25rem;
+    padding: 0.25rem var(--pad-x);
+    border-bottom: 1px solid var(--line);
   }
 
   .toolbar[hidden] {
     display: none;
   }
 
+  /* Il percorso sta su una riga: se non c'è posto, è l'ultima voce (il titolo
+     della scena, che si legge subito sotto) ad accorciarsi con i puntini. */
+  .toolbar nav {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
   .crumbs {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem 0.6rem;
+    gap: 0 0.6rem;
+    min-width: 0;
     margin: 0;
     padding: 0;
     list-style: none;
     font-family: var(--font-body);
-    font-size: 0.95rem;
+    font-size: 0.9rem;
+    line-height: 1.3;
   }
 
   .crumbs :global(li) {
-    display: inline-flex;
+    display: flex;
+    flex: none;
     align-items: center;
     gap: 0.6rem;
+    min-width: 0;
+    min-height: 2.75rem;
+  }
+
+  .crumbs :global(li:last-child) {
+    flex: 0 1 auto;
   }
 
   .crumbs :global(li + li)::before {
     content: '/';
+    flex: none;
     color: var(--ink-soft);
   }
 
@@ -586,21 +946,29 @@ const steps = [
     align-items: center;
     min-height: 2.75rem;
     color: var(--ink-soft);
+    text-decoration-color: var(--line-strong);
   }
 
   .crumbs :global(a:hover) {
     color: var(--ink);
+    text-decoration-color: currentColor;
   }
 
   .crumbs :global([aria-current]) {
+    min-width: 0;
+    overflow: hidden;
     font-weight: 600;
     color: var(--ink);
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
+  /* Lo stesso comando dell'apertura della home: ferma tutto ciò che si muove. */
   .motion-toggle {
     display: inline-flex;
     align-items: center;
-    min-height: 2.5rem;
+    min-height: 2.75rem;
+    margin-left: auto;
     padding: 0.3rem 0;
     border: 0;
     background: transparent;
@@ -609,12 +977,15 @@ const steps = [
     font-size: 0.9rem;
     text-decoration: underline;
     text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
+    text-underline-offset: 0.22em;
+    text-decoration-color: var(--line-strong);
     cursor: pointer;
+    touch-action: manipulation;
   }
 
   .motion-toggle:hover {
     color: var(--ink);
+    text-decoration-color: currentColor;
   }
 
   .motion-toggle span {
@@ -624,15 +995,15 @@ const steps = [
   }
 
   .motion-toggle .when-paused,
-  .is-paused .motion-toggle .when-playing {
+  :global(html.motion-off) .motion-toggle .when-playing {
     display: none;
   }
 
-  .is-paused .motion-toggle .when-paused {
+  :global(html.motion-off) .motion-toggle .when-paused {
     display: inline-flex;
   }
 
-  /* The toggle only matters on the first level, where the bubbles float. */
+  /* Il comando serve dove qualcosa si muove da sé: nel menu. */
   .explorer:not([data-level='0']) .motion-toggle {
     display: none;
   }
@@ -643,7 +1014,7 @@ const steps = [
     }
   }
 
-  /* ---------- Stage and scenes ---------- */
+  /* ---------- Il palco e le scene ---------- */
 
   .stage {
     display: grid;
@@ -652,11 +1023,14 @@ const steps = [
 
   .scene {
     position: relative;
+    display: grid;
+    grid-template-rows: 1fr auto;
     border: 1px solid var(--line);
     border-radius: var(--radius-l);
     background: var(--surface);
     overflow: hidden;
-    scroll-margin-top: 6rem;
+    /* lo spazio per l'intestazione è già in scroll-padding (html) */
+    scroll-margin-top: 1rem;
   }
 
   .is-enhanced .stage {
@@ -664,10 +1038,8 @@ const steps = [
     gap: 0;
     isolation: isolate;
     overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-l);
-    background: var(--surface);
-    min-height: clamp(30rem, 46vw, 38rem);
+    /* il menu e le scene hanno la stessa altezza: entrando in un'area la cornice non cambia */
+    min-height: calc(var(--menu) + 2 * var(--pad-y));
   }
 
   .is-enhanced .scene {
@@ -676,13 +1048,25 @@ const steps = [
     border: 0;
     border-radius: 0;
     min-height: 100%;
-    will-change: transform, opacity, clip-path;
+    /* arrivando con un collegamento diretto (#ansia-e-panico) sotto
+       l'intestazione resta in vista anche la barra con il percorso */
+    scroll-margin-top: 3.5rem;
+  }
+
+  .is-enhanced .scene.is-active,
+  .is-enhanced .scene.is-leaving,
+  .is-enhanced .scene.is-held {
+    display: grid;
+  }
+
+  /* Le altre scene della stessa area tengono il posto, senza farsi vedere. */
+  .is-enhanced .scene.is-held:not(.is-active):not(.is-leaving) {
+    visibility: hidden;
   }
 
   .is-enhanced .scene.is-active,
   .is-enhanced .scene.is-leaving {
-    display: grid;
-    align-items: center;
+    will-change: transform, opacity, clip-path;
   }
 
   .is-enhanced .scene[data-depth='1'] {
@@ -693,299 +1077,304 @@ const steps = [
     z-index: 2;
   }
 
-  .scene--root {
-    padding: clamp(0.75rem, 2.5vw, 2rem);
-  }
+  /* ---------- Livello 0: il testo e il menu ---------- */
 
   .root-grid {
     display: grid;
-    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
-    gap: clamp(1rem, 4vw, 3rem);
-    align-items: center;
-    width: 100%;
+    grid-template-columns: minmax(14rem, 0.7fr) minmax(0, 1.3fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    padding: var(--pad-y) var(--pad-x);
   }
 
   .root-text {
-    display: grid;
-    gap: 0.9rem;
-    max-width: 22rem;
-    padding-left: clamp(0.75rem, 2.5vw, 2rem);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 23rem;
     color: var(--ink-soft);
   }
 
-  .scene--area {
-    background: var(--tint);
+  .root-text .label {
+    margin-bottom: 1.1rem;
   }
 
-  .scene--center {
-    background: var(--dark);
-    color: rgb(251 249 245 / 0.86);
-  }
-
-  .scene--center h3,
-  .scene--center .scene-intro {
-    color: var(--surface);
-  }
-
-  .scene--center .back {
-    color: var(--surface);
-  }
-
-  .scene--center :global(.btn--outline) {
-    color: var(--surface);
-    border-color: rgb(251 249 245 / 0.5);
-  }
-
-  .scene--center :global(.btn--outline:hover) {
-    border-color: var(--surface);
-    color: var(--surface);
-  }
-
-  .scene--center :global(a:focus-visible),
-  .scene--center h3:focus-visible {
-    outline-color: var(--surface);
-  }
-
-  .scene-inner {
-    position: relative;
-    width: 100%;
-    display: grid;
-    align-content: start;
-    justify-items: start;
-    gap: 1rem;
-    padding: clamp(1.5rem, 4.5vw, 3.5rem);
-  }
-
-  .scene-inner.narrow {
-    max-width: 44rem;
-  }
-
-  .scene-inner.split {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    gap: clamp(1.5rem, 4vw, 3.5rem);
-    align-items: center;
-  }
-
-  .scene-text {
-    display: grid;
-    justify-items: start;
-    gap: 1rem;
-  }
-
-  .scene h3 {
-    font-size: clamp(2rem, 4.2vw, 3rem);
-  }
-
-  .scene h3:focus-visible {
-    outline-offset: 6px;
-  }
-
-  .scene-intro {
-    font-family: var(--font-display);
-    font-size: clamp(1.3rem, 2.1vw, 1.6rem);
-    line-height: 1.32;
+  .root-voice {
+    margin-top: 0;
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    line-height: 1.2;
     color: var(--ink);
+    text-wrap: balance;
   }
 
-  .scene p {
-    margin: 0;
-    max-width: 36rem;
+  .root-body {
+    margin-top: 1.1rem;
+    margin-bottom: 1.75rem;
   }
 
-  /* Deeper scenes: the text on the left, the three steps on the right. */
-  .scene--deep .scene-inner.split {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
-    align-items: start;
-  }
-
-  .step-nav {
+  /* Una piccola legenda in fondo alla colonna: quanti punti di partenza, quanti passi, come si torna indietro. */
+  .legend {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 0.85rem;
     width: 100%;
-    padding-top: 3.25rem;
-  }
-
-  .step-nav ol {
-    margin: 0;
-    padding: 0;
+    margin: auto 0 0;
+    padding: 0.55rem 0 0;
     list-style: none;
     border-top: 1px solid var(--line);
+    font-size: 0.9rem;
+    line-height: 1.35;
   }
 
-  .step-nav a {
+  /* la prima colonna è larga quanto la chiave più larga (subgrid); altrimenti una misura fissa */
+  .legend li {
+    grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: 1.5rem 1fr;
-    gap: 0.5rem;
+    grid-template-columns: 2.4rem minmax(0, 1fr);
     align-items: baseline;
-    padding-block: 0.85rem;
-    border-bottom: 1px solid var(--line);
-    color: var(--ink-soft);
-    text-decoration: none;
+    padding-block: 0.28rem;
   }
 
-  .step-nav a:hover {
-    color: var(--ink);
+  @supports (grid-template-columns: subgrid) {
+    .legend li {
+      grid-template-columns: subgrid;
+    }
   }
 
-  .step-nav a[aria-current] {
+  .key {
     color: var(--ink);
     font-weight: 600;
-    box-shadow: inset 3px 0 0 var(--tint);
-    padding-left: 0.85rem;
   }
 
-  .small {
-    font-size: 0.97rem;
-    color: var(--ink-soft);
-  }
-
-  .back {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    margin-bottom: 0.25rem;
-    color: var(--ink);
-    font-family: var(--font-body);
-    font-size: 0.95rem;
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.25em;
-    text-decoration-color: var(--line-strong);
-  }
-
-  .back:hover {
-    color: var(--ink);
-    text-decoration-color: currentColor;
-  }
-
-  .scene--center .back:hover {
-    color: var(--surface);
-  }
-
-  .signals {
-    display: grid;
-    gap: 0;
-    width: 100%;
-    max-width: 36rem;
-    margin: 0.25rem 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--line);
-    font-size: 1.1rem;
-    line-height: 1.45;
-  }
-
-  .signals li {
-    padding-block: 0.7rem;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .next {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    min-height: 3rem;
-    margin-top: 0.25rem;
-    padding: 0.7rem 1.35rem;
+  kbd {
+    display: inline-block;
+    padding: 0.08rem 0.32rem 0.1rem;
+    border: 1px solid var(--line-strong);
     border-radius: var(--radius-s);
-    background: var(--green);
-    color: var(--white);
     font-family: var(--font-body);
-    font-size: 1rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    text-decoration: none;
-    transition: background-color 0.2s var(--ease);
+    line-height: 1.2;
+    letter-spacing: 0.02em;
   }
 
-  .next::after {
-    content: '→';
+  /* Il tasto Esc interessa solo a chi ha una tastiera (e funziona solo con JavaScript). */
+  .legend li.legend-keys {
+    display: none;
   }
 
-  .next:hover {
-    background: var(--green-deep);
-    color: var(--surface);
+  @media (hover: hover) and (pointer: fine) {
+    :global(html.js) .legend li.legend-keys {
+      display: grid;
+    }
   }
 
-  /* ---------- Bubbles ---------- */
+  .root-visual {
+    position: relative;
+    display: grid;
+    align-content: center;
+  }
+
+  .pictures-note {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.3;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- I medaglioni ---------- */
 
   .cluster {
     position: relative;
-    width: min(100%, 33rem, calc(100vh - 12rem));
-    width: min(100%, 33rem, calc(100svh - 12rem));
+    width: min(100%, var(--menu));
     aspect-ratio: 1;
-    margin-inline: auto;
-    container-type: inline-size;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
   }
 
-  .bubble {
+  .cluster li {
     --d: 31%;
     position: absolute;
     left: calc(var(--x) - var(--d) / 2);
     top: calc(var(--y) - var(--d) / 2);
     width: var(--d);
     aspect-ratio: 1;
+    /* il testo del medaglione si misura sul suo diametro (cqi) */
+    container-type: inline-size;
+  }
+
+  .medal {
+    --ring: var(--line-strong);
+    position: relative;
     display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 0.3rem;
-    padding: 7%;
-    border: 1px solid rgb(32 36 31 / 0.42);
+    /* la fotografia nella calotta, il nome nel segmento sotto */
+    grid-template-rows: 54% 46%;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
     border-radius: 50%;
+    isolation: isolate;
     background: var(--tint);
     color: var(--ink);
-    font-family: var(--font-display);
-    font-size: clamp(1rem, 4.5cqi, 1.5rem);
-    font-weight: 400;
-    line-height: 1.1;
-    text-align: center;
     text-decoration: none;
-    text-wrap: balance;
-    cursor: pointer;
-    transition:
-      scale 0.3s var(--ease),
-      border-color 0.3s var(--ease);
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .bubble:hover {
-    scale: 1.05;
-    color: var(--ink);
-    border-color: var(--ink);
-  }
-
-  .bubble:focus-visible {
-    outline-offset: 4px;
+  /* L'anello da 1px, disegnato sopra la fotografia e il colore. */
+  .medal::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border: 1px solid var(--ring);
     border-radius: 50%;
-    scale: 1.05;
+    pointer-events: none;
+    transition: border-color var(--fast) var(--ease);
   }
 
-  .bubble--center {
-    border-color: var(--dark);
+  .medal-pic {
+    display: block;
+    min-height: 0;
+    overflow: hidden;
+    /* il posto della fotografia è riservato: nessuno spostamento quando arriva */
+    background: var(--paper-deep);
+  }
+
+  .medal-pic picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .medal-pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+    transition: scale 600ms var(--ease-out);
+  }
+
+  .medal-label {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 0;
+    padding: 0.66em 0.4em 0;
+    /* il filetto tra la fotografia e il nome: dello stesso colore dell'anello */
+    border-top: 1px solid var(--ring);
+    background: var(--tint);
+    transition: border-color var(--fast) var(--ease);
+    font-size: 1rem;
+    font-size: clamp(0.875rem, 10.4cqi, 1.3rem);
+    text-align: center;
+  }
+
+  /* Il numero d'ordine, in una piccola nicchia ad arco sul filetto. */
+  .medal-n {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    z-index: 1;
+    display: grid;
+    place-items: end center;
+    width: 2.5em;
+    height: 1.42em;
+    padding-bottom: 0.16em;
+    translate: -50% 1px;
+    border: 1px solid var(--ring);
+    border-bottom: 0;
+    border-radius: 1.25em 1.25em 0 0;
+    background: var(--tint);
+    transition: border-color var(--fast) var(--ease);
+    font-family: var(--font-body);
+    font-size: 0.56em;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    /* la spaziatura dopo l'ultima cifra non deve spostare il numero dal centro */
+    text-indent: 0.1em;
+  }
+
+  .medal-title {
+    font-family: var(--font-display);
+    line-height: 1.07;
+    letter-spacing: -0.008em;
+    text-wrap: balance;
+  }
+
+  .medal-title span {
+    display: block;
+  }
+
+  /* Al centro: "Non so da dove cominciare", sul fondo scuro. */
+  .medal--center {
+    --ring: var(--dark);
     background: var(--dark);
     color: var(--surface);
   }
 
-  .bubble--center:hover {
+  .medal--center .medal-label {
+    padding-top: 0.72em;
+    background: var(--dark);
+  }
+
+  .medal:hover {
+    color: var(--ink);
+  }
+
+  .medal--center:hover {
     color: var(--surface);
-    border-color: var(--dark);
   }
 
-  .will-enter .bubble {
-    opacity: 0;
+  .medal:active,
+  .medal:focus-visible {
+    --ring: var(--ink);
   }
 
+  .medal:focus-visible {
+    outline-offset: 4px;
+    border-radius: 50%;
+  }
+
+  @media (hover: hover) {
+    .medal:hover {
+      --ring: var(--ink);
+    }
+  }
+
+  /* La fotografia si muove appena: solo se il movimento è gradito. */
   @media (prefers-reduced-motion: no-preference) {
-    .cluster .bubble {
-      animation: float 5.5s ease-in-out infinite alternate;
-      animation-delay: calc(var(--i) * -1.4s);
+    .medal:focus-visible .medal-pic img {
+      scale: 1.04;
     }
 
-    .is-paused .cluster .bubble,
-    .is-offscreen .cluster .bubble {
+    @media (hover: hover) {
+      .medal:hover .medal-pic img {
+        scale: 1.04;
+      }
+    }
+
+    :global(html.motion-off) .medal .medal-pic img {
+      scale: none;
+      transition: none;
+    }
+
+    /* Il lento respiro: solo con JavaScript, perché è da lì che lo si può fermare. */
+    .is-enhanced .cluster .medal {
+      animation: explorer-float 5.5s ease-in-out infinite alternate;
+      animation-delay: calc(var(--k) * -1.4s);
+    }
+
+    .is-offscreen .cluster .medal {
       animation-play-state: paused;
     }
   }
 
-  @keyframes float {
+  @keyframes explorer-float {
     from {
       translate: 0 calc(var(--float, 4px) * -1);
     }
@@ -994,101 +1383,561 @@ const steps = [
     }
   }
 
-  /* Second-level bubbles: three steps, arranged as a small triangle. */
-  .subs {
-    position: relative;
-    width: min(100%, 23rem);
-    aspect-ratio: 1 / 0.96;
-    margin-inline: auto;
-    container-type: inline-size;
+  /* ---------- Dentro un'area: la stessa griglia a ogni livello ---------- */
+
+  /* Sui colori delle aree il testo è sempre inchiostro pieno (AA su ogni tinta). */
+  .scene--area {
+    --soft: var(--ink);
+    --rule: var(--line-strong);
+    background: var(--tint);
+    color: var(--ink);
   }
 
-  .bubble--sub {
-    --d: 46%;
-    background: var(--surface);
-    font-size: clamp(1rem, 6cqi, 1.4rem);
-    padding: 7%;
+  .scene--center {
+    --soft: var(--on-evening-soft);
+    --rule: var(--evening-line);
+    background: var(--dark);
+    color: var(--on-evening-soft);
   }
 
-  .bubble--sub:nth-child(1) {
-    --x: 50%;
-    --y: 25%;
+  /* qui non c'è la fascia dei passi: l'arco può prendersi anche quello spazio */
+  .is-enhanced .scene--center {
+    --arch-w: min(clamp(11rem, 28vw, 25rem), var(--menu) * 0.8);
   }
 
-  .bubble--sub:nth-child(2) {
-    --x: 25%;
-    --y: 73%;
+  .scene-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(1.5rem, 5vw, 4.5rem);
+    min-height: 0;
+    padding: var(--pad-y) var(--pad-x);
+    /* sotto l'arco c'è la dicitura: le serve un po' di margine anche dove i margini sono stretti */
+    padding-bottom: max(var(--pad-y), 2rem);
   }
 
-  .bubble--sub:nth-child(3) {
-    --x: 75%;
-    --y: 73%;
+  .scene-head {
+    grid-area: 1 / 1;
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    gap: 0.4rem;
   }
 
-  .num {
+  .scene h3 {
+    font-size: clamp(1.75rem, 4.2vw, 3rem);
+  }
+
+  .scene h3:focus-visible {
+    outline-offset: 6px;
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    color: inherit;
     font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    text-decoration-color: var(--rule);
+  }
+
+  /* la punta della freccia sta sul filo del testo (il disegno ha un margine suo) */
+  .back :global(svg) {
+    flex: none;
+    margin-left: -0.22rem;
+  }
+
+  .scene--area .back,
+  .scene--area .back:hover {
+    color: var(--ink);
+  }
+
+  .back:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* La fotografia dell'area sotto un arco di portico, a destra. */
+  .scene-figure {
+    position: relative;
+    grid-area: 1 / 2 / 3 / 3;
+    /* poggia in basso: il piede dell'arco e l'azione stanno sulla stessa linea */
+    align-self: end;
+    width: var(--arch-w);
+    margin: 0;
+  }
+
+  .scene-figure .arch {
+    aspect-ratio: 4 / 5;
+    background: var(--paper-deep);
+  }
+
+  .scene-figure picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .scene-figure img {
+    object-position: var(--focus, 50% 50%);
+  }
+
+  /* La dicitura pende sotto l'arco, nel margine: non sposta nulla. */
+  .scene-figure figcaption {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 0.5rem;
     font-size: 0.8rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    color: var(--soft);
+  }
+
+  .scene-content {
+    grid-area: 2 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding-top: 1.1rem;
+  }
+
+  .scene-content > p,
+  .scene-content > ul {
+    max-width: 40rem;
+  }
+
+  /* nella colonna del testo lo spazio tra i paragrafi lo dà la colonna (gap) */
+  .scene-content p {
+    margin: 0;
+  }
+
+  .scene-intro {
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2.1vw, 1.6rem);
+    line-height: 1.32;
+  }
+
+  .scene--area .scene-intro {
+    color: var(--ink);
+  }
+
+  .small {
+    font-size: 0.97rem;
+    color: var(--soft);
+  }
+
+  .signals {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule);
+    font-size: 1.1rem;
+    line-height: 1.45;
+  }
+
+  .signals li {
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* I collegamenti di testo sui colori delle aree: inchiostro, non verde (contrasto). */
+  .scene--area .arrow-link,
+  .scene--area .arrow-link:hover {
+    color: var(--ink);
+  }
+
+  .scene-content .arrow-link {
+    text-decoration-color: var(--rule);
+  }
+
+  .scene-content .arrow-link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* L'azione sta in basso, allineata al piede dell'arco. */
+  .scene-actions {
+    width: 100%;
+    margin-top: auto;
+    padding-top: 0.5rem;
+  }
+
+  /* Nell'ultimo passo le azioni sono tre: la richiesta da sola sulla prima
+     riga, le due alternative sotto. Sempre così, in ogni lingua e larghezza. */
+  .scene-actions .btn-row {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    justify-content: start;
+    gap: 0.75rem;
+  }
+
+  .scene-actions .btn-row :global(.btn--primary) {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .next span {
+    text-align: left;
+  }
+
+  .next svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    transition: translate var(--fast) var(--ease);
+  }
+
+  .next:hover svg {
+    translate: 3px 0;
+  }
+
+  .scene--area :global(.btn--outline) {
+    border-color: var(--ink);
+  }
+
+  .scene-actions .reassure {
+    margin-top: 0.9rem;
+  }
+
+  .scene--area .reassure {
+    color: var(--ink);
+  }
+
+  /* Sul fondo scuro: i pulsanti come nelle sezioni "sera". */
+  .scene--center h3,
+  .scene--center .scene-intro,
+  .scene--center .back {
+    color: var(--on-evening);
+  }
+
+  .scene--center .back:hover {
+    color: var(--on-evening);
+  }
+
+  .scene--center :global(.btn--primary),
+  .scene--center :global(.btn--primary:hover) {
+    background: var(--on-evening);
+    color: var(--dark);
+  }
+
+  /* solo con il mouse: al tocco lo stato "hover" resterebbe acceso */
+  @media (hover: hover) {
+    .scene--center :global(.btn--primary:hover) {
+      background: var(--green-200);
+    }
+  }
+
+  .scene--center :global(.btn--outline) {
+    color: var(--on-evening);
+    border-color: var(--on-evening-soft);
+  }
+
+  .scene--center :global(.btn--outline:hover) {
+    border-color: var(--on-evening);
+    color: var(--on-evening);
+  }
+
+  .scene--center .reassure {
+    color: var(--on-evening-soft);
+  }
+
+  .scene--center :global(a:focus-visible),
+  .scene--center h3:focus-visible {
+    outline-color: var(--on-evening);
+  }
+
+  /* ---------- I tre passi ---------- */
+
+  /* Una fascia chiara in fondo alla scena: su questo fondo la terracotta del
+     passo in corso ha il contrasto che serve (sulle tinte più scure no). */
+  .steps {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0 clamp(1.5rem, 4vw, 3.5rem);
+    min-height: var(--band);
+    padding: 1rem var(--pad-x) 0.55rem;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .steps-label {
+    margin: 0;
+    padding-top: 0.92rem;
+  }
+
+  .steps ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .steps a {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0 0.65rem;
+    min-height: 3.25rem;
+    padding: 0.85rem 0.75rem 0.7rem 0;
+    color: var(--ink);
+    font-size: 0.97rem;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+
+  /* Il filo dei passi, come nella richiesta di primo colloquio: un tratto per passo. */
+  .steps a::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--line-strong);
+    transition: background-color var(--fast) var(--ease);
+  }
+
+  .steps a:not([aria-current]):hover::before {
+    background: var(--ink);
+  }
+
+  .step-n {
+    font-size: 0.8125rem;
     font-weight: 600;
     color: var(--ink-soft);
   }
 
-  /* ---------- Small screens ---------- */
+  /* Il passo in corso: l'unico segno in terracotta della scena. */
+  .steps a[aria-current] {
+    font-weight: 600;
+  }
 
-  @media (max-width: 820px) {
-    .scene-inner.split,
-    .scene--deep .scene-inner.split,
+  .steps a[aria-current]::before {
+    height: 4px;
+    background: var(--terra-500);
+  }
+
+  .steps a[aria-current] .step-n {
+    color: var(--terra-700);
+  }
+
+  /* ---------- Senza JavaScript: sezioni una sotto l'altra ---------- */
+
+  /* in un elenco di sezioni l'arco è più piccolo: ogni sezione resta raccolta */
+  .explorer:not(.is-enhanced) {
+    --arch-w: clamp(9rem, 22vw, 15rem);
+  }
+
+  /* ---------- Schermi medi: una colonna per il menu ---------- */
+
+  @media (max-width: 900px) {
     .root-grid {
       grid-template-columns: 1fr;
+      gap: 1.75rem;
     }
 
     .root-text {
-      max-width: none;
-      padding: 0.75rem 0.75rem 0;
+      max-width: 34rem;
     }
 
-    /* On small screens the "Continua" button does the stepping. */
-    .step-nav {
-      display: none;
+    .root-body {
+      margin-bottom: 1.5rem;
     }
 
-    .subs {
-      width: min(100%, 21rem);
+    /* la legenda in una riga, sotto il testo */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 1.75rem;
+      margin-top: 0;
+    }
+
+    .legend li {
+      grid-template-columns: auto auto;
+      column-gap: 0.5rem;
     }
 
     .is-enhanced .stage {
-      min-height: 26rem;
+      min-height: 0;
+    }
+
+    .steps {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+
+    .steps-label {
+      padding: 0 0 0.75rem;
     }
   }
 
-  /* Short screens (a phone held sideways): no forced height. */
-  @media (max-height: 560px) {
-    .is-enhanced .stage {
-      min-height: 0;
+  /* ---------- Schermi bassi (un portatile piccolo): tutto più raccolto ---------- */
+
+  @media (min-width: 901px) and (max-height: 720px) {
+    .explorer {
+      --pad-y: 1.5rem;
+      --band: 4.1rem;
+    }
+
+    .scene h3 {
+      font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+    }
+
+    .scene-intro {
+      font-size: clamp(1.25rem, 1.8vw, 1.4rem);
+    }
+
+    .scene-content {
+      gap: 0.8rem;
+      padding-top: 0.9rem;
+    }
+
+    .signals li {
+      padding-block: 0.52rem;
+    }
+
+    .steps {
+      padding-top: 0.7rem;
+      padding-bottom: 0.2rem;
+    }
+
+    .steps-label {
+      padding-top: 0.72rem;
+    }
+
+    .scene-inner {
+      padding-bottom: var(--pad-y);
+    }
+
+    .scene-figure figcaption {
+      margin-top: 0.3rem;
+    }
+
+    .steps a {
+      min-height: 3rem;
+      padding-top: 0.65rem;
+      padding-bottom: 0.55rem;
+    }
+  }
+
+  /* ---------- Telefoni ---------- */
+
+  @media (max-width: 620px) {
+    /* Il menu si ridispone invece di rimpicciolirsi: due colonne sfalsate, a
+       nido d'ape. A sinistra 01, 03, 05 e "Non so da dove cominciare"; a destra
+       02, 04, 06. L'ordine di lettura scende a zig-zag, come l'ordine dei tasti. */
+    .root-visual {
+      margin-inline: -0.5rem;
+    }
+
+    .cluster {
+      --float: 2px;
+      width: min(100%, 23rem);
+      /* due cerchi larghi il 52%: i centri distano 48% in orizzontale e
+         metà passo (27,7%) in verticale; in tutto 52% + 3 passi di altezza */
+      aspect-ratio: 100 / 218.28;
+    }
+
+    .cluster li {
+      --d: 52%;
+      left: 0;
+      top: calc(var(--k) * 12.697%);
+    }
+
+    .cluster li:nth-child(even) {
+      left: 48%;
+    }
+
+    /* ogni medaglione entra quando arriva sullo schermo, senza attese in fila */
+    .cluster li[data-reveal] {
+      --i: 0 !important;
+    }
+
+    .pictures-note {
+      right: 0.5rem;
+    }
+
+    /* Dentro un'area: il titolo accanto a un arco piccolo, poi il testo a tutta
+       larghezza. Qui ogni scena ha la sua altezza: sullo schermo piccolo si
+       scorre comunque, e uno spazio vuoto in fondo peserebbe di più. */
+    .is-enhanced .scene.is-held:not(.is-active):not(.is-leaving) {
+      display: none;
+    }
+
+    .scene-inner {
+      column-gap: 1rem;
+    }
+
+    .scene-head {
+      align-content: space-between;
+    }
+
+    .scene-figure {
+      grid-area: 1 / 2;
+      align-self: end;
+      width: 7.25rem;
+    }
+
+    .scene-figure figcaption {
+      left: auto;
+      right: 0;
+      margin-top: 0.4rem;
+      font-size: 0.72rem;
+    }
+
+    .scene-content {
+      grid-area: 2 / 1 / 3 / 3;
+      padding-top: 2.1rem;
+    }
+
+    .scene-actions {
+      margin-top: 0.5rem;
+    }
+
+    .scene-actions .btn-row {
+      grid-template-columns: 1fr;
+    }
+
+    .scene-actions .btn-row,
+    .scene-actions :global(.btn) {
+      width: 100%;
+    }
+
+    .next {
+      justify-content: space-between;
+    }
+
+    /* I tre passi uno sotto l'altro, facili da toccare. */
+    .steps ol {
+      grid-template-columns: 1fr;
+    }
+
+    .steps a {
+      min-height: 3rem;
     }
   }
 
   @media (max-width: 480px) {
-    .cluster {
-      --float: 2px;
-    }
-
     .next-pre {
       display: none;
     }
 
-    /* Three breadcrumb items do not fit: drop the first one. */
+    /* Tre voci nel percorso non ci stanno: la prima si toglie. */
     .crumbs :global(li:first-child:nth-last-child(3)),
     .crumbs :global(li:first-child:nth-last-child(3) + li)::before {
       display: none;
-    }
-
-    .bubble {
-      --d: 32.5%;
-      padding: 6%;
-    }
-
-    .bubble--sub {
-      --d: 47%;
     }
   }
 </style>

@@ -137,6 +137,11 @@ export const en: Dict = typo({
     rootIntro: 'There is no right place to start.',
     rootText:
       'Enter the bubble that feels closest and move in one step at a time. You can go back whenever you like.',
+    rootLabel: 'Areas of help',
+    rootCount: 'starting points',
+    rootSteps: 'steps in each area',
+    rootEsc: 'to go back',
+    rootPictures: 'Illustrative images',
     crumbsLabel: 'Where you are',
     stepsNav: 'The three steps',
     deeper: 'Go deeper',
