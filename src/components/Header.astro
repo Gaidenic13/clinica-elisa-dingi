@@ -245,22 +245,21 @@ const isCurrent = (href: string) => {
     font-family: var(--font-body);
     font-size: 0.97rem;
     text-decoration: none;
-    border-bottom: 1px solid transparent;
-    transition: border-color var(--fast) var(--ease);
+    /* la riga sotto la voce si disegna da sinistra al passaggio del puntatore */
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 320ms var(--ease-out);
   }
 
-  .menu li a:hover {
-    border-bottom-color: var(--line-strong);
-  }
-
+  .menu li a:hover,
   .menu li a[aria-current='page'] {
-    border-bottom-color: var(--ink);
+    background-size: 100% 1px;
   }
 
   .menu .lang a {
     padding-left: 1.5rem;
     border-left: 1px solid var(--line-strong);
     border-bottom: 0;
+    background: none;
     color: var(--green);
   }
 
@@ -315,6 +314,7 @@ const isCurrent = (href: string) => {
       display: block;
       padding: 1rem 0;
       font-size: 1.1rem;
+      background: none;
       border-bottom: 1px solid var(--line);
     }
 
