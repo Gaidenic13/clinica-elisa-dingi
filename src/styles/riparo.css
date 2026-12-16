@@ -300,4 +300,9 @@ html.motion-off *::after {
   body {
     padding-bottom: var(--bar-h);
   }
+
+  /* un elemento che riceve il focus non resta sotto la barra */
+  html {
+    scroll-padding-bottom: calc(var(--bar-h) + 0.75rem);
+  }
 }
