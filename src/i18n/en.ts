@@ -49,7 +49,6 @@ export const en: Dict = typo({
     note: 'More than 25 years of experience',
     quoteLabel: 'Quotation',
     quote: 'Even in the last moment of our lives we have the chance to change our destiny.',
-    quoteCredit: 'Photo: Jonny Gios / Unsplash',
 
     explorerTitle: 'Where would you like to begin?',
 
@@ -202,9 +201,6 @@ export const en: Dict = typo({
     h1: 'The paths I offer',
     lead: 'Every person, every couple and every family arrives with a different question. If you are not sure which path is yours, we work it out together in the first session.',
     jumpLabel: 'Paths on this page',
-    talk: 'Let’s talk',
-    photoAlt: 'Hills in the morning mist, with a bell tower rising among the trees.',
-    photoCredit: 'Photo: Nikola Tomašić / Unsplash',
     readMore: 'Read more',
   },
 

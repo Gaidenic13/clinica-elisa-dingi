@@ -49,7 +49,6 @@ export const it = typo({
     note: 'Esperta da più di 25 anni',
     quoteLabel: 'Citazione',
     quote: "Anche nell'ultimo istante della nostra vita abbiamo la possibilità di cambiare il nostro destino.",
-    quoteCredit: 'Foto: Jonny Gios / Unsplash',
 
     explorerTitle: 'Da dove vuoi cominciare?',
 
@@ -203,9 +202,6 @@ export const it = typo({
     h1: 'I percorsi che propongo',
     lead: 'Ogni persona, ogni coppia e ogni famiglia arriva con una domanda diversa. Se non sai quale sia il tuo percorso, lo capiamo insieme nel primo colloquio.',
     jumpLabel: 'Percorsi in questa pagina',
-    talk: 'Parliamone',
-    photoAlt: 'Colline nella nebbia del mattino, con un campanile che spunta tra gli alberi.',
-    photoCredit: 'Foto: Nikola Tomašić / Unsplash',
     readMore: 'Approfondisci',
   },
 
