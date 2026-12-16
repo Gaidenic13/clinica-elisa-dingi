@@ -7,6 +7,7 @@ import { getContent } from '../i18n/content';
 import { articlePath, path, routes, type Lang } from '../i18n';
 import { getArticles, slugOf } from '../lib/blog';
 import { breadcrumbSchema } from '../lib/seo';
+import { typo } from '../lib/typo';
 
 interface Props {
   lang: Lang;
@@ -101,7 +102,7 @@ const schema = [
                 </a>
                 {article && (
                   <a class="arrow-link" href={articlePath(slugOf(article), lang)}>
-                    {p.readMore}: {article.data.title}
+                    {p.readMore}: {typo(article.data.title)}
                   </a>
                 )}
               </div>

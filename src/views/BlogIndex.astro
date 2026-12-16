@@ -6,6 +6,7 @@ import { getContent } from '../i18n/content';
 import { articlePath, formatDate, path, routes, type Lang } from '../i18n';
 import { getArticles, readingMinutes, slugOf } from '../lib/blog';
 import { breadcrumbSchema, absoluteUrl } from '../lib/seo';
+import { typo } from '../lib/typo';
 
 interface Props {
   lang: Lang;
@@ -54,8 +55,8 @@ const schema = [
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 <span class="text">
-                  <span class="title">{article.data.title}</span>
-                  <span class="desc">{article.data.description}</span>
+                  <span class="title">{typo(article.data.title)}</span>
+                  <span class="desc">{typo(article.data.description)}</span>
                 </span>
                 <span class="meta">
                   {b.verified} {formatDate(article.data.date, lang)} · {readingMinutes(article)} {b.minutes}
