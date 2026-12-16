@@ -29,7 +29,7 @@ buttons, emoji, exclamation marks, countdowns, urgency.
 | Action | `--green` (`#416934`), hover `--green-deep` | primary buttons, links |
 | Deep sections | `--evening` `#1f3319`, text `--on-evening`, `--on-evening-soft`, rule `--evening-line` | use class `section--evening` (credentials, quote, footer) |
 | Highlight | `--terra-500` marks/pins/lines · `--terra-700` small text on light · `--terra-300` text on evening | **the only highlight. One terracotta element per viewport.** Used for: credentials (years), the selected time window, the map pin, the active step |
-| Area tints | classes `tint-mist`, `tint-blush`, `tint-sand`, `tint-lichen`, `tint-sky`, `tint-sage` set `--tint` | each area keeps its tint everywhere (bubble, step, tag). Never text colour |
+| Area tints | classes `tint-mist`, `tint-blush`, `tint-sand`, `tint-lichen`, `tint-sky`, `tint-sage` set `--tint` | each area keeps its tint everywhere (medallion, scene, tag). Never text colour |
 | Lines | `--line`, `--line-strong`, `--line-control` | depth comes from 1px borders, never shadows |
 | Radii | `--radius-s` 2px, `--radius-m` 3px, `--radius-l` 6px; arches `--arch` (class `arch`) | arches only for images and section openings |
 | Motion | `--fast` 220ms, `--reveal` 800ms, `--stagger` 80ms, `--ease-out` cubic-bezier(.2,.7,.2,1), `--rise` 12px | |
@@ -53,6 +53,14 @@ Layout: `.wrap` (max 1128px), `.section`, `.section--ruled`, `.section--deep`, `
   stands on a wrap-wide ground line). Pages without a picture use `plain`. Never write a page opening by hand.
 - `Invite.astro`: the call to action (primary button that opens the first-session request, "Chiama" with the
   number, the reassurance line). `context` pre-fills the request; `call="outline"` for openings.
+- `HeroFilm.astro` (home only): the tree. Wide screens: the picture fills the opening and the film is
+  scrubbed by the scroll; phones: the picture comes first, under an arch no taller than two fifths of the
+  screen, then the headline. Leaves are photographs (`public/images/riparo/foglie/`), never drawn shapes.
+- `BubbleExplorer.astro` (the areas menu): round medallions, picture above and name on the area tint below;
+  one template draws every scene (picture under the arch, the three-step track with the terracotta step).
+  Every area picture carries "Immagini illustrative".
+- Pictures: one light (early morning, sage, cream, gold), no people, no faces. A generated picture that could
+  be taken for the real studio (rooms, porticoes) always carries the caption `ui(lang).illustrative`.
 - `NextSteps.astro`, `ArticleCard.astro`, `Contact.astro`, `Portrait.astro`, `Icon.astro`.
 - First-session links: `appointmentHref(lang, { area, percorso, per })` from `src/i18n` plus the attribute
   `data-appointment` (with JavaScript the request opens in a dialog; without, the link goes to the page).

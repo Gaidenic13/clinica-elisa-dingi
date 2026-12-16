@@ -17,7 +17,8 @@
 // stessi punti in tutte le pagine.
 //
 // Titolo e testo ci sono dal primo istante: nessuna entrata li nasconde.
-// L'immagine indicata per nome si carica dopo il testo (loading="lazy");
+// L'immagine indicata per nome fa parte del primo schermo e si carica subito
+// (è l'elemento più grande dell'apertura: caricarla tardi peggiora i tempi);
 // l'arco si apre con data-reveal="arch" e il filetto si disegna da sinistra,
 // solo a movimento attivo.
 //
@@ -151,7 +152,7 @@ const Caption = hasSlot ? 'p' : 'figcaption';
                   alt=""
                   width={info!.width}
                   height={info!.height}
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
                 />
               </picture>
