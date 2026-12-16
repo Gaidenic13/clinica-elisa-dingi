@@ -4,6 +4,7 @@
 // lingua dei colloqui) compaiono come <Todo>, mai inventati.
 import Base from '../layouts/Base.astro';
 import AppointmentRequest from '../components/AppointmentRequest.astro';
+import ArchImage from '../components/ArchImage.astro';
 import NextSteps from '../components/NextSteps.astro';
 import Todo from '../components/Todo.astro';
 import { site } from '../data/site';
@@ -76,7 +77,12 @@ const schema = [
   <!-- Che cosa aspettarsi -->
   <section class="section section--ruled" id="che-cosa-aspettarsi" aria-labelledby="aspettarsi-title">
     <div class="wrap cols">
-      <h2 id="aspettarsi-title">{p.expectTitle}</h2>
+      <div>
+        <h2 id="aspettarsi-title" data-reveal>{p.expectTitle}</h2>
+        <div class="expect-image">
+          <ArchImage lang={lang} name="stanza" sizes="(max-width: 860px) 70vw, 22rem" />
+        </div>
+      </div>
       <div class="expect">
         <dl class="ruled">
           <div>
@@ -181,6 +187,17 @@ const schema = [
 </Base>
 
 <style>
+  .expect-image {
+    max-width: 22rem;
+    margin-top: 2.25rem;
+  }
+
+  @media (max-width: 860px) {
+    .expect-image {
+      max-width: 16rem;
+    }
+  }
+
   .page-hero h1 {
     max-width: 16ch;
   }
@@ -260,14 +277,5 @@ const schema = [
       grid-template-columns: 1fr;
       gap: 1.5rem;
     }
-  }
-</style>
-
-<style is:global>
-  /* Sui telefoni la barra delle azioni è fissa in fondo: chi si muove con la
-     tastiera non deve trovarsi il fuoco nascosto lì sotto. (Vale per ogni
-     pagina: il posto giusto di questa regola è src/styles/riparo.css.) */
-  html {
-    scroll-padding-bottom: var(--bar-h);
   }
 </style>

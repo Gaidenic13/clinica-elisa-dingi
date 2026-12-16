@@ -294,7 +294,12 @@ const isCurrent = (href: string) => {
       font-size: 1.3rem;
     }
 
-    /* Without JavaScript the menu simply stays open below the name. */
+    /* Without JavaScript the menu simply stays open below the name; the header
+       then scrolls away with the page instead of covering it. */
+    :global(html:not(.js)) .site-header {
+      position: static;
+    }
+
     .menu {
       flex-basis: 100%;
       flex-direction: column;

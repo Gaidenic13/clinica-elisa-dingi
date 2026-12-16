@@ -45,7 +45,8 @@ export const GET: APIRoute = async () => {
           ),
         ]
       : []),
-    `- [Contatti](${abs(routes.contact.it)}): telefono, WhatsApp, email, indirizzo dello studio.`,
+    `- [Contatti](${abs(routes.contact.it)}): telefono, WhatsApp, email, indirizzo dello studio, mappa e come arrivare.`,
+    `- [Primo colloquio](${abs(routes.firstSession.it)}): richiesta di primo colloquio in sei passi, inviata dall'app WhatsApp o email di chi scrive; che cosa aspettarsi dal primo incontro.`,
     `- [Aiuto urgente](${abs(routes.urgent.it)}): lo studio non è un servizio di emergenza; numeri nazionali (112, 1522).`,
     `- [Privacy](${abs(routes.privacy.it)}), [Cookie](${abs(routes.cookies.it)}), [Note legali](${abs(routes.legal.it)}), [Accessibilità](${abs(routes.accessibility.it)})`,
     '',
@@ -70,6 +71,7 @@ export const GET: APIRoute = async () => {
     `- [Therapies](${abs(routes.therapies.en)})`,
     ...(site.blogPublished ? [`- [Articles](${abs(routes.blog.en)})`] : []),
     `- [Contact](${abs(routes.contact.en)})`,
+    `- [First session](${abs(routes.firstSession.en)})`,
     `- [Urgent help](${abs(routes.urgent.en)})`,
     `- [Privacy](${abs(routes.privacy.en)}), [Cookies](${abs(routes.cookies.en)}), [Legal notice](${abs(routes.legal.en)}), [Accessibility](${abs(routes.accessibility.en)})`,
     ''
