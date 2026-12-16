@@ -140,6 +140,8 @@ const second =
     if (!ctx || !leafCtx || !window.movimento) return;
 
     var wide = window.matchMedia('(min-width: 961px) and (min-height: 560px)');
+    // la serie di fotogrammi segue la stessa regola della fotografia: solo la larghezza
+    var broad = window.matchMedia('(min-width: 961px)');
     var still = function () {
       return window.movimento.fermo();
     };
@@ -168,7 +170,7 @@ const second =
       if (navigator.connection && navigator.connection.saveData) return;
       started = true;
       loadSprites();
-      var spec = (wide.matches ? hero.dataset.desktop : hero.dataset.mobile).split(':');
+      var spec = (broad.matches ? hero.dataset.desktop : hero.dataset.mobile).split(':');
       set = { prefix: spec[0], count: parseInt(spec[1], 10), images: [], ready: [] };
       var order = [];
       [8, 4, 2, 1].forEach(function (step) {
@@ -202,6 +204,7 @@ const second =
     var progress = 0; // dove la pagina dice di essere (0–1)
     var shown = 0; // dove il film è arrivato (insegue "progress" con dolcezza)
     var box = { w: 0, h: 0 };
+    var focusY = 0.5; // quale fascia della fotografia resta in vista (vedi --focus-y)
     var raf = 0;
 
     function measure() {
@@ -211,6 +214,7 @@ const second =
       box.h = Math.max(1, Math.round(rect.height));
       frames.width = Math.round(box.w * dpr);
       frames.height = Math.round(box.h * dpr);
+      focusY = parseFloat(getComputedStyle(filmBox).getPropertyValue('--focus-y')) || 0.5;
       sizeLeaves();
       draw();
     }
@@ -295,9 +299,8 @@ const second =
       var scale = Math.max(cw / image.naturalWidth, ch / image.naturalHeight);
       var w = image.naturalWidth * scale;
       var hgt = image.naturalHeight * scale;
-      // (la serie per i telefoni è già ritagliata in verticale attorno al tronco; sotto l'arco
-      // si tiene un po' più di chioma, come la fotografia: vedi object-position)
-      ctx.drawImage(image, (cw - w) * 0.5, (ch - hgt) * (wide.matches ? 0.5 : 0.36), w, hgt);
+      // (la serie per i telefoni è già ritagliata in verticale attorno al tronco)
+      ctx.drawImage(image, (cw - w) * 0.5, (ch - hgt) * focusY, w, hgt);
       frames.classList.add('is-on');
     }
 
@@ -519,7 +522,8 @@ const second =
       wake();
     });
     window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', setMode);
-    wide.addEventListener('change', function () {
+    wide.addEventListener('change', setMode);
+    broad.addEventListener('change', function () {
       // la serie di fotogrammi dipende dalla larghezza: si riparte
       started = false;
       set = null;
@@ -583,7 +587,7 @@ const second =
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 36%;
+    object-position: 50% calc(var(--focus-y) * 100%);
   }
 
   .frames {
@@ -773,12 +777,29 @@ const second =
     grid-area: content;
     display: grid;
     gap: 2.5rem;
+    /* sugli schermi medi il testo sta in colonna sotto l'arco, con lo stesso margine */
+    max-width: 34rem;
     margin-top: 1.1rem;
     padding-bottom: clamp(2.5rem, 7vw, 4rem);
   }
 
+  /* Schermi bassi: l'arco è più largo che alto, e si tiene in vista il tronco. */
+  @media (max-height: 700px) {
+    .film {
+      --focus-y: 0.5;
+    }
+  }
+
+  @media (max-height: 480px) {
+    .film {
+      --focus-y: 0.66;
+    }
+  }
+
   .film {
     --film-w: min(100vw - var(--gutter) * 2, 34rem);
+    /* quale fascia della fotografia resta in vista: sotto l'arco alto, la chioma intera */
+    --focus-y: 0.36;
     grid-area: film;
     width: var(--film-w);
     aspect-ratio: 4 / 5;
@@ -831,6 +852,7 @@ const second =
     }
 
     .film {
+      --focus-y: 0.5;
       position: absolute;
       inset: 0;
       width: auto;
@@ -852,11 +874,6 @@ const second =
       font-size: 0.9rem;
     }
 
-    .film img,
-    .frames {
-      object-position: 50% 50%;
-    }
-
     .scrim {
       display: block;
     }
@@ -876,6 +893,7 @@ const second =
     .content {
       display: block;
       min-height: inherit;
+      max-width: var(--wrap);
       margin-top: 0;
       padding-bottom: 0;
       pointer-events: none;
