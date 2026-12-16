@@ -132,15 +132,3 @@ const schema = [
     }
   }
 </style>
-
-<style is:global>
-  /* Sul telefono la barra delle azioni è fissa in fondo allo schermo: ciò che
-     riceve il fuoco dalla tastiera non deve finirci sotto. Questa regola vale
-     per tutto il sito: il suo posto è in src/styles/riparo.css, accanto a
-     --bar-h; sta qui finché non viene spostata là. */
-  @media (max-width: 760px) {
-    html {
-      scroll-padding-bottom: calc(var(--bar-h) + 0.5rem);
-    }
-  }
-</style>

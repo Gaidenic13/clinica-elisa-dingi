@@ -47,7 +47,7 @@ const info = [
         {site.address.street}<br />
         {site.address.postalCode} {site.address.city}, {t.footer.country}
       </address>
-      <p><a href={site.address.mapHref} rel="noopener">{t.footer.map}</a></p>
+      <p><a href={`${path('contact', lang)}#studio`}>{t.footer.map}</a></p>
       <ul class="contacts">
         <li><a href={site.phoneHref}>{site.phone}</a></li>
         <li><a href={site.whatsappHref} rel="noopener">WhatsApp</a></li>

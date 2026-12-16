@@ -49,8 +49,6 @@ const it = {
       { title: 'Non è un servizio di emergenza', text: 'Se tu o un’altra persona siete in pericolo immediato, chiama il 112 o vai al pronto soccorso più vicino.' },
     ],
     urgentLink: 'Numeri per un aiuto urgente',
-    whereTitle: 'Dove si trova lo studio',
-    whereText: 'Via Valdossola 20, 40134 Bologna, in zona Saragozza (quartiere Porto-Saragozza).',
   },
   form: {
     done: 'Se la tua app di posta si è aperta, il messaggio è pronto: per inviarlo premi «Invia» lì.',
@@ -123,8 +121,6 @@ const en: typeof it = {
       { title: 'This is not an emergency service', text: 'If you or someone else is in immediate danger, call 112 or go to the nearest emergency department.' },
     ],
     urgentLink: 'Numbers for urgent help',
-    whereTitle: 'Where the practice is',
-    whereText: 'Via Valdossola 20, 40134 Bologna, in the Saragozza area (Porto-Saragozza district).',
   },
   form: {
     done: 'If your email app opened, the message is ready: press “Send” there to send it.',

@@ -3,6 +3,7 @@
 // si trova, che cosa offre e chi ha scritto che cosa.
 import { credentials } from '../data/credentials';
 import { site } from '../data/site';
+import { mapLinks } from '../data/studio';
 import { getContent } from '../i18n/content';
 import { path, type Lang } from '../i18n';
 
@@ -86,8 +87,8 @@ export function practiceSchema(lang: Lang) {
     email: site.email,
     address: postalAddress,
     geo: { '@type': 'GeoCoordinates', latitude: site.address.latitude, longitude: site.address.longitude },
-    // Per ora la mappa è la ricerca dell'indirizzo su OpenStreetMap.
-    hasMap: site.address.mapHref,
+    // La mappa: OpenStreetMap con il segnaposto sulle coordinate dello studio.
+    hasMap: mapLinks.osm,
     ...(hours ? { openingHoursSpecification: hours } : {}),
     areaServed: { '@type': 'City', name: 'Bologna' },
     founder: { '@id': PERSON_ID },

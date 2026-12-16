@@ -46,7 +46,7 @@ const c = t.contact;
           <dd>
             {site.address.street}, {site.address.postalCode}
             {site.address.city}<br />
-            <a href={site.address.mapHref} rel="noopener">{c.map}</a>
+            <a href={`${path('contact', lang)}#studio`}>{c.map}</a>
           </dd>
         </div>
       </dl>

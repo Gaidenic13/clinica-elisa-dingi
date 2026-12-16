@@ -7,6 +7,7 @@ import ArchImage from '../components/ArchImage.astro';
 import CredentialTimeline from '../components/CredentialTimeline.astro';
 import HeroFilm from '../components/HeroFilm.astro';
 import Portrait from '../components/Portrait.astro';
+import StudioSection from '../components/StudioSection.astro';
 import { site } from '../data/site';
 import { getContent } from '../i18n/content';
 import { appointmentHref, articlePath, path, routes, type Lang } from '../i18n';
@@ -232,6 +233,9 @@ const firstSessionArticle = slugFor('primo-colloquio');
       </dl>
     </div>
   </section>
+
+  <!-- Lo studio e la mappa -->
+  <StudioSection lang={lang} compact />
 
   <Contact lang={lang} />
 </Base>
