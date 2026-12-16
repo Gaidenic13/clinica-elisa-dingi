@@ -5,6 +5,7 @@ import BubbleExplorer from '../components/BubbleExplorer.astro';
 import Contact from '../components/Contact.astro';
 import ArchImage from '../components/ArchImage.astro';
 import CredentialTimeline from '../components/CredentialTimeline.astro';
+import Invite from '../components/Invite.astro';
 import HeroFilm from '../components/HeroFilm.astro';
 import Portrait from '../components/Portrait.astro';
 import StudioSection from '../components/StudioSection.astro';
@@ -209,11 +210,9 @@ const firstSessionArticle = slugFor('primo-colloquio');
             ))
           }
         </ol>
-        <div class="btn-row after-list">
-          <a class="btn btn--primary" href={appointmentHref(lang)} data-appointment data-magnet>{u.request}</a>
-          <a class="btn btn--outline" href={site.phoneHref}>{u.callNow}</a>
+        <div class="after-steps">
+          <Invite lang={lang} call="outline" />
         </div>
-        <p class="reassure">{u.reassure}</p>
         <a class="arrow-link after-list" href={path('firstSession', lang)}>{h.stepsLink}</a>
       </div>
     </div>
@@ -420,7 +419,8 @@ const firstSessionArticle = slugFor('primo-colloquio');
     margin-top: 2.25rem;
   }
 
-  .btn-row.after-list {
+  .btn-row.after-list,
+  .after-steps {
     margin-top: 2rem;
   }
 

@@ -49,6 +49,10 @@ Layout: `.wrap` (max 1128px), `.section`, `.section--ruled`, `.section--deep`, `
   ("Non devi preparare nulla. Bastano poche parole.").
 - `Todo.astro`: a fact that is still missing. `<Todo what="durata della seduta, in minuti" lang={lang} />`
   renders `[DA COMPLETARE: …]` while `site.showPlaceholders` is true. **Never invent the fact instead.**
+- `PageHero.astro`: the opening of every inner page (label, h1, lead, optional picture under an arch that
+  stands on a wrap-wide ground line). Pages without a picture use `plain`. Never write a page opening by hand.
+- `Invite.astro`: the call to action (primary button that opens the first-session request, "Chiama" with the
+  number, the reassurance line). `context` pre-fills the request; `call="outline"` for openings.
 - `NextSteps.astro`, `ArticleCard.astro`, `Contact.astro`, `Portrait.astro`, `Icon.astro`.
 - First-session links: `appointmentHref(lang, { area, percorso, per })` from `src/i18n` plus the attribute
   `data-appointment` (with JavaScript the request opens in a dialog; without, the link goes to the page).

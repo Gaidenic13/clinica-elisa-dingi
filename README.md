@@ -167,7 +167,6 @@ What only the practice can do, after the domain points here:
   AVIF frames plus posters), the stills in `public/images/riparo/` (two porticoes, two rooms, leaves,
   evening sky, paper grain), one picture per area (`aree/`) and three leaf cut-outs (`foglie/`). They show no real place or person and carry the caption "Immagine illustrativa"
   where it matters. The legal notice says so.
-- **Unsplash:** `natura-colline.jpg` (Therapies page, by Nikola Tomašić), free under the Unsplash License.
 - **Drawings made for the site:** the article covers (`/covers/`), the studio map, the social-preview
   images (`public/og/`).
 
