@@ -1,15 +1,18 @@
 ---
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+// "Terapie e supporto": l'apertura con l'indice dei percorsi, poi un percorso
+// per sezione (testo, dati pratici, invito al primo colloquio) e, una volta
+// sola, la nota sulla detrazione fiscale.
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
+import Invite from '../components/Invite.astro';
 import NextSteps from '../components/NextSteps.astro';
+import PageHero from '../components/PageHero.astro';
 import Todo from '../components/Todo.astro';
 import { site } from '../data/site';
 import { knownTints, taxSourceUrl, therapyDetails, therapyTodo } from '../data/therapy-details';
 import { getContent } from '../i18n/content';
-import { appointmentHref, articlePath, path, routes, type Lang } from '../i18n';
-import { ui } from '../i18n/ui';
+import { articlePath, path, routes, type Lang } from '../i18n';
+import { more } from '../i18n/more';
 import { getArticles, slugOf } from '../lib/blog';
 import { breadcrumbSchema } from '../lib/seo';
 import { typo } from '../lib/typo';
@@ -21,17 +24,12 @@ interface Props {
 const { lang } = Astro.props;
 const { t, terapie } = getContent(lang);
 const p = t.therapies;
-const u = ui(lang);
 const d = therapyDetails(lang);
+const f = more(lang).footer;
 
 // Una riga con un dato dello studio si vede se il dato c'è in site.ts, oppure
 // se i segnaposto [DA COMPLETARE: …] sono attivi. Mai un valore inventato.
 const shown = (value: string) => Boolean(value) || site.showPlaceholders;
-
-// Fotografia sotto l'apertura: compare se in public/images/ c'è "natura-colline".
-const photo = ['natura-colline.webp', 'natura-colline.jpg'].find((file) =>
-  existsSync(join(process.cwd(), 'public', 'images', file))
-);
 
 // Per ogni percorso, l'articolo che lo approfondisce (se pubblicato).
 const articles = await getArticles(lang);
@@ -52,56 +50,35 @@ const schema = [
 ---
 
 <Base lang={lang} title={p.title} description={p.description} alternates={routes.therapies} schema={schema}>
-  <section class="page-hero">
-    <div class="wrap">
-      <p class="label">{p.label}</p>
-      <h1>{p.h1}</h1>
-      <p class="lead">{p.lead}</p>
-
-      <nav class="jump" aria-label={p.jumpLabel}>
-        <ul>
-          {
-            terapie.map((item) => (
-              <li>
-                <a href={`#${item.id}`}>{item.title}</a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
-    </div>
-  </section>
+  <!-- L'apertura: sotto il filetto, l'indice dei percorsi di questa pagina. -->
+  <PageHero lang={lang} label={p.label} title={p.h1} lead={p.lead} picture="sedie">
+    <nav class="jump" aria-label={p.jumpLabel}>
+      <p class="label">{f.onThisPage}</p>
+      <ul>
+        {
+          terapie.map((item) => (
+            <li>
+              <a href={`#${item.id}`}>{item.title}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </PageHero>
 
   {
-    photo && (
-      <figure class="band">
-        <picture>
-          <source
-            type="image/avif"
-            srcset="/images/natura-colline-800.avif 800w, /images/natura-colline-1400.avif 1400w, /images/natura-colline-2000.avif 2000w"
-            sizes="100vw"
-          />
-          <source
-            type="image/webp"
-            srcset="/images/natura-colline-800.webp 800w, /images/natura-colline-1400.webp 1400w, /images/natura-colline-2000.webp 2000w"
-            sizes="100vw"
-          />
-          <img src={`/images/${photo}`} alt={p.photoAlt} width="2000" height="1333" fetchpriority="high" decoding="async" />
-        </picture>
-        <figcaption class="wrap">{p.photoCredit}</figcaption>
-      </figure>
-    )
-  }
-
-  {
-    terapie.map((item) => {
+    terapie.map((item, index) => {
       const article = articleFor(item.id);
       const detail = d.details[item.id];
       // Il segno colorato accanto al titolo: solo se la tinta del percorso è
       // una di quelle delle aree. Una tinta per percorso, mai colore del testo.
       const tint = knownTints.includes(item.tint) ? `tint-${item.tint}` : null;
       return (
-        <section class="section section--ruled therapy" id={item.id} aria-labelledby={`${item.id}-title`}>
+        <section
+          class:list={['section', index > 0 && 'section--ruled', 'therapy']}
+          id={item.id}
+          aria-labelledby={`${item.id}-title`}
+        >
           <div class="wrap cols">
             <div class="therapy-head" data-reveal>
               {tint && <span class:list={['marker', tint]} aria-hidden="true" />}
@@ -179,20 +156,7 @@ const schema = [
               </div>
 
               <div class="act" data-reveal>
-                <div class="btn-row">
-                  <a
-                    class="btn btn--primary"
-                    href={appointmentHref(lang, { percorso: item.id })}
-                    data-appointment
-                    data-magnet
-                  >
-                    {u.request}
-                  </a>
-                  <a class="arrow-link" href="#contatti">
-                    {p.talk}
-                  </a>
-                </div>
-                <p class="reassure">{u.reassure}</p>
+                <Invite lang={lang} context={{ percorso: item.id }} />
               </div>
 
               {article && (
@@ -223,57 +187,64 @@ const schema = [
     </div>
   </section>
 
-  <NextSteps lang={lang} steps={['about', 'blog', 'explorer']} />
+  <NextSteps lang={lang} steps={['about', 'blog', 'explorer', 'contact']} />
 
   <Contact lang={lang} />
 </Base>
 
 <style>
-  .jump {
-    margin-top: 2.25rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--line-strong);
+  /* ---------- L'indice dei percorsi, sotto il filetto dell'apertura ---------- */
+
+  .jump .label {
+    margin-bottom: 0;
   }
 
+  /* la larghezza porta i percorsi su due righe piene (tre e due), mai una voce sola a capo */
   .jump ul {
     display: flex;
     flex-wrap: wrap;
     gap: 0 1.75rem;
+    max-width: 34rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   .jump a {
-    display: inline-block;
-    padding-block: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     color: var(--ink);
     font-family: var(--font-body);
     font-size: 1rem;
     text-underline-offset: 0.2em;
   }
 
-  .band {
-    margin: 0;
+  /* con il mouse le righe possono stare più vicine */
+  @media (hover: hover) and (pointer: fine) {
+    .jump a {
+      min-height: 2.25rem;
+    }
   }
 
-  .band img {
-    width: 100%;
-    height: clamp(14rem, 34vw, 27rem);
-    object-fit: cover;
-    object-position: 50% 52%;
+  /* Sui tablet l'indice sta accanto alla didascalia, in poco spazio: due
+     colonne allineate invece di righe che vanno a capo dove capita. */
+  @media (min-width: 721px) and (max-width: 860px) {
+    .jump ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, max-content));
+      max-width: none;
+    }
   }
 
-  .band figcaption {
-    padding-block: 0.6rem 0;
-    font-family: var(--font-body);
-    font-size: 0.8rem;
-    color: var(--ink-soft);
-    text-align: right;
-  }
+  /* ---------- Un percorso ---------- */
 
+  /* Chi arriva da un collegamento dell'indice trova il titolo 3rem sotto
+     l'intestazione fissa: la pagina si ferma già 5,5rem sotto il bordo
+     (scroll-padding-top di html) e la sezione ha il suo spazio in alto; qui
+     si toglie la differenza, come per la sezione dello studio. */
   .therapy {
-    scroll-margin-top: 4.5rem;
+    scroll-margin-top: calc(2rem - var(--section));
   }
 
   .therapy-head {
@@ -326,29 +297,27 @@ const schema = [
 
   .facts > div {
     display: grid;
-    grid-template-columns: 10.5rem minmax(0, 1fr);
-    gap: 0.2rem 1.25rem;
-    padding-block: 0.85rem;
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+    gap: 0.25rem 1rem;
+    padding-block: 0.9rem;
     align-items: baseline;
   }
 
+  /* la voce: l'etichetta piccola degli elenchi di dati (contatti, studio) */
   .facts dt {
-    font-size: 0.97rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    color: var(--ink);
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
   }
 
   .facts dd {
     margin: 0;
-    color: var(--ink-soft);
   }
 
   .online {
     display: block;
-  }
-
-  .act .reassure {
-    margin-top: 0.75rem;
   }
 
   .links {
@@ -358,8 +327,9 @@ const schema = [
 
   /* ---------- Detrazione fiscale: una nota, non un sesto percorso ---------- */
 
+  /* il titolo ha la misura di h3 */
   .tax h2 {
-    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+    font-size: clamp(1.35rem, 2vw, 1.6rem);
     line-height: 1.2;
   }
 
@@ -370,8 +340,8 @@ const schema = [
 
   .source {
     margin-top: 1rem;
-    font-size: 0.92rem;
-    line-height: 1.55;
+    font-size: 0.9rem;
+    line-height: 1.5;
   }
 
   @media (max-width: 860px) {

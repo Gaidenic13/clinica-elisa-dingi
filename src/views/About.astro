@@ -4,12 +4,12 @@
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
 import CredentialTimeline from '../components/CredentialTimeline.astro';
+import Invite from '../components/Invite.astro';
 import NextSteps from '../components/NextSteps.astro';
+import PageHero from '../components/PageHero.astro';
 import Portrait from '../components/Portrait.astro';
-import { site } from '../data/site';
 import { getContent } from '../i18n/content';
-import { appointmentHref, path, routes, type Lang } from '../i18n';
-import { ui } from '../i18n/ui';
+import { path, routes, type Lang } from '../i18n';
 import { breadcrumbSchema } from '../lib/seo';
 import { typo } from '../lib/typo';
 
@@ -20,7 +20,6 @@ interface Props {
 const { lang } = Astro.props;
 const { t, esperienza } = getContent(lang);
 const a = t.about;
-const u = ui(lang);
 
 // La frase "in voce" che introduce l'invito finale. Non è un testo nuovo: è
 // l'ultima frase dell'apertura della home (home.lead in src/i18n).
@@ -38,22 +37,10 @@ const schema = [
 ---
 
 <Base lang={lang} title={a.title} description={a.description} alternates={routes.about} schema={schema}>
-  <section class="page-hero">
-    <div class="wrap intro">
-      <div class="intro-text">
-        <p class="label">{a.label}</p>
-        <h1>{a.h1}</h1>
-        <p class="lead">{a.lead}</p>
-      </div>
-      <div class="intro-photo">
-        <!-- L'arco del portico che si apre: il ritratto resta visibile fin da subito. -->
-        <div class="arch" data-reveal="arch">
-          <Portrait lang={lang} eager ratio="4 / 5" caption={false} />
-        </div>
-        <p class="intro-caption">{t.portrait.caption}</p>
-      </div>
-    </div>
-  </section>
+  <!-- L'apertura, con il ritratto vero sotto l'arco: è la prima cosa che si carica. -->
+  <PageHero lang={lang} label={a.label} title={a.h1} lead={a.lead} caption={t.portrait.caption}>
+    <Portrait slot="media" lang={lang} eager ratio="4 / 5" caption={false} />
+  </PageHero>
 
   <!-- I titoli formali, per primi: laurea, specializzazione, mediazione, Albo. -->
   <CredentialTimeline lang={lang} id="formazione" />
@@ -61,8 +48,8 @@ const schema = [
   <section class="section" aria-labelledby="esperienza-title">
     <div class="wrap cols">
       <div class="sticky">
-        <h2 id="esperienza-title">{a.experienceTitle}</h2>
-        <p class="side-note">{a.experienceNote}</p>
+        <h2 id="esperienza-title" data-reveal>{a.experienceTitle}</h2>
+        <p class="side-note" data-reveal style="--i:1">{a.experienceNote}</p>
       </div>
       <dl class="ruled rows">
         {
@@ -85,55 +72,17 @@ const schema = [
     <div class="wrap cols">
       <h2 class="voice" id="invito-title" data-reveal>{voice}</h2>
       <div class="invite-act" data-reveal style="--i:1">
-        <div class="btn-row">
-          <a class="btn btn--primary" href={appointmentHref(lang)} data-appointment data-magnet>{u.request}</a>
-          <a class="btn btn--quiet" href={site.phoneHref}>
-            <span>{u.call} <span class="figure">{site.phone}</span></span>
-          </a>
-        </div>
-        <p class="reassure">{u.reassure}</p>
+        <Invite lang={lang} />
       </div>
     </div>
   </section>
 
-  <NextSteps lang={lang} steps={['therapies', 'blog', 'explorer']} />
+  <NextSteps lang={lang} steps={['therapies', 'blog', 'explorer', 'contact']} />
 
   <Contact lang={lang} />
 </Base>
 
 <style>
-  /* ---------- Apertura ---------- */
-
-  .intro {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-    gap: clamp(2rem, 6vw, 5rem);
-    align-items: center;
-  }
-
-  .intro-text h1 {
-    max-width: 14ch;
-  }
-
-  .intro-text .lead {
-    max-width: 34rem;
-    margin-top: 1.6rem;
-    font-size: clamp(1.25rem, 1.9vw, 1.5rem);
-    line-height: 1.5;
-  }
-
-  .intro-photo {
-    width: min(100%, 21rem);
-    justify-self: end;
-  }
-
-  .intro-caption {
-    margin-top: 0.75rem;
-    font-size: 0.88rem;
-    line-height: 1.5;
-    color: var(--ink-soft);
-  }
-
   /* ---------- Esperienza ---------- */
 
   .sticky {
@@ -151,7 +100,7 @@ const schema = [
     display: grid;
     grid-template-columns: 8.5rem 1fr;
     gap: 1.25rem;
-    padding-block: 1.5rem;
+    padding-block: 1.35rem;
     align-items: baseline;
   }
 
@@ -170,10 +119,11 @@ const schema = [
     margin: 0;
   }
 
+  /* il titolo di una riga: la misura di h3, come in tutti gli elenchi */
   .rows strong {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(1.4rem, 2.2vw, 1.75rem);
+    font-size: clamp(1.35rem, 2vw, 1.6rem);
     line-height: 1.18;
     letter-spacing: -0.008em;
   }
@@ -196,32 +146,12 @@ const schema = [
   }
 
   @media (max-width: 860px) {
-    /* Tablet: il ritratto resta accanto al testo, più piccolo. */
-    .intro {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-      gap: clamp(1.5rem, 4vw, 2.5rem);
-    }
-
-    .intro-photo {
-      width: min(100%, 17rem);
-    }
-
     .sticky {
       position: static;
     }
 
     .invite .voice {
       max-width: 22ch;
-    }
-  }
-
-  @media (max-width: 620px) {
-    .intro {
-      grid-template-columns: 1fr;
-    }
-
-    .intro-photo {
-      justify-self: start;
     }
   }
 

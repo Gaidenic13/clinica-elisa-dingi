@@ -1,0 +1,393 @@
+---
+// L'apertura di ogni pagina interna: una sola, uguale dappertutto.
+//
+// A sinistra, dall'alto: (briciole), etichetta, titolo, testo d'apertura,
+// azioni. A destra un'immagine sotto un arco di portico. L'arco poggia su un
+// filetto, la "linea di terra", che chiude l'apertura in tutte le pagine;
+// sotto il filetto, una riga sottile: a sinistra le note della pagina (slot
+// predefinito: "Aggiornato il …", l'indice dei percorsi), a destra la
+// didascalia dell'immagine.
+//
+// L'immagine si indica per nome (quelle generate, in public/images/riparo/)
+// oppure si passa nello slot "media" (il ritratto vero, con Portrait.astro).
+// Le immagini generate sono d'atmosfera: alt vuoto e, dove potrebbero
+// sembrare lo studio o un luogo reale, la dicitura "Immagine illustrativa".
+// Con `plain` non c'è immagine (pagine informative, pagina non trovata); la
+// colonna di destra resta vuota, così titolo e testo vanno a capo negli
+// stessi punti in tutte le pagine.
+//
+// Titolo e testo ci sono dal primo istante: nessuna entrata li nasconde.
+// L'immagine indicata per nome si carica dopo il testo (loading="lazy");
+// l'arco si apre con data-reveal="arch" e il filetto si disegna da sinistra,
+// solo a movimento attivo.
+//
+// Tre misure: da 861px testo e immagine fianco a fianco; tra 721 e 860px il
+// titolo prende tutta la larghezza e sotto stanno il testo e, più piccola,
+// l'immagine; fino a 720px una colonna sola, con l'immagine sotto il testo.
+// Con smallPicture={false} fino a 720px l'immagine non compare (pagina del
+// primo colloquio: lì il modulo deve restare subito sotto l'apertura).
+//
+// Uso:
+//   <PageHero lang={lang} label="…" title="…" lead="…" picture="sedie">
+//     <Fragment slot="actions">…pulsanti…</Fragment>
+//     <p>…una nota…</p>
+//   </PageHero>
+//
+//   <PageHero lang={lang} label="…" title="…" lead="…" caption={t.portrait.caption}>
+//     <Portrait slot="media" lang={lang} eager caption={false} />
+//   </PageHero>
+//
+//   <PageHero lang={lang} label="…" title="…" lead="…" plain />
+//
+//   Le briciole, dove servono (pagine a più livelli): un <nav> con i
+//   collegamenti, separati da <span aria-hidden="true">/</span>.
+//   <PageHero …>
+//     <nav slot="breadcrumb" aria-label="Breadcrumb">…</nav>
+//   </PageHero>
+import type { Lang } from '../i18n';
+import { ui } from '../i18n/ui';
+
+// Le immagini generate: larghezze dei file (-720/-1200 oppure -900/-1600, in
+// .avif e .webp, più il .jpg), misure dell'originale e se serve la dicitura.
+const PICTURES = {
+  portico: { widths: [720, 1200], width: 1200, height: 1500, caption: true },
+  'portico-collina': { widths: [720, 1200], width: 1200, height: 1500, caption: true },
+  sedie: { widths: [720, 1200], width: 1200, height: 1500, caption: true },
+  stanza: { widths: [720, 1200], width: 1200, height: 1500, caption: true },
+  foglie: { widths: [900, 1600], width: 1600, height: 1063, caption: false },
+} as const;
+
+interface Props {
+  lang: Lang;
+  /** L'etichetta sopra il titolo. */
+  label?: string;
+  /** Il titolo della pagina (h1). */
+  title: string;
+  /** Il testo d'apertura. */
+  lead?: string;
+  /** Un'immagine generata, per nome (public/images/riparo/). */
+  picture?: keyof typeof PICTURES;
+  /**
+   * La didascalia. Per le immagini generate è "Immagine illustrativa", dove
+   * serve: false la toglie. Con lo slot "media" va scritta qui (una stringa).
+   */
+  caption?: boolean | string;
+  /** Senza immagine. */
+  plain?: boolean;
+  /** false: fino a 720px (una colonna sola) l'immagine non compare. */
+  smallPicture?: boolean;
+}
+
+const { lang, label, title, lead, picture, caption, plain = false, smallPicture = true } = Astro.props;
+
+// Uno slot conta solo se ha davvero un contenuto (una condizione falsa nella
+// pagina lascia lo slot vuoto: niente contenitori vuoti nell'apertura).
+const filled = async (name: string) => (Astro.slots.has(name) ? (await Astro.slots.render(name)).trim() : '');
+const crumbs = await filled('breadcrumb');
+const actions = await filled('actions');
+const notes = await filled('default');
+const media = plain ? '' : await filled('media');
+
+const info = picture ? PICTURES[picture] : undefined;
+const hasSlot = media !== '';
+const hasPicture = !plain && (Boolean(info) || hasSlot);
+
+const captionText =
+  !hasPicture || caption === false
+    ? ''
+    : typeof caption === 'string'
+      ? caption
+      : info && !hasSlot && (caption ?? info.caption)
+        ? ui(lang).illustrative
+        : '';
+
+const set = (ext: string) => info!.widths.map((w) => `/images/riparo/${picture}-${w}.${ext} ${w}w`).join(', ');
+const sizes = '(max-width: 720px) 17rem, (max-width: 860px) 15rem, (max-width: 1280px) 27.5vw, 22rem';
+
+// Immagine e didascalia sono una <figure>. Con lo slot "media" la figura è
+// già quella del componente passato (Portrait): qui bastano un contenitore
+// e una riga di testo, senza una figura dentro l'altra.
+const Figure = hasSlot ? 'div' : 'figure';
+const Caption = hasSlot ? 'p' : 'figcaption';
+---
+
+<header
+  class:list={[
+    'page-hero',
+    hasPicture ? 'page-hero--picture' : 'page-hero--plain',
+    hasPicture && !smallPicture && 'page-hero--no-small-picture',
+    !notes && 'page-hero--no-notes',
+  ]}
+>
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <div class="hero-head">
+        {crumbs && <div class="hero-crumbs" set:html={crumbs} />}
+        {label && <p class="label">{label}</p>}
+        <h1>{title}</h1>
+      </div>
+      {
+        (lead || actions) && (
+          <div class="hero-body">
+            {lead && <p class="lead">{lead}</p>}
+            {actions && <div class="hero-actions" set:html={actions} />}
+          </div>
+        )
+      }
+    </div>
+
+    {
+      hasPicture && (
+        <Figure class="hero-figure">
+          <div class="hero-media arch" data-reveal="arch">
+            {hasSlot ? (
+              <Fragment set:html={media} />
+            ) : (
+              <picture>
+                <source type="image/avif" srcset={set('avif')} sizes={sizes} />
+                <source type="image/webp" srcset={set('webp')} sizes={sizes} />
+                <img
+                  src={`/images/riparo/${picture}.jpg`}
+                  alt=""
+                  width={info!.width}
+                  height={info!.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            )}
+          </div>
+          {captionText && <Caption class="hero-caption">{captionText}</Caption>}
+        </Figure>
+      )
+    }
+
+    <span class="hero-ground" aria-hidden="true"></span>
+
+    {notes && <div class="hero-notes" set:html={notes} />}
+  </div>
+</header>
+
+<style>
+  .page-hero {
+    /* la larghezza dell'arco e lo spazio tra le due colonne */
+    --hero-media: clamp(17rem, 27.5vw, 22rem);
+    --hero-gap: clamp(2rem, 6.25vw, 5rem);
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(1.75rem, 3.5vw, 2.5rem);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--hero-media);
+    grid-template-areas:
+      'text media'
+      'ground ground'
+      'notes caption';
+    column-gap: var(--hero-gap);
+  }
+
+  /* ---------- Il testo ---------- */
+
+  .hero-text {
+    grid-area: text;
+    min-width: 0;
+    padding-bottom: clamp(2rem, 4.5vw, 3.25rem);
+  }
+
+  .page-hero h1 {
+    max-width: 16ch;
+  }
+
+  .page-hero .lead {
+    max-width: 36rem;
+    margin-top: 1.5rem;
+  }
+
+  .hero-actions {
+    margin-top: 2rem;
+  }
+
+  /* Briciole: il contenuto arriva dalla pagina, lo stile è uno solo. */
+  .hero-crumbs {
+    margin-bottom: 0.5rem;
+    color: var(--ink-soft);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+  }
+
+  .hero-crumbs :global(nav),
+  .hero-crumbs :global(ol) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hero-crumbs :global(a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-underline-offset: 0.2em;
+  }
+
+  /* ---------- L'immagine sotto l'arco ---------- */
+
+  /* <figure> tiene insieme immagine e didascalia per chi ascolta la pagina;
+     nella griglia i due stanno in righe diverse, ai due lati del filetto. */
+  .hero-figure {
+    display: contents;
+  }
+
+  .hero-media {
+    grid-area: media;
+    align-self: end;
+    aspect-ratio: 4 / 5;
+    background: var(--paper-deep);
+  }
+
+  .hero-media picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* il ritratto (slot "media") prende la forma dell'arco, senza angoli propri */
+  .hero-media :global(figure),
+  .hero-media :global(.frame) {
+    height: 100%;
+    border-radius: 0;
+  }
+
+  /* ---------- La linea di terra e la riga sotto ---------- */
+
+  /* un bordo, non un fondo: resta visibile anche con i colori forzati dal sistema */
+  .hero-ground {
+    grid-area: ground;
+    display: block;
+    height: 0;
+    border-top: 1px solid var(--line-strong);
+    transform-origin: 0 50%;
+  }
+
+  .hero-notes {
+    grid-area: notes;
+    min-width: 0;
+    padding-top: 0.7rem;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .hero-caption {
+    grid-area: caption;
+    margin: 0;
+    padding-top: 0.7rem;
+    color: var(--ink-soft);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+
+  /* Il filetto si disegna da sinistra, una volta, all'apertura della pagina.
+     È un segno, non un contenuto: senza JavaScript, a movimento fermo o
+     ridotto è semplicemente lì. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js:not(.motion-off)) .hero-ground {
+      animation: page-hero-ground 1100ms var(--ease-out) both;
+    }
+  }
+
+  @keyframes page-hero-ground {
+    from {
+      scale: 0 1;
+    }
+    to {
+      scale: 1 1;
+    }
+  }
+
+  /* senza immagine le note possono usare tutta la riga */
+  .page-hero--plain .hero-notes {
+    grid-column: 1 / -1;
+  }
+
+  /* ---------- Tablet: il titolo a tutta larghezza, sotto testo e immagine ---------- */
+
+  @media (max-width: 860px) {
+    .page-hero {
+      --hero-media: 15rem;
+    }
+
+    .hero-grid {
+      grid-template-areas:
+        'head head'
+        'body media'
+        'ground ground'
+        'notes caption';
+    }
+
+    /* il titolo e il resto del testo diventano due caselle della griglia */
+    .hero-text {
+      display: contents;
+    }
+
+    .hero-head {
+      grid-area: head;
+      min-width: 0;
+    }
+
+    .hero-body {
+      grid-area: body;
+      min-width: 0;
+      padding-bottom: clamp(2rem, 4.5vw, 3.25rem);
+    }
+
+    /* senza immagine il testo prende tutta la riga */
+    .page-hero--plain .hero-body {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* ---------- Telefono: una colonna, l'immagine sotto il testo ---------- */
+
+  @media (max-width: 720px) {
+    .page-hero {
+      --hero-media: 17rem;
+    }
+
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        'head'
+        'body'
+        'media'
+        'ground'
+        'caption'
+        'notes';
+    }
+
+    .hero-media {
+      width: min(100%, var(--hero-media));
+    }
+
+    /* smallPicture={false}: qui l'immagine starebbe tra il testo e ciò che
+       segue, e non compare. Senza immagine e senza note il filetto non
+       avrebbe nulla da reggere: l'apertura si chiude sul bordo della sezione
+       che segue. */
+    .page-hero--no-small-picture .hero-media,
+    .page-hero--no-small-picture .hero-caption {
+      display: none;
+    }
+
+    .page-hero--no-small-picture.page-hero--no-notes {
+      padding-bottom: 0;
+    }
+
+    .page-hero--no-small-picture.page-hero--no-notes .hero-ground {
+      display: none;
+    }
+  }
+</style>
