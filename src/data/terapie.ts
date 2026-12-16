@@ -19,7 +19,7 @@ export interface Terapia {
 export const terapie: Terapia[] = typo([
   {
     id: 'terapia-individuale',
-    title: 'Terapia Individuale',
+    title: 'Terapia individuale',
     summary: 'Uno spazio tutto per te, per comprendere emozioni, pensieri e comportamenti che fanno soffrire.',
     tint: 'mist',
     bozza: false,
@@ -30,7 +30,7 @@ export const terapie: Terapia[] = typo([
   },
   {
     id: 'terapia-di-coppia',
-    title: 'Terapia di Coppia',
+    title: 'Terapia di coppia',
     summary: 'Per ritrovare il dialogo, comprendere le dinamiche che fanno male e rafforzare il legame.',
     tint: 'blush',
     bozza: false,
@@ -48,7 +48,7 @@ export const terapie: Terapia[] = typo([
   },
   {
     id: 'consulenza-sulla-genitorialita',
-    title: 'Consulenza sulla Genitorialità',
+    title: 'Consulenza sulla genitorialità',
     summary: 'Un sostegno per madri e padri nei momenti di dubbio, di fatica o di cambiamento.',
     tint: 'lichen',
     bozza: true,
@@ -59,7 +59,7 @@ export const terapie: Terapia[] = typo([
   },
   {
     id: 'terapia-con-adolescenti',
-    title: 'Terapia con Adolescenti',
+    title: 'Terapia con adolescenti',
     summary: 'Uno spazio riservato in cui ragazze e ragazzi possono dire ciò che provano.',
     tint: 'sky',
     bozza: true,

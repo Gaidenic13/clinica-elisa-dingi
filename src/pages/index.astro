@@ -3,8 +3,19 @@ import Base from '../layouts/Base.astro';
 import BubbleExplorer from '../components/BubbleExplorer.astro';
 import Contact from '../components/Contact.astro';
 import Portrait from '../components/Portrait.astro';
+import Tree from '../components/Tree.astro';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { site } from '../data/site';
 import { terapie } from '../data/terapie';
+
+// Fotografia per la fascia della citazione: se in public/images/ c'è un file
+// "natura-nebbia" (.webp o .jpg) viene usato come sfondo; altrimenti la
+// fascia resta in tinta unita.
+const quotePhoto = ['natura-nebbia.webp', 'natura-nebbia.jpg'].find((file) =>
+  existsSync(join(process.cwd(), 'public', 'images', file))
+);
+const quoteCredit = 'Foto: Jonny Gios / Unsplash';
 
 const passi = [
   {
@@ -42,14 +53,15 @@ const passi = [
         </p>
       </div>
 
-      <div class="hero-photo">
-        <Portrait eager />
-      </div>
+    </div>
+    <div class="hero-tree">
+      <Tree />
     </div>
   </section>
 
   <!-- Citazione -->
-  <section class="quote" aria-label="Citazione">
+  <section class:list={['quote', quotePhoto && 'quote--photo']} aria-label="Citazione">
+    {quotePhoto && <img class="quote-bg" src={`/images/${quotePhoto}`} alt="" loading="lazy" decoding="async" />}
     <div class="wrap">
       <blockquote>
         <p>
@@ -57,6 +69,7 @@ const passi = [
           destino.
         </p>
       </blockquote>
+      {quotePhoto && <p class="quote-credit">{quoteCredit}</p>}
     </div>
   </section>
 
@@ -65,10 +78,6 @@ const passi = [
     <div class="wrap">
       <div class="explore-head">
         <h2 id="esplora-title">Da dove vuoi cominciare?</h2>
-        <p class="lead">
-          Non c’è un punto giusto da cui partire. Entra nella bolla che senti più vicina e
-          avvicinati un passo alla volta.
-        </p>
       </div>
       <BubbleExplorer />
     </div>
@@ -134,7 +143,12 @@ const passi = [
   <!-- Mi presento -->
   <section class="section section--ruled" id="chi-sono" aria-labelledby="chi-sono-title">
     <div class="wrap cols">
-      <h2 id="chi-sono-title">Mi presento</h2>
+      <div>
+        <h2 id="chi-sono-title">Mi presento</h2>
+        <div class="about-photo">
+          <Portrait />
+        </div>
+      </div>
       <div>
         <div class="prose">
           <p>
@@ -182,14 +196,33 @@ const passi = [
   /* ---------- Hero ---------- */
 
   .hero {
-    padding-block: clamp(2rem, 5vw, 4rem) clamp(2.5rem, 6vw, 4.5rem);
+    position: relative;
+    overflow: hidden;
   }
 
+  /* The text sits above the tree; empty parts of this layer let presses
+     through, so the tree can be touched anywhere it shows. */
   .hero-grid {
+    position: relative;
+    z-index: 1;
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: clamp(2rem, 6vw, 5rem);
     align-items: center;
+    min-height: clamp(34rem, 80vh, 46rem);
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+    pointer-events: none;
+  }
+
+  .hero-text {
+    max-width: min(32rem, 43vw);
+    pointer-events: auto;
+  }
+
+  .hero-tree {
+    position: absolute;
+    right: -5vw;
+    bottom: 0;
+    /* never taller than the hero itself, so the whole crown shows */
+    width: min(52vw, calc(clamp(34rem, 80vh, 46rem) * 1.02));
   }
 
   .hero-text .lead {
@@ -210,10 +243,6 @@ const passi = [
     color: var(--ink-soft);
   }
 
-  .hero-photo {
-    width: min(100%, 26rem);
-    justify-self: end;
-  }
 
   /* ---------- Quote ---------- */
 
@@ -235,6 +264,48 @@ const passi = [
     font-style: italic;
     font-size: clamp(1.5rem, 3.2vw, 2.3rem);
     line-height: 1.25;
+  }
+
+  /* With a photograph behind it, the quote sits low on a darkened image. */
+  .quote--photo {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: clamp(24rem, 50vw, 36rem);
+    border-top: 0;
+    background: var(--green-deep);
+    color: var(--surface);
+    overflow: hidden;
+  }
+
+  .quote-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .quote--photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(22 28 23 / 0.86), rgb(22 28 23 / 0.5) 45%, rgb(22 28 23 / 0.12));
+  }
+
+  .quote--photo .wrap {
+    position: relative;
+    z-index: 1;
+  }
+
+  .quote--photo blockquote {
+    border-left-color: var(--surface);
+  }
+
+  .quote-credit {
+    margin-top: 1.5rem;
+    font-size: 0.8rem;
+    color: rgb(251 249 245 / 0.8);
   }
 
   /* ---------- Explorer ---------- */
@@ -312,6 +383,11 @@ const passi = [
 
   /* ---------- About ---------- */
 
+  .about-photo {
+    width: min(100%, 17rem);
+    margin-top: 1.5rem;
+  }
+
   .facts {
     max-width: 40rem;
     margin: 1.75rem 0;
@@ -362,12 +438,21 @@ const passi = [
 
   @media (max-width: 860px) {
     .hero-grid {
-      grid-template-columns: 1fr;
+      min-height: 0;
+      padding-bottom: 0.5rem;
     }
 
-    .hero-photo {
-      width: min(100%, 24rem);
-      justify-self: start;
+    .hero-text {
+      max-width: 34rem;
+    }
+
+    .hero-tree {
+      position: relative;
+      right: auto;
+      width: min(112%, 36rem);
+      margin-left: auto;
+      margin-right: -4%;
+      --tree-controls-left: var(--gutter);
     }
 
     .paths a {

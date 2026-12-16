@@ -27,6 +27,7 @@ The site is fully static (Astro): `dist/` can be hosted anywhere (Netlify, Verce
 | `src/data/percorso.ts` | Education and career timeline (page "Mi presento"). |
 | `src/pages/` | The pages: home, `mi-presento`, `terapie-e-supporto`, `privacy`, 404. |
 | `src/components/BubbleExplorer.astro` | The zooming "bubbles" on the home page. |
+| `src/components/Tree.astro`, `src/lib/tree.ts` | The hero tree: press and hold and its leaves fall, release and they grow back. Change `TREE_SEED` to draw a different tree. |
 | `src/components/` | Header, footer, contact section, portrait, icons. |
 | `src/styles/global.css` | Design system: colours, type, buttons, spacing. |
 | `public/images/` | Photos. The portrait is `elisa-dingi.jpg` (from the previous site); replace the file to change it everywhere. |
@@ -37,6 +38,7 @@ The site is fully static (Astro): `dist/` can be hosted anywhere (Netlify, Verce
 - **Circles are reserved for the bubble explorer**, so it stays the one thing on the page that stands out. Everything else is plain type on a two-column grid (heading left, content right).
 - **Her own words first:** section headings are the ones from her previous site ("Approccio terapeutico", "Terapie e supporto", "Mi presento").
 - **Bubble explorer:** the visitor picks a bubble and zooms in one level at a time (all areas → one area → a closer look → the first step), with a breadcrumb, a back button, the browser Back button and `Esc` to zoom out. Without JavaScript every level is a normal section of the page. With "reduce motion" enabled the zoom becomes an instant change.
+- **The tree:** a drawn tree in the hero that lets a leaf go now and then; pressing and holding (mouse, finger, or the button with the keyboard) makes the leaves fall, and they grow back after release. It has a pause control, sleeps off screen, and is a still drawing without JavaScript or with "reduce motion".
 - **Privacy by design:** no cookies, no analytics, fonts hosted with the site. The contact form sends nothing to a server: it opens the visitor's own email app with the message ready.
 
 ## To do before going live
@@ -45,4 +47,5 @@ The site is fully static (Astro): `dist/` can be hosted anywhere (Netlify, Verce
 - [ ] A higher-quality portrait, if available (the current one is a phone photo from the previous site).
 - [ ] Dott.ssa Dingi reviews the new draft texts: the deeper levels of the explorer (`intro`, `segnali`, `insieme` in `src/data/aree.ts`) and the two therapy texts marked `bozza: true` in `src/data/terapie.ts` (parenting consultation, adolescents).
 - [ ] Review of `src/pages/privacy.astro` (draft), including the hosting provider.
-- [ ] Choose hosting, set `site` in `astro.config.mjs` to the final domain, connect the domain (DNS).
+- [ ] Point the domain to Vercel in the Wix DNS panel (the domain is already added to the Vercel project): A record for `psicologadingi.com` → `216.198.79.1` (remove the three Wix A records), CNAME for `www` → `cname.vercel-dns.com`. Leave the MX record (`mail.register.it`) and the nameservers as they are, or email stops working.
+- [ ] Optional: a nature photograph behind the quote. Save it as `public/images/natura-nebbia.jpg` and the band switches to the photo version on the next build.

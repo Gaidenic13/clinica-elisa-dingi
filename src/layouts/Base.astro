@@ -42,6 +42,7 @@ const jsonLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />}
     <meta name="theme-color" content="#f4f0e8" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="it_IT" />

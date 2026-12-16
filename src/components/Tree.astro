@@ -1,0 +1,512 @@
+---
+// L'albero dell'apertura. Tenendo premuto, le foglie si staccano e cadono;
+// lasciando, ricrescono piano. Da solo, ogni tanto lascia cadere una foglia.
+//
+// Il disegno fermo è già nell'HTML (SVG): senza JavaScript, o con "riduci
+// movimento" attivo, l'albero resta semplicemente così. Con JavaScript le
+// foglie passano a un <canvas> sovrapposto, che le anima.
+import { buildTree, LEAF_COLORS, LEAF_PATH, TREE_VIEW } from '../lib/tree';
+import Icon from './Icon.astro';
+
+const tree = buildTree();
+const viewBox = `${TREE_VIEW.x} ${TREE_VIEW.y} ${TREE_VIEW.w} ${TREE_VIEW.h}`;
+
+// Le foglie, raggruppate per colore, come un'unica stringa di SVG.
+const leafGroups = LEAF_COLORS.map((color, index) => {
+  const uses = tree.leaves
+    .filter((leaf) => leaf.c === index)
+    .map((leaf) => `<use href="#tree-leaf" transform="translate(${leaf.x} ${leaf.y})rotate(${leaf.r})scale(${leaf.s})"/>`)
+    .join('');
+  return `<g fill="${color}">${uses}</g>`;
+}).join('');
+---
+
+<div class="tree" data-tree style={`aspect-ratio:${TREE_VIEW.w} / ${TREE_VIEW.h}`}>
+  <svg viewBox={viewBox} aria-hidden="true" focusable="false">
+    <defs><path id="tree-leaf" d={LEAF_PATH}></path></defs>
+    <path class="wood" d={tree.wood}></path>
+    <path class="rings" d={tree.rings}></path>
+    <g class="leaves" set:html={leafGroups} />
+  </svg>
+  <canvas aria-hidden="true" data-tree-canvas></canvas>
+
+  <div class="controls" data-tree-controls hidden>
+    <button type="button" class="hold" data-tree-hold>
+      Tieni premuto: cadono le foglie
+    </button>
+    <button type="button" class="pause" aria-pressed="false" data-tree-pause>
+      <span class="when-playing"><Icon name="pausa" size={16} /> Ferma il movimento</span>
+      <span class="when-paused"><Icon name="play" size={16} /> Riprendi il movimento</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  import { buildTree, LEAF_COLORS, LEAF_PATH, TREE_VIEW } from '../lib/tree';
+
+  const ATTACHED = 0;
+  const FALLING = 1;
+  const GONE = 2;
+  const GROWING = 3;
+
+  interface LiveLeaf {
+    x: number;
+    y: number;
+    r: number;
+    s: number;
+    c: number;
+    state: number;
+    px: number;
+    py: number;
+    vx: number;
+    vy: number;
+    rot: number;
+    spin: number;
+    age: number;
+    grow: number;
+    goneAt: number;
+    phase: number;
+    swayRate: number;
+    wobbleRate: number;
+    wobbleSize: number;
+    terminal: number;
+    shake: number;
+  }
+
+  function start(root: HTMLElement) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reduce.matches) return;
+
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-tree-canvas]');
+    const controls = root.querySelector<HTMLElement>('[data-tree-controls]');
+    const holdButton = root.querySelector<HTMLButtonElement>('[data-tree-hold]');
+    const pauseButton = root.querySelector<HTMLButtonElement>('[data-tree-pause]');
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx || !controls || !holdButton || !pauseButton || typeof Path2D === 'undefined') return;
+
+    const shape = new Path2D(LEAF_PATH);
+    const rand = (min: number, max: number) => min + Math.random() * (max - min);
+
+    const leaves: LiveLeaf[] = buildTree().leaves.map((leaf) => ({
+      ...leaf,
+      state: ATTACHED,
+      px: leaf.x,
+      py: leaf.y,
+      vx: 0,
+      vy: 0,
+      rot: leaf.r,
+      spin: 0,
+      age: 0,
+      grow: 1,
+      goneAt: 0,
+      phase: Math.random() * Math.PI * 2,
+      swayRate: rand(0.7, 1.5),
+      wobbleRate: rand(2, 3.8),
+      wobbleSize: rand(55, 130),
+      terminal: rand(230, 360),
+      shake: 0,
+    }));
+
+    const floor = TREE_VIEW.y + TREE_VIEW.h + 60;
+    const crown = { x: 0, y: 0 };
+    leaves.forEach((leaf) => {
+      crown.x += leaf.x / leaves.length;
+      crown.y += leaf.y / leaves.length;
+    });
+
+    let scale = 1;
+    let time = 0;
+    let last = 0;
+    let frames = 0;
+    let running = false;
+    let visible = true;
+    let paused = false;
+    let holding = false;
+    let holdTime = 0;
+    let holdX = crown.x;
+    let holdY = crown.y;
+    let pressedAt = 0;
+    let burstUntil = 0;
+    let releasedAt = -10;
+    let nextLoose = 2;
+    let regrow = 0;
+    let moving = 0;
+
+    function resize() {
+      const rect = canvas!.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas!.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas!.height = Math.max(1, Math.round(rect.height * dpr));
+      scale = canvas!.width / TREE_VIEW.w;
+      draw();
+    }
+
+    function drop(leaf: LiveLeaf, shaken: boolean) {
+      leaf.state = FALLING;
+      leaf.px = leaf.x;
+      leaf.py = leaf.y;
+      leaf.vx = rand(-22, 22);
+      leaf.vy = shaken ? rand(10, 70) : 0;
+      leaf.rot = leaf.r;
+      leaf.spin = rand(-150, 150);
+      leaf.age = 0;
+      leaf.shake = 0;
+    }
+
+    function step(dt: number) {
+      const shaking = holding || time < burstUntil;
+
+      if (shaking) {
+        // The longer the press, the wider the part of the crown that lets go.
+        holdTime += dt;
+        const reach = 130 + holdTime * 330;
+        for (const leaf of leaves) {
+          if (leaf.state !== ATTACHED) continue;
+          const distance = Math.hypot(leaf.x - holdX, leaf.y - holdY);
+          if (distance > reach) {
+            leaf.shake = 0;
+            continue;
+          }
+          const near = 1 - distance / reach;
+          leaf.shake = near;
+          if (Math.random() < (near * 3 + 0.2) * dt) drop(leaf, true);
+        }
+      } else {
+        if (!paused) {
+          // On its own, the tree lets one leaf go every now and then.
+          nextLoose -= dt;
+          if (nextLoose <= 0) {
+            const attached = leaves.filter((leaf) => leaf.state === ATTACHED);
+            if (attached.length > leaves.length * 0.5) {
+              drop(attached[Math.floor(Math.random() * attached.length)], false);
+            }
+            nextLoose = rand(1.6, 3.6);
+          }
+        }
+
+        // After a pause, the bare twigs grow their leaves back.
+        if (time - releasedAt > 1.4) {
+          const bare = leaves.filter((leaf) => leaf.state === GONE && time - leaf.goneAt > 0.8);
+          if (bare.length) {
+            regrow += dt * Math.max(10, bare.length / 2.5);
+            while (regrow >= 1 && bare.length) {
+              const index = Math.floor(Math.random() * bare.length);
+              const leaf = bare.splice(index, 1)[0];
+              leaf.state = GROWING;
+              leaf.grow = 0;
+              regrow -= 1;
+            }
+          } else {
+            regrow = 0;
+          }
+        }
+      }
+
+      moving = 0;
+      for (const leaf of leaves) {
+        if (leaf.state === FALLING) {
+          moving++;
+          leaf.age += dt;
+          leaf.vy = Math.min(leaf.terminal, leaf.vy + 520 * dt);
+          const wobble = leaf.age * leaf.wobbleRate + leaf.phase;
+          leaf.px += (Math.sin(wobble) * leaf.wobbleSize + leaf.vx) * dt;
+          leaf.py += leaf.vy * dt;
+          leaf.rot += (leaf.spin + Math.cos(wobble) * 90) * dt;
+          if (leaf.py > floor) {
+            leaf.state = GONE;
+            leaf.goneAt = time;
+          }
+        } else if (leaf.state === GROWING) {
+          moving++;
+          leaf.grow += dt / 1.2;
+          if (leaf.grow >= 1) {
+            leaf.grow = 1;
+            leaf.state = ATTACHED;
+          }
+        } else if (leaf.state === GONE) {
+          moving++;
+        }
+      }
+    }
+
+    function draw() {
+      ctx!.setTransform(1, 0, 0, 1, 0, 0);
+      ctx!.clearRect(0, 0, canvas!.width, canvas!.height);
+      let colour = -1;
+
+      for (const leaf of leaves) {
+        if (leaf.state === GONE) continue;
+        let x = leaf.x;
+        let y = leaf.y;
+        let rotation = leaf.r;
+        let size = leaf.s;
+        let alpha = 1;
+
+        if (leaf.state === ATTACHED) {
+          rotation += Math.sin(time * leaf.swayRate + leaf.phase) * 5;
+          if (leaf.shake > 0) {
+            x += Math.sin(time * 38 + leaf.phase) * leaf.shake * 3;
+            rotation += Math.sin(time * 31 + leaf.phase * 2) * leaf.shake * 16;
+          }
+        } else if (leaf.state === FALLING) {
+          x = leaf.px;
+          y = leaf.py;
+          rotation = leaf.rot;
+          alpha = Math.max(0, Math.min(1, (floor - 40 - y) / 160));
+        } else {
+          const t = leaf.grow;
+          size *= 1 - Math.pow(1 - t, 3);
+        }
+
+        if (leaf.c !== colour) {
+          colour = leaf.c;
+          ctx!.fillStyle = LEAF_COLORS[colour];
+        }
+        const angle = (rotation * Math.PI) / 180;
+        const cos = Math.cos(angle) * size * scale;
+        const sin = Math.sin(angle) * size * scale;
+        ctx!.globalAlpha = alpha;
+        ctx!.setTransform(cos, sin, -sin, cos, (x - TREE_VIEW.x) * scale, (y - TREE_VIEW.y) * scale);
+        ctx!.fill(shape);
+      }
+      ctx!.globalAlpha = 1;
+    }
+
+    function needed() {
+      return visible && (holding || time < burstUntil || moving > 0 || !paused);
+    }
+
+    function frame(now: number) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      time += dt;
+      frames++;
+      step(dt);
+      // Calm frames (only the slow sway) are drawn at half rate.
+      const busy = holding || time < burstUntil || leaves.some((leaf) => leaf.state === FALLING || leaf.state === GROWING);
+      if (busy || frames % 2 === 0) draw();
+      if (needed()) {
+        requestAnimationFrame(frame);
+      } else {
+        running = false;
+      }
+    }
+
+    function wake() {
+      if (running || !visible) return;
+      running = true;
+      last = performance.now();
+      requestAnimationFrame(frame);
+    }
+
+    function press(x: number, y: number) {
+      holding = true;
+      holdTime = 0;
+      holdX = x;
+      holdY = y;
+      pressedAt = time;
+      root.classList.add('is-holding');
+      wake();
+    }
+
+    function release() {
+      if (!holding) return;
+      holding = false;
+      releasedAt = time;
+      // A quick tap or key press still shakes the tree for a moment.
+      burstUntil = time + Math.max(0, 0.7 - (time - pressedAt));
+      root.classList.remove('is-holding');
+      leaves.forEach((leaf) => (leaf.shake = 0));
+    }
+
+    function toTree(event: PointerEvent) {
+      const rect = canvas!.getBoundingClientRect();
+      return {
+        x: TREE_VIEW.x + ((event.clientX - rect.left) / rect.width) * TREE_VIEW.w,
+        y: TREE_VIEW.y + ((event.clientY - rect.top) / rect.height) * TREE_VIEW.h,
+      };
+    }
+
+    // ---- Press and hold on the tree ----
+    root.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 || (event.target as Element).closest('button')) return;
+      const point = toTree(event);
+      press(point.x, point.y);
+      if (event.pointerType === 'mouse') root.setPointerCapture(event.pointerId);
+    });
+    root.addEventListener('pointermove', (event) => {
+      if (!holding || (event.target as Element).closest('button')) return;
+      const point = toTree(event);
+      holdX = point.x;
+      holdY = point.y;
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => root.addEventListener(type, release));
+    root.addEventListener('contextmenu', (event) => {
+      if (holding) event.preventDefault();
+    });
+
+    // ---- The same, from the button (mouse, touch or keyboard) ----
+    holdButton.addEventListener('pointerdown', (event) => {
+      if (event.button === 0) press(crown.x, crown.y);
+    });
+    ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach((type) => holdButton.addEventListener(type, release));
+    holdButton.addEventListener('keydown', (event) => {
+      if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) press(crown.x, crown.y);
+    });
+    holdButton.addEventListener('keyup', (event) => {
+      if (event.key === ' ' || event.key === 'Enter') release();
+    });
+
+    pauseButton.addEventListener('click', () => {
+      paused = !paused;
+      pauseButton.setAttribute('aria-pressed', String(paused));
+      root.classList.toggle('is-paused', paused);
+      wake();
+    });
+
+    // ---- Sleep when out of view or in a background tab ----
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        visible = entries[0].isIntersecting && !document.hidden;
+        if (!visible) release();
+        wake();
+      }).observe(root);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        visible = false;
+        release();
+      } else {
+        visible = true;
+        wake();
+      }
+    });
+
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(resize).observe(root);
+    } else {
+      window.addEventListener('resize', resize);
+    }
+
+    resize();
+    controls.hidden = false;
+    root.classList.add('is-live');
+    wake();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-tree]').forEach((root) => {
+    try {
+      start(root);
+    } catch (error) {
+      // If anything fails, the still drawing in the HTML stays as it is.
+      root.classList.remove('is-live');
+      console.error(error);
+    }
+  });
+</script>
+
+<style>
+  .tree {
+    position: relative;
+    width: 100%;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: pan-y;
+  }
+
+  svg,
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  canvas {
+    display: none;
+  }
+
+  .wood {
+    fill: #2b2e27;
+  }
+
+  .rings {
+    fill: none;
+    stroke: var(--paper);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+
+  .is-live canvas {
+    display: block;
+  }
+
+  .is-live .leaves {
+    visibility: hidden;
+  }
+
+  .is-live {
+    cursor: grab;
+  }
+
+  .is-live.is-holding {
+    cursor: grabbing;
+  }
+
+  .controls {
+    position: absolute;
+    left: var(--tree-controls-left, 0px);
+    bottom: 1.25rem;
+    display: grid;
+    justify-items: start;
+    gap: 0.1rem;
+  }
+
+  .controls[hidden] {
+    display: none;
+  }
+
+  .controls button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.3rem 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 0.9rem;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: var(--line-strong);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .controls button:hover {
+    color: var(--ink);
+    text-decoration-color: currentColor;
+  }
+
+  .controls .hold {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .pause span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .pause .when-paused,
+  .is-paused .pause .when-playing {
+    display: none;
+  }
+
+  .is-paused .pause .when-paused {
+    display: inline-flex;
+  }
+</style>

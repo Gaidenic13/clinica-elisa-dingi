@@ -40,7 +40,15 @@ const steps = [
     <!-- Livello 0: tutte le aree -->
     <section class="scene scene--root is-active" id="aree" data-scene data-title="Tutte le aree">
       <h3 class="visually-hidden" tabindex="-1" data-scene-title>Tutte le aree</h3>
-      <div class="cluster" data-cluster>
+      <div class="root-grid">
+        <div class="root-text">
+          <p class="scene-intro">Non c’è un punto giusto da cui partire.</p>
+          <p>
+            Entra nella bolla che senti più vicina e avvicinati un passo alla volta. Puoi tornare
+            indietro quando vuoi.
+          </p>
+        </div>
+        <div class="cluster" data-cluster>
         {
           aree.map((area, i) => (
             <a
@@ -55,8 +63,8 @@ const steps = [
         <a class="bubble bubble--center" href={`#${inizio.id}`} style="--x:50%;--y:50%;--i:6">
           <span>{inizio.title}</span>
         </a>
+        </div>
       </div>
-      <p class="hint">Scegli una bolla: a ogni passo ci si avvicina un po’ di più.</p>
     </section>
 
     <!-- Bolla centrale -->
@@ -117,87 +125,85 @@ const steps = [
           </section>
 
           {/* Livello 2: approfondimenti */}
-          <section
-            class={`scene scene--deep tint-${area.tint}`}
-            id={`${area.id}-segnali`}
-            data-scene
-            data-parent={area.id}
-            data-title={steps[0].label}
-          >
-            <div class="scene-inner narrow">
-              <a class="back" href={`#${area.id}`}>
-                <Icon name="indietro" size={18} /> {area.title}
-              </a>
-              <p class="label">{area.title}</p>
-              <h3 tabindex="-1" data-scene-title>
-                {steps[0].label}
-              </h3>
-              <ul class="signals">
-                {area.segnali.map((s) => (
-                  <li>{s}</li>
-                ))}
-              </ul>
-              <p class="small">
-                Ogni persona è diversa: non serve riconoscersi in tutto, né avere una diagnosi.
-              </p>
-              <a class="next" href={`#${area.id}-insieme`}>
-                Continua: {steps[1].label}
-              </a>
-            </div>
-          </section>
+          {steps.map((step, index) => (
+            <section
+              class={`scene scene--deep tint-${area.tint}`}
+              id={`${area.id}-${step.key}`}
+              data-scene
+              data-parent={area.id}
+              data-title={step.label}
+            >
+              <div class="scene-inner split">
+                <div class="scene-text">
+                  <a class="back" href={`#${area.id}`}>
+                    <Icon name="indietro" size={18} /> {area.title}
+                  </a>
+                  <h3 tabindex="-1" data-scene-title>
+                    {step.label}
+                  </h3>
 
-          <section
-            class={`scene scene--deep tint-${area.tint}`}
-            id={`${area.id}-insieme`}
-            data-scene
-            data-parent={area.id}
-            data-title={steps[1].label}
-          >
-            <div class="scene-inner narrow">
-              <a class="back" href={`#${area.id}`}>
-                <Icon name="indietro" size={18} /> {area.title}
-              </a>
-              <p class="label">{area.title}</p>
-              <h3 tabindex="-1" data-scene-title>
-                {steps[1].label}
-              </h3>
-              <p class="scene-intro">{area.insieme}</p>
-              <p class="small">
-                <a href="/terapie-e-supporto/">Scopri i percorsi di terapia</a>
-              </p>
-              <a class="next" href={`#${area.id}-primo-passo`}>
-                Continua: {steps[2].label}
-              </a>
-            </div>
-          </section>
+                  {step.key === 'segnali' && (
+                    <>
+                      <ul class="signals">
+                        {area.segnali.map((s) => (
+                          <li>{s}</li>
+                        ))}
+                      </ul>
+                      <p class="small">
+                        Ogni persona è diversa: non serve riconoscersi in tutto, né avere una diagnosi.
+                      </p>
+                    </>
+                  )}
 
-          <section
-            class={`scene scene--deep tint-${area.tint}`}
-            id={`${area.id}-primo-passo`}
-            data-scene
-            data-parent={area.id}
-            data-title={steps[2].label}
-          >
-            <div class="scene-inner narrow">
-              <a class="back" href={`#${area.id}`}>
-                <Icon name="indietro" size={18} /> {area.title}
-              </a>
-              <p class="label">{area.title}</p>
-              <h3 tabindex="-1" data-scene-title>
-                {primoPasso.title}
-              </h3>
-              <p class="scene-intro">{primoPasso.body}</p>
-              <p class="small">{primoPasso.note}</p>
-              <div class="btn-row">
-                <a class="btn btn--primary" href={site.phoneHref}>
-                  Chiama ora
-                </a>
-                <a class="btn btn--outline" href={site.whatsappHref} rel="noopener">
-                  Invia un messaggio
-                </a>
+                  {step.key === 'insieme' && (
+                    <>
+                      <p class="scene-intro">{area.insieme}</p>
+                      <p class="small">
+                        <a href="/terapie-e-supporto/">Scopri i percorsi di terapia</a>
+                      </p>
+                    </>
+                  )}
+
+                  {step.key === 'primo-passo' && (
+                    <>
+                      <p class="scene-intro">{primoPasso.body}</p>
+                      <p class="small">{primoPasso.note}</p>
+                      <div class="btn-row">
+                        <a class="btn btn--primary" href={site.phoneHref}>
+                          Chiama ora
+                        </a>
+                        <a class="btn btn--outline" href={site.whatsappHref} rel="noopener">
+                          Invia un messaggio
+                        </a>
+                      </div>
+                    </>
+                  )}
+
+                  {index < steps.length - 1 && (
+                    <a class="next" href={`#${area.id}-${steps[index + 1].key}`}>
+                      <span class="next-pre">Continua:&nbsp;</span>
+                      {steps[index + 1].label}
+                    </a>
+                  )}
+                </div>
+
+                <nav class="step-nav" aria-label={`I tre passi: ${area.title}`}>
+                  <ol>
+                    {steps.map((other, i) => (
+                      <li>
+                        <a href={`#${area.id}-${other.key}`} aria-current={i === index ? 'step' : undefined}>
+                          <span class="num" aria-hidden="true">
+                            {i + 1}
+                          </span>
+                          <span>{other.label}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
               </div>
-            </div>
-          </section>
+            </section>
+          ))}
         </>
       ))
     }
@@ -296,8 +302,11 @@ const steps = [
         // Keep the breadcrumb and the top of the stage just below the sticky header.
         var header = document.querySelector('[data-header]');
         var offset = (header ? header.offsetHeight : 0) + 16;
-        var top = root.getBoundingClientRect().top;
-        if (top < offset - 8 || top > window.innerHeight * 0.45) {
+        var box = root.getBoundingClientRect();
+        var top = box.top;
+        // also when the new scene is taller than what is left of the screen
+        var cutOff = box.bottom > window.innerHeight && top > offset + 8;
+        if (top < offset - 8 || top > window.innerHeight * 0.45 || cutOff) {
           window.scrollBy({ top: top - offset, behavior: reduce.matches ? 'auto' : 'smooth' });
         }
       }
@@ -314,7 +323,15 @@ const steps = [
         var kind = to.dataset.parent === from.id ? 'in' : from.dataset.parent === to.id ? 'out' : 'fade';
         var animated = !reduce.matches && opts.animate !== false && typeof to.animate === 'function';
 
-        if (opts.push !== false) history.pushState({ scene: to.id }, '', '#' + to.id);
+        if (opts.push !== false) {
+          // Going back to where we came from is a real "Back", so the browser's
+          // own Back button never re-opens a level that was just closed.
+          if (kind === 'out' && history.state && history.state.prev === to.id) {
+            history.back();
+            return;
+          }
+          history.pushState({ scene: to.id, prev: from.id }, '', '#' + to.id);
+        }
         current = to;
         renderCrumbs();
 
@@ -382,6 +399,10 @@ const steps = [
           o = origin(bubbleFor(to, from));
           full = cover(o);
           to.style.transformOrigin = o.x + 'px ' + o.y + 'px';
+          var leavingInner = from.querySelector('.scene-inner');
+          if (leavingInner) {
+            animations.push(leavingInner.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease', fill: 'both' }));
+          }
           animations.push(
             from.animate(
               [
@@ -448,10 +469,11 @@ const steps = [
         go(to);
       });
 
-      root.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && current.dataset.parent) {
-          go(scenes[current.dataset.parent]);
-        }
+      document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape' || !current.dataset.parent) return;
+        var active = document.activeElement;
+        if (active && active !== document.body && !root.contains(active)) return;
+        go(scenes[current.dataset.parent]);
       });
 
       function onHistory() {
@@ -541,6 +563,9 @@ const steps = [
   }
 
   .crumbs :global(a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     color: var(--ink-soft);
   }
 
@@ -623,7 +648,7 @@ const steps = [
     border: 1px solid var(--line);
     border-radius: var(--radius-l);
     background: var(--surface);
-    min-height: clamp(34rem, 50vw, 40rem);
+    min-height: clamp(30rem, 46vw, 38rem);
   }
 
   .is-enhanced .scene {
@@ -637,7 +662,8 @@ const steps = [
 
   .is-enhanced .scene.is-active,
   .is-enhanced .scene.is-leaving {
-    display: block;
+    display: grid;
+    align-items: center;
   }
 
   .is-enhanced .scene[data-depth='1'] {
@@ -650,6 +676,22 @@ const steps = [
 
   .scene--root {
     padding: clamp(0.75rem, 2.5vw, 2rem);
+  }
+
+  .root-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    gap: clamp(1rem, 4vw, 3rem);
+    align-items: center;
+    width: 100%;
+  }
+
+  .root-text {
+    display: grid;
+    gap: 0.9rem;
+    max-width: 22rem;
+    padding-left: clamp(0.75rem, 2.5vw, 2rem);
+    color: var(--ink-soft);
   }
 
   .scene--area {
@@ -687,6 +729,7 @@ const steps = [
 
   .scene-inner {
     position: relative;
+    width: 100%;
     display: grid;
     align-content: start;
     justify-items: start;
@@ -730,20 +773,44 @@ const steps = [
     max-width: 36rem;
   }
 
-  .scene :global(.label) {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    margin: 0 0 -0.35rem;
+  /* Deeper scenes: the text on the left, the three steps on the right. */
+  .scene--deep .scene-inner.split {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+    align-items: start;
   }
 
-  .scene--deep :global(.label)::before {
-    content: '';
-    width: 0.75rem;
-    height: 0.75rem;
-    border-radius: 50%;
-    background: var(--tint);
-    border: 1px solid var(--line-strong);
+  .step-nav {
+    width: 100%;
+    padding-top: 3.25rem;
+  }
+
+  .step-nav ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .step-nav a {
+    display: grid;
+    grid-template-columns: 1.5rem 1fr;
+    gap: 0.5rem;
+    align-items: baseline;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+
+  .step-nav a:hover {
+    color: var(--ink);
+  }
+
+  .step-nav a[aria-current] {
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--tint);
+    padding-left: 0.85rem;
   }
 
   .small {
@@ -817,18 +884,12 @@ const steps = [
     color: var(--surface);
   }
 
-  .scene .hint {
-    margin: 0.75rem auto 0.25rem;
-    text-align: center;
-    font-size: 0.95rem;
-    color: var(--ink-soft);
-  }
-
   /* ---------- Bubbles ---------- */
 
   .cluster {
     position: relative;
-    width: min(100%, 33rem);
+    width: min(100%, 33rem, calc(100vh - 12rem));
+    width: min(100%, 33rem, calc(100svh - 12rem));
     aspect-ratio: 1;
     margin-inline: auto;
     container-type: inline-size;
@@ -846,7 +907,7 @@ const steps = [
     justify-items: center;
     gap: 0.3rem;
     padding: 7%;
-    border: 1px solid rgb(32 36 31 / 0.22);
+    border: 1px solid rgb(32 36 31 / 0.42);
     border-radius: 50%;
     background: var(--tint);
     color: var(--ink);
@@ -903,10 +964,10 @@ const steps = [
 
   @keyframes float {
     from {
-      translate: 0 -4px;
+      translate: 0 calc(var(--float, 4px) * -1);
     }
     to {
-      translate: 0 4px;
+      translate: 0 var(--float, 4px);
     }
   }
 
@@ -951,8 +1012,20 @@ const steps = [
   /* ---------- Small screens ---------- */
 
   @media (max-width: 820px) {
-    .scene-inner.split {
+    .scene-inner.split,
+    .scene--deep .scene-inner.split,
+    .root-grid {
       grid-template-columns: 1fr;
+    }
+
+    .root-text {
+      max-width: none;
+      padding: 0.75rem 0.75rem 0;
+    }
+
+    /* On small screens the "Continua" button does the stepping. */
+    .step-nav {
+      display: none;
     }
 
     .subs {
@@ -964,10 +1037,26 @@ const steps = [
     }
   }
 
+  /* Short screens (a phone held sideways): no forced height. */
+  @media (max-height: 560px) {
+    .is-enhanced .stage {
+      min-height: 0;
+    }
+  }
+
   @media (max-width: 480px) {
     .cluster {
-      width: calc(100% + 0.5rem);
-      margin-inline: -0.25rem;
+      --float: 2px;
+    }
+
+    .next-pre {
+      display: none;
+    }
+
+    /* Three breadcrumb items do not fit: drop the first one. */
+    .crumbs :global(li:first-child:nth-last-child(3)),
+    .crumbs :global(li:first-child:nth-last-child(3) + li)::before {
+      display: none;
     }
 
     .bubble {

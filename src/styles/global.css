@@ -241,7 +241,7 @@ a:hover {
 .btn--outline {
   background: transparent;
   color: var(--ink);
-  border-color: var(--line-strong);
+  border-color: rgb(32 36 31 / 0.55);
 }
 
 .btn--outline:hover {
@@ -258,8 +258,9 @@ a:hover {
 
 .arrow-link {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.4rem;
+  min-height: 2.75rem;
   font-weight: 600;
 }
 

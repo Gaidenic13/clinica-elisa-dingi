@@ -25,7 +25,7 @@ export interface Area {
 export const aree: Area[] = typo([
   {
     id: 'ansia-e-panico',
-    title: 'Ansia e Panico',
+    title: 'Ansia e panico',
     short:
       'Supporto per gestire i sintomi di ansia e i periodi di panico attraverso tecniche di rilassamento e accoglienza.',
     tint: 'mist',
@@ -43,7 +43,7 @@ export const aree: Area[] = typo([
   },
   {
     id: 'umore-e-personalita',
-    title: 'Umore e Personalità',
+    title: 'Umore e personalità',
     short:
       "Interventi mirati per l'equilibrio emotivo e il supporto alle personalità più complesse e vulnerabili.",
     tint: 'blush',
@@ -63,7 +63,7 @@ export const aree: Area[] = typo([
     id: 'fobie-e-doc',
     title: 'Fobie e DOC',
     short:
-      'Trattamento integrato per superare le fobie e i disturbi ossessivi-compulsivi con un approccio graduale.',
+      'Trattamento integrato per superare le fobie e i disturbi ossessivo-compulsivi con un approccio graduale.',
     tint: 'sand',
     icon: 'spirale',
     intro:
@@ -79,7 +79,7 @@ export const aree: Area[] = typo([
   },
   {
     id: 'disturbi-alimentari',
-    title: 'Disturbi Alimentari',
+    title: 'Disturbi alimentari',
     short:
       'Accompagnamento per il recupero della salute e il ripristino del rapporto armonioso con il proprio corpo.',
     tint: 'lichen',
@@ -97,7 +97,7 @@ export const aree: Area[] = typo([
   },
   {
     id: 'sessualita-e-sonno',
-    title: 'Sessualità e Sonno',
+    title: 'Sessualità e sonno',
     short:
       'Supporto per la salute sessuale e il riposo profondo, promuovendo un benessere globale e ripristinato.',
     tint: 'sky',
@@ -115,7 +115,7 @@ export const aree: Area[] = typo([
   },
   {
     id: 'supporto-familiare',
-    title: 'Supporto Familiare',
+    title: 'Supporto familiare',
     short:
       'Mediazione e consulenza per coppie e genitori, focalizzati sulla comunicazione e sulla costruzione di relazioni sane.',
     tint: 'sage',
