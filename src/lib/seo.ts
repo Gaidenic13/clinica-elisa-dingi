@@ -228,7 +228,7 @@ export function articleSchema(input: {
     url: abs(input.path),
     datePublished: input.date.toISOString().slice(0, 10),
     dateModified: input.date.toISOString().slice(0, 10),
-    image: abs('/images/natura-colline.jpg'),
+    image: abs('/film/og.jpg'),
     // Finché gli articoli non sono riletti dalla Dott.ssa Dingi, l'autore è lo
     // studio; dopo la revisione lei figura come autrice e revisore.
     author: site.articlesReviewed ? { '@id': PERSON_ID } : { '@id': PRACTICE_ID },

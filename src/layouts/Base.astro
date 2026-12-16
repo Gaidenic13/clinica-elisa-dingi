@@ -38,7 +38,7 @@ const canonical = absoluteUrl(alternates[lang] ?? Astro.url.pathname);
 const ogFile = (Astro.url.pathname.replace(/^\/|\/$/g, '').replace(/\//g, '--') || 'home') + '.jpg';
 const ogFallback = lang === 'it' ? 'home.jpg' : 'en.jpg';
 const ogPick = [ogFile, ogFallback].find((file) => existsSync(join(process.cwd(), 'public', 'og', file)));
-const ogImage = absoluteUrl(ogPick ? `/og/${ogPick}` : '/images/natura-colline.jpg');
+const ogImage = absoluteUrl(ogPick ? `/og/${ogPick}` : '/film/og.jpg');
 const otherLang = other(lang);
 const otherPath = alternates[otherLang];
 
