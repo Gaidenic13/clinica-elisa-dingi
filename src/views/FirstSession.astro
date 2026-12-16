@@ -4,8 +4,9 @@
 // lingua dei colloqui) compaiono come <Todo>, mai inventati.
 import Base from '../layouts/Base.astro';
 import AppointmentRequest from '../components/AppointmentRequest.astro';
-import ArchImage from '../components/ArchImage.astro';
+import Invite from '../components/Invite.astro';
 import NextSteps from '../components/NextSteps.astro';
+import PageHero from '../components/PageHero.astro';
 import Todo from '../components/Todo.astro';
 import { site } from '../data/site';
 import { appointment, CODICE_URL } from '../data/appointment';
@@ -53,15 +54,12 @@ const schema = [
 ---
 
 <Base lang={lang} title={p.title} description={p.description} alternates={routes.firstSession} schema={schema}>
-  <section class="page-hero page-hero--branch">
-    <div class="wrap">
-      <p class="label">{p.label}</p>
-      <h1>{p.h1}</h1>
-      <p class="lead">{p.lead}</p>
-    </div>
-  </section>
+  <!-- L'apertura. Sui telefoni l'immagine non c'è: starebbe tra il testo e
+       la richiesta, che deve restare subito sotto. -->
+  <PageHero lang={lang} label={p.label} title={p.h1} lead={p.lead} picture="stanza" smallPicture={false} />
 
-  <!-- La richiesta -->
+  <!-- La richiesta: lo spazio in alto è più stretto del solito, così il
+       modulo si vede appena finita l'apertura. -->
   <section class="section--ruled section--deep request" id="richiesta" aria-labelledby="richiesta-title">
     <div class="wrap request-grid">
       <div class="request-intro">
@@ -77,15 +75,13 @@ const schema = [
   <!-- Che cosa aspettarsi -->
   <section class="section section--ruled" id="che-cosa-aspettarsi" aria-labelledby="aspettarsi-title">
     <div class="wrap cols">
-      <div>
+      <div class="sticky">
         <h2 id="aspettarsi-title" data-reveal>{p.expectTitle}</h2>
-        <div class="expect-image">
-          <ArchImage lang={lang} name="stanza" sizes="(max-width: 860px) 70vw, 22rem" />
-        </div>
       </div>
       <div class="expect">
+        <!-- Un elenco lungo: ogni riga entra per conto suo, quando arriva nello schermo. -->
         <dl class="ruled">
-          <div>
+          <div data-reveal>
             <dt>{p.what.title}</dt>
             <dd>
               {p.what.text.map((paragraph) => <p>{paragraph}</p>)}
@@ -95,7 +91,7 @@ const schema = [
 
           {
             showDuration && (
-              <div>
+              <div data-reveal>
                 <dt>{p.duration.title}</dt>
                 <dd>
                   <p>
@@ -115,7 +111,7 @@ const schema = [
 
           {
             showCost && (
-              <div>
+              <div data-reveal>
                 <dt>{p.cost.title}</dt>
                 <dd>
                   <p>
@@ -132,7 +128,7 @@ const schema = [
             )
           }
 
-          <div>
+          <div data-reveal>
             <dt>{p.confidentiality.title}</dt>
             <dd>
               <p>{p.confidentiality.text}</p>
@@ -144,19 +140,19 @@ const schema = [
             </dd>
           </div>
 
-          <div>
+          <div data-reveal>
             <dt>{p.referral.title}</dt>
             <dd><p>{p.referral.text}</p></dd>
           </div>
 
-          <div>
+          <div data-reveal>
             <dt>{p.comfort.title}</dt>
             <dd><p>{p.comfort.text}</p></dd>
           </div>
 
           {
             showLanguage && (
-              <div>
+              <div data-reveal>
                 <dt>{p.language.title}</dt>
                 <dd>
                   <p>{site.languages ? site.languages : <Todo what="lingue in cui riceve" lang={lang} />}</p>
@@ -174,11 +170,18 @@ const schema = [
           )
         }
 
-        <p class="urgent">
-          {p.notEmergency}
-          {u.emergency}
-          <a href={path('urgent', lang)}>{p.urgentLink}</a>
-        </p>
+        <!-- Letto che cosa aspettarsi, l'invito: il pulsante riporta alla richiesta qui sopra. -->
+        <div class="expect-act" data-reveal>
+          <Invite lang={lang} href="#richiesta" />
+        </div>
+
+        <div data-reveal>
+          <p class="note">
+            <strong>{p.notEmergency}</strong>
+            {u.emergency}
+          </p>
+          <a class="arrow-link" href={path('urgent', lang)}>{p.urgentLink}</a>
+        </div>
       </div>
     </div>
   </section>
@@ -187,21 +190,6 @@ const schema = [
 </Base>
 
 <style>
-  .expect-image {
-    max-width: 22rem;
-    margin-top: 2.25rem;
-  }
-
-  @media (max-width: 860px) {
-    .expect-image {
-      max-width: 16rem;
-    }
-  }
-
-  .page-hero h1 {
-    max-width: 16ch;
-  }
-
   /* ---------- La richiesta ---------- */
 
   .request {
@@ -218,7 +206,7 @@ const schema = [
 
   .request-intro p {
     max-width: 24rem;
-    margin-top: 1rem;
+    margin-top: 1.125rem;
     color: var(--ink-soft);
   }
 
@@ -232,22 +220,28 @@ const schema = [
 
   /* ---------- Che cosa aspettarsi ---------- */
 
+  .sticky {
+    position: sticky;
+    top: 6.5rem;
+  }
+
   .expect {
     max-width: 42rem;
   }
 
+  /* Domande e risposte: le stesse misure delle domande frequenti nella home. */
   .expect dl > div {
-    padding-block: 1.5rem 1.6rem;
+    padding-block: 1.35rem;
   }
 
   .expect dt {
     font-family: var(--font-display);
-    font-size: clamp(1.3rem, 1.9vw, 1.5rem);
+    font-size: clamp(1.25rem, 1.8vw, 1.45rem);
     line-height: 1.2;
   }
 
   .expect dd {
-    margin: 0.6rem 0 0;
+    margin: 0.5rem 0 0;
     color: var(--ink-soft);
   }
 
@@ -260,15 +254,22 @@ const schema = [
     margin-top: 1rem;
   }
 
-  .urgent {
-    margin-top: 1.75rem;
-    padding: 0.9rem 1rem;
-    border: 1px solid var(--line-strong);
-    border-left: 3px solid var(--green);
-    border-radius: var(--radius-m);
-    background: var(--surface);
-    font-size: 0.97rem;
-    line-height: 1.5;
+  .expect-act {
+    margin-top: 2rem;
+  }
+
+  /* Una nota sotto il testo, con il suo filetto (come nella home). */
+  .note {
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    padding-top: 1.125rem;
+    border-top: 1px solid var(--line);
+    color: var(--ink-soft);
+  }
+
+  .note strong {
+    color: var(--ink);
+    font-weight: 600;
   }
 
   /* Sotto questa larghezza il modulo prende tutta la riga: le opzioni restano comode. */
@@ -276,6 +277,12 @@ const schema = [
     .request-grid {
       grid-template-columns: 1fr;
       gap: 1.5rem;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .sticky {
+      position: static;
     }
   }
 </style>
