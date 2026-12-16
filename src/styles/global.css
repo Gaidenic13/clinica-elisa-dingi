@@ -361,44 +361,6 @@ a:hover {
   margin-top: 1.4rem;
 }
 
-/* A branch of the hero tree in the top right corner of an inner page's
-   opening. Decorative; hidden where there is no room beside the text. */
-.page-hero--branch {
-  position: relative;
-  overflow: hidden;
-}
-
-.page-hero--branch::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: min(44vw, 38rem);
-  /* fills the opening from top to bottom: the section's edge crops it; the
-     left side fades out, so the crop never shows as a straight cut */
-  background: url('/covers/ramo-a.svg') no-repeat right top / cover;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 45%);
-  mask-image: linear-gradient(to right, transparent, #000 45%);
-  pointer-events: none;
-}
-
-.page-hero--branch.page-hero--b::after {
-  background-image: url('/covers/ramo-b.svg');
-}
-
-.page-hero--branch > .wrap {
-  position: relative;
-  z-index: 1;
-}
-
-/* Shown only where there is room beside the text. */
-@media (max-width: 1280px) {
-  .page-hero--branch::after {
-    display: none;
-  }
-}
-
 /* ---------- Utilities ---------- */
 
 .visually-hidden {
