@@ -13,7 +13,9 @@ session**, **find the studio**. It should feel like a quiet private library or a
 Bologna, never a template.
 
 Two motifs, used consistently: **the tree** (growth, a crown that shelters) and **the portico** (warm
-terracotta light, arches, a covered path walked at one's own pace).
+terracotta light, arches, a covered path walked at one's own pace). Both are shown with photographs in
+one light (early morning, sage, cream, gold), never with flat drawings: the owner found the drawn tree
+and the flat leaves unprofessional (December 2026).
 
 Never: hands holding hands, tissue boxes, brains, puzzle heads, stock patients, gradients, drop shadows, pill
 buttons, emoji, exclamation marks, countdowns, urgency.

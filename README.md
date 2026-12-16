@@ -45,7 +45,7 @@ the real domain is indexed.
 | `docs/il-riparo.md` | The design and build rules of the redesign: read it before adding anything. |
 | `docs/linee-guida-contenuti.md` | The content rules (SEO, AEO, GEO) every article and page follows. |
 | `scripts/indexnow.mjs` | Notifies Bing and other IndexNow engines after go-live. |
-| `scripts/film-frames.mjs` | Turns the opening film into the two frame sets in `public/film/`. |
+| `scripts/film-frames.mjs` | Extracts frames from the opening film (the site then stores them as AVIF in `public/film/`). |
 | `scripts/og-images.mjs` | Makes one social-preview image per page in `public/og/`. Run it again when a title changes or a page is added. |
 | `scripts/build-studio-map.mjs` | Rebuilds the studio map data from OpenStreetMap (run by hand). |
 
@@ -60,17 +60,20 @@ The full rules are in [docs/il-riparo.md](docs/il-riparo.md). In short:
   cream, so there are three steps: `--terra-500` for marks, `--terra-700` for small text on light,
   `--terra-300` on evening green.
 - **Type:** Newsreader for headings (regular weight only, optical sizes kept) and Source Sans 3.
-- **Opening:** a film of a tree, from trunk to crown, that follows the scroll. On wide screens it
-  stays in place for one screen of scrolling; on phones it sits under an arch. Press and hold and
-  leaves fall and settle on the next section. Without JavaScript, with "reduce motion" or with the
+- **Opening:** a film that starts on a whole tree in dawn mist and glides under its crown as the page
+  scrolls. On wide screens it stays in place for one screen of scrolling; on phones it sits under an
+  arch. Press and hold and leaves fall (photographs of real leaves, at three depths) and settle on the
+  next section. Without JavaScript, with "reduce motion" or with the
   movement stopped it is a still photograph and the frames are never downloaded.
 - **Always one tap away:** call, WhatsApp, first-session request and the studio map: in the header,
   and in a bottom bar on phones.
 - **First-session request:** six calm, skippable steps in a dialog on every page (and at
   `/primo-colloquio/`), pre-filled from the area, therapy or article it was opened from. It composes a
   message and opens it in the visitor's own WhatsApp or email app.
-- **Bubble explorer:** pick a bubble and zoom in one level at a time. Without JavaScript every level
-  is a normal section of the page.
+- **Areas menu:** seven round medallions, each with its own picture; pick one and zoom in one level
+  at a time. Without JavaScript every level is a normal section of the page.
+- **Inner pages:** one shared opening (): text on the left, a picture under a portico
+  arch on the right.
 - **Motion:** entrances, arches that open, a timeline that draws, a map pin that settles. One "Ferma
   il movimento" control stops everything on every page; "reduce motion" is respected.
 - **Privacy by design:** no cookies, no analytics, no third-party requests; fonts, film and map are
@@ -161,8 +164,8 @@ What only the practice can do, after the domain points here:
 - **Portrait:** `public/images/elisa-dingi.jpg` is the real photo from the previous site, re-graded
   (colour and tone only). The untouched original is in `media-originali/`.
 - **Generated with Higgsfield (December 2026):** the opening film (`public/film/`, as two sets of
-  frames plus posters) and the stills in `public/images/riparo/` (portico, room, leaves, evening sky,
-  paper grain). They show no real place or person and carry the caption "Immagine illustrativa"
+  AVIF frames plus posters), the stills in `public/images/riparo/` (two porticoes, two rooms, leaves,
+  evening sky, paper grain), one picture per area (`aree/`) and three leaf cut-outs (`foglie/`). They show no real place or person and carry the caption "Immagine illustrativa"
   where it matters. The legal notice says so.
 - **Unsplash:** `natura-colline.jpg` (Therapies page, by Nikola Tomašić), free under the Unsplash License.
 - **Drawings made for the site:** the article covers (`/covers/`), the studio map, the social-preview
