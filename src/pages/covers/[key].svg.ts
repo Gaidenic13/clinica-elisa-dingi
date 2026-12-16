@@ -4,6 +4,7 @@
 // della categoria. Nessuna immagine esterna, nessuna fotografia d'archivio.
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { categoryOf } from '../../data/categories';
+import { site } from '../../data/site';
 import { ORDER } from '../../lib/blog';
 import { buildTree, LEAF_COLORS, LEAF_PATH } from '../../lib/tree';
 
@@ -11,7 +12,9 @@ import { buildTree, LEAF_COLORS, LEAF_PATH } from '../../lib/tree';
 const COVER_W = 416;
 const COVER_H = 260;
 
-export const getStaticPaths: GetStaticPaths = () => ORDER.map((key, index) => ({ params: { key }, props: { index } }));
+// Le copertine servono solo agli articoli: con il blog spento non si generano.
+export const getStaticPaths: GetStaticPaths = () =>
+  site.blogPublished ? ORDER.map((key, index) => ({ params: { key }, props: { index } })) : [];
 
 export const GET: APIRoute = ({ params, props }) => {
   const key = params.key as string;
