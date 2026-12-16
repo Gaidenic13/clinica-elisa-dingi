@@ -10,3 +10,8 @@ build/
 .vercel/
 .netlify/
 .claude/settings.local.json
+
+# Cache e schermate di lavoro
+.cache-astro
+.cache-vite
+.shots

@@ -4,8 +4,12 @@ import { join } from 'node:path';
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
 import NextSteps from '../components/NextSteps.astro';
+import Todo from '../components/Todo.astro';
+import { site } from '../data/site';
+import { knownTints, taxSourceUrl, therapyDetails, therapyTodo } from '../data/therapy-details';
 import { getContent } from '../i18n/content';
-import { articlePath, path, routes, type Lang } from '../i18n';
+import { appointmentHref, articlePath, path, routes, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
 import { getArticles, slugOf } from '../lib/blog';
 import { breadcrumbSchema } from '../lib/seo';
 import { typo } from '../lib/typo';
@@ -17,6 +21,12 @@ interface Props {
 const { lang } = Astro.props;
 const { t, terapie } = getContent(lang);
 const p = t.therapies;
+const u = ui(lang);
+const d = therapyDetails(lang);
+
+// Una riga con un dato dello studio si vede se il dato c'è in site.ts, oppure
+// se i segnaposto [DA COMPLETARE: …] sono attivi. Mai un valore inventato.
+const shown = (value: string) => Boolean(value) || site.showPlaceholders;
 
 // Fotografia sotto l'apertura: compare se in public/images/ c'è "natura-colline".
 const photo = ['natura-colline.webp', 'natura-colline.jpg'].find((file) =>
@@ -74,21 +84,26 @@ const schema = [
   {
     terapie.map((item) => {
       const article = articleFor(item.id);
+      const detail = d.details[item.id];
+      // Il segno colorato accanto al titolo: solo se la tinta del percorso è
+      // una di quelle delle aree. Una tinta per percorso, mai colore del testo.
+      const tint = knownTints.includes(item.tint) ? `tint-${item.tint}` : null;
       return (
         <section class="section section--ruled therapy" id={item.id} aria-labelledby={`${item.id}-title`}>
           <div class="wrap cols">
-            <div class="therapy-head">
+            <div class="therapy-head" data-reveal>
+              {tint && <span class:list={['marker', tint]} aria-hidden="true" />}
               <h2 id={`${item.id}-title`}>{item.title}</h2>
               <p class="summary">{item.summary}</p>
             </div>
             <div class="therapy-body">
-              <div class="prose">
+              <div class="prose" data-reveal style="--i:1">
                 {item.paragraphs.map((paragraph) => (
                   <p>{paragraph}</p>
                 ))}
               </div>
               {item.detail && (
-                <div class="detail">
+                <div class="detail" data-reveal>
                   <h3>{item.detail.title}</h3>
                   <div class="prose">
                     {item.detail.paragraphs.map((paragraph) => (
@@ -97,22 +112,104 @@ const schema = [
                   </div>
                 </div>
               )}
-              <div class="links">
-                <a class="arrow-link" href="#contatti">
-                  {p.talk}
-                </a>
-                {article && (
+
+              <div class="practical" data-reveal>
+                <h3 class="label">{d.factsLabel}</h3>
+                <dl class="ruled facts">
+                  {detail?.who && (
+                    <div>
+                      <dt>{d.labels.who}</dt>
+                      <dd>{detail.who}</dd>
+                    </div>
+                  )}
+                  {detail?.how && (
+                    <div>
+                      <dt>{d.labels.how}</dt>
+                      <dd>{detail.how}</dd>
+                    </div>
+                  )}
+                  {shown(site.sessionMinutes) && (
+                    <div>
+                      <dt>{d.labels.length}</dt>
+                      <dd>
+                        {site.sessionMinutes ? (
+                          `${site.sessionMinutes} ${d.minutes}`
+                        ) : (
+                          <Todo what={therapyTodo.length} lang={lang} />
+                        )}
+                      </dd>
+                    </div>
+                  )}
+                  {detail && (
+                    <div>
+                      <dt>{d.labels.frequency}</dt>
+                      <dd>{d.frequency[detail.frequency]}</dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt>{d.labels.where}</dt>
+                    <dd>
+                      {d.inStudio}.
+                      {shown(site.online) && (
+                        <span class="online">
+                          {d.online}: {site.online || <Todo what={therapyTodo.online} lang={lang} />}
+                        </span>
+                      )}
+                    </dd>
+                  </div>
+                  {shown(site.fee) && (
+                    <div>
+                      <dt>{d.labels.fee}</dt>
+                      <dd>{site.fee || <Todo what={therapyTodo.fee} lang={lang} />}</dd>
+                    </div>
+                  )}
+                </dl>
+              </div>
+
+              <div class="act" data-reveal>
+                <div class="btn-row">
+                  <a
+                    class="btn btn--primary"
+                    href={appointmentHref(lang, { percorso: item.id })}
+                    data-appointment
+                    data-magnet
+                  >
+                    {u.request}
+                  </a>
+                  <a class="arrow-link" href="#contatti">
+                    {p.talk}
+                  </a>
+                </div>
+                <p class="reassure">{u.reassure}</p>
+              </div>
+
+              {article && (
+                <div class="links">
                   <a class="arrow-link" href={articlePath(slugOf(article), lang)}>
                     {p.readMore}: {typo(article.data.title)}
                   </a>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </div>
         </section>
       );
     })
   }
+
+  <!-- Una sola volta per tutta la pagina: la detrazione fiscale, con la fonte. -->
+  <section class="section section--ruled tax" id="detrazione" aria-labelledby="detrazione-title">
+    <div class="wrap cols">
+      <h2 id="detrazione-title" data-reveal>{d.tax.title}</h2>
+      <div class="tax-body" data-reveal style="--i:1">
+        <p>{d.tax.text}</p>
+        <p class="source">
+          {d.tax.sourceLabel}: <a href={taxSourceUrl} rel="noopener" hreflang="it">{d.tax.sourceName}</a>
+          {d.tax.sourceNote}
+        </p>
+      </div>
+    </div>
+  </section>
 
   <NextSteps lang={lang} steps={['about', 'blog', 'explorer']} />
 
@@ -193,14 +290,87 @@ const schema = [
     margin-bottom: 0.9rem;
   }
 
+  /* Il segno del percorso: un piccolo rettangolo piatto nella tinta dell'area. */
+  .marker {
+    display: block;
+    width: 2.75rem;
+    height: 0.625rem;
+    margin-bottom: 1.25rem;
+    background: var(--tint);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-s);
+  }
+
+  /* ---------- In pratica: i dati del percorso, con filetti ---------- */
+
+  .practical {
+    width: 100%;
+    max-width: 40rem;
+  }
+
+  .practical .label {
+    margin-bottom: 0.6rem;
+  }
+
+  .facts > div {
+    display: grid;
+    grid-template-columns: 10.5rem minmax(0, 1fr);
+    gap: 0.2rem 1.25rem;
+    padding-block: 0.85rem;
+    align-items: baseline;
+  }
+
+  .facts dt {
+    font-size: 0.97rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .facts dd {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  .online {
+    display: block;
+  }
+
+  .act .reassure {
+    margin-top: 0.75rem;
+  }
+
   .links {
     display: grid;
     justify-items: start;
   }
 
+  /* ---------- Detrazione fiscale: una nota, non un sesto percorso ---------- */
+
+  .tax h2 {
+    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+    line-height: 1.2;
+  }
+
+  .tax-body {
+    max-width: 40rem;
+    color: var(--ink-soft);
+  }
+
+  .source {
+    margin-top: 1rem;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
   @media (max-width: 860px) {
     .therapy-head {
       position: static;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .facts > div {
+      grid-template-columns: 1fr;
     }
   }
 </style>
