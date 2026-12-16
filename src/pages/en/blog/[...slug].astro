@@ -1,0 +1,22 @@
+---
+// Il blog in inglese: questa sola pagina genera l'elenco (/blog/) e ogni
+// articolo (/blog/<indirizzo>/). Se in src/data/site.ts blogPublished è false,
+// non viene generato nulla.
+import BlogIndex from '../../../views/BlogIndex.astro';
+import Article from '../../../views/Article.astro';
+import { site } from '../../../data/site';
+import { getArticles, slugOf } from '../../../lib/blog';
+
+export async function getStaticPaths() {
+  if (!site.blogPublished) return [];
+  const articles = await getArticles('en');
+  return [
+    { params: { slug: undefined }, props: { article: undefined } },
+    ...articles.map((article) => ({ params: { slug: slugOf(article) }, props: { article } })),
+  ];
+}
+
+const { article } = Astro.props;
+---
+
+{article ? <Article article={article} /> : <BlogIndex lang="en" />}

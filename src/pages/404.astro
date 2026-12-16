@@ -1,16 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
+import { getContent } from '../i18n/content';
+import { path } from '../i18n';
+
+const { t } = getContent('it');
+const n = t.notFound;
 ---
 
-<Base title="Pagina non trovata">
+<Base lang="it" title={`${n.title} | Dott.ssa Elisa Dingi`} description={n.lead} noindex>
   <section class="page-hero lost">
     <div class="wrap">
-      <p class="label">Errore 404</p>
-      <h1>Questa pagina non c’è</h1>
-      <p class="lead">Nessun problema: riparti da qui.</p>
+      <p class="label">{n.label}</p>
+      <h1>{n.h1}</h1>
+      <p class="lead">{n.lead}</p>
       <div class="btn-row">
-        <a class="btn btn--primary" href="/">Torna alla home</a>
-        <a class="btn btn--outline" href="/#contatti">Contatti</a>
+        <a class="btn btn--primary" href={path('home', 'it')}>{n.home}</a>
+        <a class="btn btn--outline" href={`${path('home', 'it')}#contatti`}>{n.contact}</a>
       </div>
     </div>
   </section>

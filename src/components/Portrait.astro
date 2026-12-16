@@ -1,17 +1,20 @@
 ---
 // Ritratto della dottoressa: public/images/elisa-dingi.(jpg|webp|png).
-// Se il file manca, compare un riquadro neutro con il nome.
+// Se il file manca, compare un riquadro neutro.
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { site } from '../data/site';
+import { getContent } from '../i18n/content';
+import type { Lang } from '../i18n';
 
 interface Props {
+  lang: Lang;
   ratio?: string;
   eager?: boolean;
   caption?: boolean;
 }
 
-const { ratio = '4 / 5', eager = false, caption = true } = Astro.props;
+const { lang, ratio = '4 / 5', eager = false, caption = true } = Astro.props;
+const { t } = getContent(lang);
 
 const candidates = ['elisa-dingi.webp', 'elisa-dingi.jpg', 'elisa-dingi.jpeg', 'elisa-dingi.png'];
 const found = candidates.find((file) => existsSync(join(process.cwd(), 'public', 'images', file)));
@@ -23,7 +26,7 @@ const found = candidates.find((file) => existsSync(join(process.cwd(), 'public',
       found ? (
         <img
           src={`/images/${found}`}
-          alt={`Ritratto della ${site.name}`}
+          alt={t.portrait.alt}
           width="1100"
           height="1104"
           loading={eager ? 'eager' : 'lazy'}
@@ -31,17 +34,11 @@ const found = candidates.find((file) => existsSync(join(process.cwd(), 'public',
           decoding="async"
         />
       ) : (
-        <div class="placeholder" role="img" aria-label={`Ritratto della ${site.name} (in arrivo)`} />
+        <div class="placeholder" role="img" aria-label={t.portrait.alt} />
       )
     }
   </div>
-  {
-    caption && (
-      <figcaption>
-        {site.name}, {site.role.toLowerCase()}
-      </figcaption>
-    )
-  }
+  {caption && <figcaption>{t.portrait.caption}</figcaption>}
 </figure>
 
 <style>
@@ -69,8 +66,11 @@ const found = candidates.find((file) => existsSync(join(process.cwd(), 'public',
   }
 
   figcaption {
-    margin-top: 0.7rem;
-    font-size: 0.88rem;
+    margin-top: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    line-height: 1.5;
     color: var(--ink-soft);
   }
 </style>

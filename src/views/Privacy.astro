@@ -1,0 +1,60 @@
+---
+// BOZZA: il testo descrive come funziona il sito dal punto di vista tecnico, ma
+// va riletto e completato dalla titolare (o dal suo consulente privacy) prima
+// della pubblicazione. In particolare: fornitore di hosting e dati professionali.
+import Base from '../layouts/Base.astro';
+import { getContent } from '../i18n/content';
+import { routes, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { t } = getContent(lang);
+const p = t.privacy;
+---
+
+<Base lang={lang} title={p.title} description={p.description} alternates={routes.privacy}>
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="label">{p.label}</p>
+      <h1>{p.h1}</h1>
+      <p class="lead">{p.lead}</p>
+    </div>
+  </section>
+
+  <section class="section body">
+    <div class="wrap">
+      <div class="prose">
+        {
+          p.sections.map((section) => (
+            <>
+              <h2 id={section.id}>{section.title}</h2>
+              {section.html.map((paragraph) => (
+                <p set:html={paragraph} />
+              ))}
+            </>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .body {
+    padding-top: 0;
+  }
+
+  .prose :global(h2) {
+    margin: 2.75rem 0 0.9rem;
+    font-size: clamp(1.7rem, 2.8vw, 2.15rem);
+    color: var(--ink);
+    scroll-margin-top: 6.5rem;
+  }
+
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+</style>

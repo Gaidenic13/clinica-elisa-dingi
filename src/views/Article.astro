@@ -1,0 +1,550 @@
+---
+// Un articolo. La struttura è pensata perché ogni parte si possa leggere da
+// sola: risposta in apertura, "In breve", sezioni brevi, domande frequenti,
+// fonti, data di verifica.
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Portrait from '../components/Portrait.astro';
+import { site } from '../data/site';
+import { getContent } from '../i18n/content';
+import { articlePath, formatDate, path, type Lang } from '../i18n';
+import { getArticles, getTranslation, readingMinutes, slugOf, type Article } from '../lib/blog';
+import { articleSchema, breadcrumbSchema, faqSchema } from '../lib/seo';
+import { typo } from '../lib/typo';
+
+interface Props {
+  article: Article;
+}
+
+const { article } = Astro.props;
+const lang = article.data.lang as Lang;
+const { t } = getContent(lang);
+const b = t.blog;
+
+const data = typo({
+  title: article.data.title,
+  summary: article.data.summary,
+  faq: article.data.faq,
+});
+const { Content, headings } = await render(article);
+const toc = headings.filter((heading) => heading.depth === 2);
+
+const url = articlePath(slugOf(article), lang);
+
+// Il titolo della scheda del browser resta entro circa 70 caratteri: il nome
+// dello studio si aggiunge solo se ci sta.
+const withName = `${article.data.title} | ${site.name}`;
+const pageTitle = withName.length <= 70 ? withName : article.data.title;
+const translation = await getTranslation(article);
+const alternates = {
+  [lang]: url,
+  ...(translation ? { [translation.data.lang]: articlePath(slugOf(translation), translation.data.lang as Lang) } : {}),
+} as { it?: string; en?: string };
+
+const all = await getArticles(lang);
+const position = all.findIndex((entry) => entry.id === article.id);
+const related = [1, 2, 3].map((step) => all[(position + step) % all.length]).filter((entry) => entry.id !== article.id);
+
+const schema = [
+  articleSchema({
+    lang,
+    title: article.data.title,
+    description: article.data.description,
+    path: url,
+    date: article.data.date,
+    keyword: article.data.keyword,
+    sources: article.data.sources,
+  }),
+  breadcrumbSchema([
+    { name: b.breadcrumbHome, path: path('home', lang) },
+    { name: b.label, path: path('blog', lang) },
+    { name: article.data.title, path: url },
+  ]),
+  ...(article.data.faq.length ? [faqSchema(article.data.faq)] : []),
+];
+---
+
+<Base
+  lang={lang}
+  title={pageTitle}
+  description={article.data.description}
+  alternates={alternates}
+  schema={schema}
+  ogType="article"
+>
+  <article>
+    <header class="page-hero head">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href={path('home', lang)}>{b.breadcrumbHome}</a>
+          <span aria-hidden="true">/</span>
+          <a href={path('blog', lang)}>{b.label}</a>
+        </nav>
+        <h1>{data.title}</h1>
+        <p class="meta">
+          {b.verified}
+          <time datetime={article.data.date.toISOString().slice(0, 10)}>{formatDate(article.data.date, lang)}</time>
+          · {readingMinutes(article)} {b.minutes}
+        </p>
+      </div>
+    </header>
+
+    <div class="wrap layout">
+      <aside class="side">
+        {
+          toc.length >= 4 && (
+            <nav class="toc" aria-labelledby="toc-title">
+              <p class="label" id="toc-title">
+                {b.tocTitle}
+              </p>
+              <ol>
+                {toc.map((heading) => (
+                  <li>
+                    <a href={`#${heading.slug}`}>{heading.text}</a>
+                  </li>
+                ))}
+                {data.faq.length > 0 && (
+                  <li>
+                    <a href="#domande">{b.faqTitle}</a>
+                  </li>
+                )}
+              </ol>
+            </nav>
+          )
+        }
+      </aside>
+
+      <div class="main">
+        <section class="summary" aria-labelledby="in-breve">
+          <h2 class="label" id="in-breve">{b.summaryTitle}</h2>
+          <ul>
+            {data.summary.map((item) => <li>{item}</li>)}
+          </ul>
+        </section>
+
+        <div class="body">
+          <Content />
+        </div>
+
+        {
+          data.faq.length > 0 && (
+            <section class="faq" id="domande" aria-labelledby="domande-title">
+              <h2 id="domande-title">{b.faqTitle}</h2>
+              <dl class="ruled">
+                {data.faq.map((item) => (
+                  <div>
+                    <dt>{item.q}</dt>
+                    <dd>{item.a}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )
+        }
+
+        {
+          article.data.sources.length > 0 && (
+            <section class="sources" aria-labelledby="fonti-title">
+              <h2 class="label" id="fonti-title">
+                {b.sourcesTitle}
+              </h2>
+              <ol>
+                {article.data.sources.map((source) => (
+                  <li>
+                    <a href={source.url} rel="noopener nofollow">
+                      {source.title}
+                    </a>
+                    {source.publisher && <span>, {source.publisher}</span>}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )
+        }
+
+        <p class="note">
+          {site.articlesReviewed ? b.reviewedBy : b.publisher}{" "}
+          {b.disclaimer}
+        </p>
+
+        <section class="author" aria-labelledby="autrice-title">
+          <div class="author-photo">
+            <Portrait lang={lang} ratio="1 / 1" caption={false} />
+          </div>
+          <div>
+            <h2 id="autrice-title">{b.aboutTitle}</h2>
+            <p>{b.aboutText}</p>
+            <a class="arrow-link" href={path('about', lang)}>{b.aboutLink}</a>
+          </div>
+        </section>
+
+        <section class="cta" aria-labelledby="cta-title">
+          <h2 id="cta-title">{b.ctaTitle}</h2>
+          <p>{b.ctaText}</p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href={`${path('home', lang)}#contatti`}>{b.ctaButton}</a>
+            <a class="arrow-link" href={site.phoneHref}>{site.phone}</a>
+          </div>
+        </section>
+
+        {
+          translation && (
+            <p class="other-lang">
+              <a
+                href={articlePath(slugOf(translation), translation.data.lang as Lang)}
+                hreflang={translation.data.lang}
+                lang={translation.data.lang}
+              >
+                {b.otherLang}
+              </a>
+            </p>
+          )
+        }
+      </div>
+    </div>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class="section section--ruled section--deep" aria-labelledby="altri-title">
+        <div class="wrap cols">
+          <h2 id="altri-title">{b.relatedTitle}</h2>
+          <ul class="ruled related">
+            {related.map((entry) => (
+              <li>
+                <a href={articlePath(slugOf(entry), lang)}>
+                  <span class="related-title">{entry.data.title}</span>
+                  <span class="related-desc">{entry.data.description}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .head {
+    padding-bottom: clamp(1.75rem, 4vw, 2.75rem);
+  }
+
+  .head h1 {
+    max-width: 22ch;
+    font-size: clamp(2.6rem, 5.4vw, 4.1rem);
+  }
+
+  .crumbs,
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.75rem;
+    color: var(--green);
+    text-underline-offset: 0.4em;
+  }
+
+  .meta {
+    margin-top: 1.5rem;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: clamp(1.5rem, 6vw, 5rem);
+    align-items: start;
+    padding-top: clamp(1.75rem, 4vw, 3rem);
+    padding-bottom: var(--section);
+    border-top: 1px solid var(--line);
+  }
+
+  .side {
+    position: sticky;
+    top: 6.5rem;
+  }
+
+  .toc ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .toc li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .toc a {
+    display: block;
+    padding-block: 0.7rem;
+    color: var(--ink);
+    font-size: 1.15rem;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+
+  .toc a:hover {
+    color: var(--green);
+  }
+
+  .main {
+    display: grid;
+    gap: clamp(2rem, 4vw, 3rem);
+    max-width: 42rem;
+  }
+
+  /* "In breve": the block that answers before the article starts. */
+  .summary {
+    padding: clamp(1.25rem, 3vw, 1.875rem);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+  }
+
+  .summary .label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.45;
+    letter-spacing: 0.18em;
+  }
+
+  .summary ul {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .summary li {
+    position: relative;
+    padding-left: 1.5rem;
+    line-height: 1.38;
+  }
+
+  .summary li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 0.75rem;
+    border-top: 1px solid var(--green);
+  }
+
+  /* The article body, written in Markdown. */
+  .body {
+    font-size: 1.375rem;
+    line-height: 1.5;
+  }
+
+  .body :global(h2) {
+    margin: 2.4em 0 0.6em;
+    font-size: clamp(1.9rem, 3.2vw, 2.45rem);
+    scroll-margin-top: 6.5rem;
+  }
+
+  .body :global(h3) {
+    margin: 1.8em 0 0.5em;
+    font-size: clamp(1.5rem, 2.2vw, 1.75rem);
+    font-weight: 600;
+  }
+
+  .body :global(> :first-child) {
+    margin-top: 0;
+    font-size: clamp(1.5rem, 2.1vw, 1.7rem);
+    line-height: 1.4;
+    color: var(--ink);
+  }
+
+  .body :global(p),
+  .body :global(li) {
+    color: #45443d;
+  }
+
+  .body :global(strong) {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .body :global(ul),
+  .body :global(ol) {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0.9em 0;
+    padding-left: 1.4rem;
+  }
+
+  .body :global(li::marker) {
+    color: var(--green);
+  }
+
+  .body :global(table) {
+    display: block;
+    width: 100%;
+    margin: 1.5em 0;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 1.15rem;
+    line-height: 1.3;
+  }
+
+  .body :global(th),
+  .body :global(td) {
+    padding: 0.7rem 0.9rem 0.7rem 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .body :global(th) {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink);
+    border-bottom-color: var(--line-strong);
+  }
+
+  .faq h2,
+  .author h2,
+  .cta h2 {
+    font-size: clamp(1.9rem, 3.2vw, 2.45rem);
+  }
+
+  .faq dl {
+    margin-top: 1.25rem;
+  }
+
+  .faq dl > div {
+    padding-block: 1.25rem;
+  }
+
+  .faq dt {
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2vw, 1.7rem);
+    font-weight: 600;
+    line-height: 1.14;
+  }
+
+  .faq dd {
+    margin: 0.5rem 0 0;
+    color: #45443d;
+  }
+
+  .sources ol {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding-left: 1.4rem;
+    font-size: 1.15rem;
+    line-height: 1.35;
+    color: var(--ink-soft);
+  }
+
+  .sources a {
+    overflow-wrap: anywhere;
+  }
+
+  .note {
+    padding-top: 1.125rem;
+    border-top: 1px solid var(--line);
+    font-size: 1.1rem;
+    line-height: 1.4;
+    color: var(--ink-soft);
+  }
+
+  .author {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+    padding: clamp(1.25rem, 3vw, 1.875rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+  }
+
+  .author h2 {
+    font-size: 1.75rem;
+  }
+
+  .author p {
+    margin-top: 0.6rem;
+    font-size: 1.2rem;
+    line-height: 1.38;
+    color: var(--ink-soft);
+  }
+
+  .cta p {
+    margin-top: 0.75rem;
+    color: var(--ink-soft);
+  }
+
+  .cta .btn-row {
+    margin-top: 1.5rem;
+  }
+
+  .other-lang {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .related a {
+    display: grid;
+    gap: 0.4rem;
+    padding-block: 1.3rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .related-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 2.3vw, 1.9rem);
+    font-weight: 600;
+    line-height: 1.08;
+  }
+
+  .related-desc {
+    color: var(--ink-soft);
+    font-size: 1.2rem;
+    line-height: 1.35;
+  }
+
+  .related a:hover .related-title {
+    color: var(--green);
+  }
+
+  @media (max-width: 860px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+
+    .side {
+      position: static;
+    }
+
+    .author {
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+      gap: 1rem;
+    }
+  }
+</style>

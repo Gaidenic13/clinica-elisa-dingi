@@ -1,52 +1,80 @@
 /* ==========================================================================
-   Design system
-   A quiet, printed-page feel: warm paper, dark ink, one deep green for actions
-   and one terracotta (Bologna's brick) for small marks. Depth comes from
-   hairlines, not shadows. Circles are reserved for the bubble explorer.
+   Design system (from the owner's specification, December 2026)
+   - Colour: one green as the only accent, warm creams as surfaces, a near-black
+     neutral for text and dark bands. No other accent colours.
+   - Type: Cormorant Garamond for headings and text, IBM Plex Mono for labels
+     and interface copy.
+   - Flat surfaces: depth comes from borders, never from shadows.
+   - Spacing on a 6px rhythm. Motion is minimal: 220ms for controls, 1000ms
+     for the large transitions.
    ========================================================================== */
 
 :root {
-  /* Surfaces */
-  --paper: #f4f0e8;
-  --paper-deep: #ebe5d9;
-  --surface: #fbf9f5;
-  --white: #ffffff;
+  /* Primary (green) */
+  --green-100: #e2eae0;
+  --green-200: #c5d4c1;
+  --green-300: #a9bfa2;
+  --green-400: #7d9f73;
+  --green-500: #4b7a3d;
+  --green-600: #416934;
+  --green-700: #35552b;
+  --green-800: #273f20;
 
-  /* Text */
-  --ink: #20241f;
-  --ink-soft: #54584f;
+  /* Secondary and tertiary (creams) */
+  --cream-200: #fbf8f3;
+  --cream-300: #f9f5ed;
+  --cream-400: #f6f0e4;
+  --cream-500: #f3ead9;
+  --sand-500: #efe5d3;
+  --sand-600: #cec5b5;
 
-  /* Actions */
-  --green: #2e4a3b;
-  --green-deep: #20352a;
+  /* Neutral */
+  --neutral-400: #656563;
+  --neutral-500: #2b2a24;
 
-  /* The one warm mark */
-  --accent: #9a4b31;
+  /* Roles */
+  --paper: var(--cream-400);
+  --paper-deep: var(--sand-500);
+  --surface: var(--cream-200);
+  --white: #fefdfc;
+  --ink: var(--neutral-500);
+  --ink-soft: #5c5b55;
+  --dark: var(--neutral-500);
+  /* Green used for text and filled buttons: the 600 step keeps small text
+     and cream-on-green labels above 4.5:1. The 500 step is for larger marks. */
+  --green: var(--green-600);
+  --green-deep: var(--green-700);
+  --accent: var(--green-500);
 
-  /* Bubble tints: flat, slightly greyed, never used for text */
-  --tint-sage: #cfd8c2;
-  --tint-mist: #c9dad9;
-  --tint-clay: #ead3c5;
-  --tint-sand: #e6dcc3;
-  --tint-lichen: #dbe1cb;
-  --tint-sky: #d3dee5;
+  /* Bubble tints: flat steps of the same ramps, never used for text */
+  --tint-sage: var(--green-200);
+  --tint-mist: var(--green-100);
+  --tint-clay: var(--sand-500);
+  --tint-sand: var(--sand-600);
+  --tint-lichen: var(--green-300);
+  --tint-sky: var(--cream-200);
   --tint: var(--tint-sage);
 
-  --line: rgb(32 36 31 / 0.16);
-  --line-strong: rgb(32 36 31 / 0.34);
+  --line: rgb(43 42 36 / 0.16);
+  --line-strong: rgb(43 42 36 / 0.36);
+  --line-control: rgb(43 42 36 / 0.56);
 
-  --font-display: 'Newsreader Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-  --font-body: 'Source Sans 3 Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Cormorant Garamond Variable', 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+  --font-body: var(--font-display);
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
-  --radius-s: 4px;
-  --radius-m: 8px;
-  --radius-l: 14px;
+  --radius-s: 2px;
+  --radius-m: 3px;
+  --radius-l: 6px;
 
-  --wrap: 1120px;
+  --wrap: 1128px;
   --gutter: clamp(1.25rem, 4vw, 2.5rem);
-  --section: clamp(3.5rem, 8vw, 6.5rem);
+  --section: clamp(3.75rem, 8vw, 6.75rem);
 
-  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease: ease;
+  --ease-long: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --fast: 220ms;
+  --slow: 1000ms;
 }
 
 *,
@@ -72,9 +100,12 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 1.125rem;
-  line-height: 1.6;
+  /* Cormorant runs small: 21px reads like a 17px text face. */
+  font-size: 1.3125rem;
+  font-weight: 500;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  font-variant-numeric: lining-nums;
   overflow-x: hidden;
 }
 
@@ -89,25 +120,25 @@ h2,
 h3,
 h4 {
   font-family: var(--font-display);
-  font-weight: 400;
-  font-optical-sizing: auto;
-  line-height: 1.12;
+  font-weight: 500;
+  line-height: 1.04;
   letter-spacing: -0.012em;
   margin: 0;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(2.5rem, 5.4vw, 4.1rem);
-  line-height: 1.06;
+  font-size: clamp(2.9rem, 6.2vw, 4.75rem);
+  line-height: 0.98;
 }
 
 h2 {
-  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  font-size: clamp(2.2rem, 4vw, 3.15rem);
 }
 
 h3 {
-  font-size: clamp(1.35rem, 2vw, 1.6rem);
+  font-size: clamp(1.6rem, 2.4vw, 1.95rem);
+  line-height: 1.1;
 }
 
 p {
@@ -116,28 +147,28 @@ p {
 }
 
 p + p {
-  margin-top: 0.9em;
+  margin-top: 0.8em;
 }
 
 a {
   color: var(--green);
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.18em;
   text-decoration-thickness: 1px;
-  transition: color 0.15s var(--ease);
+  transition: color var(--fast) var(--ease);
 }
 
 a:hover {
-  color: var(--accent);
+  color: var(--green-deep);
 }
 
 :focus-visible {
   outline: 2px solid var(--green);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: 1px;
 }
 
 ::selection {
-  background: var(--tint-sand);
+  background: var(--green-200);
 }
 
 /* ---------- Layout ---------- */
@@ -174,18 +205,21 @@ a:hover {
   }
 }
 
+/* Labels and interface copy: IBM Plex Mono, small and widely spaced. */
 .label {
-  margin: 0 0 0.9rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.09em;
+  margin: 0 0 1.125rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--ink-soft);
+  color: var(--green);
 }
 
 .lead {
-  font-size: clamp(1.125rem, 1.5vw, 1.25rem);
-  line-height: 1.55;
+  font-size: clamp(1.4rem, 1.9vw, 1.6rem);
+  line-height: 1.42;
   color: var(--ink-soft);
 }
 
@@ -196,7 +230,7 @@ a:hover {
 
 .prose strong {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* ---------- Buttons ---------- */
@@ -205,43 +239,45 @@ a:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
+  gap: 0.75rem;
   min-height: 3rem;
-  padding: 0.7rem 1.35rem;
+  padding: 0.75rem 1.375rem;
   border: 1px solid transparent;
-  border-radius: var(--radius-m);
-  font: inherit;
-  font-weight: 600;
-  font-size: 1rem;
+  border-radius: var(--radius-s);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
   line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
   transition:
-    background-color 0.2s var(--ease),
-    color 0.2s var(--ease),
-    border-color 0.2s var(--ease);
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
 }
 
 .btn svg {
-  width: 1.1rem;
-  height: 1.1rem;
+  width: 0.75rem;
+  height: 0.625rem;
   flex: none;
 }
 
 .btn--primary {
   background: var(--green);
-  color: var(--surface);
+  color: var(--white);
 }
 
 .btn--primary:hover {
   background: var(--green-deep);
-  color: var(--surface);
+  color: var(--white);
 }
 
 .btn--outline {
   background: transparent;
   color: var(--ink);
-  border-color: rgb(32 36 31 / 0.55);
+  border-color: var(--line-control);
 }
 
 .btn--outline:hover {
@@ -256,19 +292,31 @@ a:hover {
   gap: 0.75rem 1.5rem;
 }
 
+/* A text link with the system's arrow. */
 .arrow-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.6rem;
   min-height: 2.75rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-underline-offset: 0.4em;
 }
 
 .arrow-link::after {
-  content: '→';
-  text-decoration: none;
-  display: inline-block;
-  transition: translate 0.2s var(--ease);
+  content: '';
+  width: 0.75rem;
+  height: 0.625rem;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10' fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M0 5h11M7 1l4 4-4 4'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10' fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M0 5h11M7 1l4 4-4 4'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  transition: translate var(--fast) var(--ease);
 }
 
 .arrow-link:hover::after {
@@ -321,7 +369,7 @@ a:hover {
 
 .page-hero .lead {
   max-width: 36rem;
-  margin-top: 1.4rem;
+  margin-top: 1.5rem;
 }
 
 /* ---------- Utilities ---------- */
@@ -345,14 +393,17 @@ a:hover {
   z-index: 100;
   padding: 0.75rem 1.25rem;
   background: var(--green);
-  color: var(--surface);
-  border-radius: var(--radius-m);
-  font-weight: 600;
+  color: var(--white);
+  border-radius: var(--radius-s);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   text-decoration: none;
-  transition: top 0.2s var(--ease);
+  transition: top var(--fast) var(--ease);
 }
 
 .skip-link:focus {
   top: 1rem;
-  color: var(--surface);
+  color: var(--white);
 }
