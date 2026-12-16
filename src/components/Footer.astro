@@ -138,20 +138,21 @@ const info = [
     padding: 0;
     list-style: none;
     display: grid;
-    gap: 0;
+    gap: 0.5rem;
   }
 
-  li a,
-  address + p a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-  }
+  /* Al tocco ogni voce è un bersaglio comodo (44px); con il mouse l'elenco resta compatto. */
+  @media (pointer: coarse), (max-width: 760px) {
+    ul {
+      gap: 0;
+    }
 
-  .urgent a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
+    li a,
+    address + p a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+    }
   }
 
   a {

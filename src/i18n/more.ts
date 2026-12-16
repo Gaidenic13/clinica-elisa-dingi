@@ -34,6 +34,9 @@ const it = {
   spotlight: {
     voice: 'Da più di 25 anni accompagno persone, coppie e famiglie in uno spazio di ascolto autentico.',
   },
+  paths: {
+    all: 'Tutti i percorsi, uno per uno',
+  },
   contactPage: {
     title: 'Contatti | Dott.ssa Elisa Dingi, psicologa a Bologna',
     description:
@@ -105,6 +108,9 @@ const en: typeof it = {
   },
   spotlight: {
     voice: 'For more than 25 years I have worked with individuals, couples and families in Bologna.',
+  },
+  paths: {
+    all: 'All the paths, one by one',
   },
   contactPage: {
     title: 'Contact | Dott.ssa Elisa Dingi, psychologist in Bologna',
