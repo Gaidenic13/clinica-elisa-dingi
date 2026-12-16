@@ -19,7 +19,7 @@ faq:
   - q: "How is psychodynamic therapy different from cognitive behavioural therapy?"
     a: "CBT is generally more structured, focuses on how thoughts, feelings and behaviour interact in the present, and usually includes tasks between sessions. Psychodynamic therapy leaves more room for free expression and also looks at recurring patterns and at the therapy relationship. Neither is better in every case."
   - q: "Does psychodynamic psychotherapy work? What does research say?"
-    a: "A 2014 Cochrane review of 33 trials with 2,173 adults found that people given brief psychodynamic therapy improved more than those on a waiting list or on usual care, but the quality of evidence varied and results differed widely between studies. For depression, NICE lists it among first-line treatments, after other options."
+    a: "A 2014 Cochrane review of 33 trials with 2,173 adults found that people given brief psychodynamic therapy improved more than those on a waiting list or on usual care, but the quality of evidence varied and results differed widely between studies. For depression, NICE lists it among the treatments that can be used first, after other options."
   - q: "How long does psychodynamic psychotherapy last?"
     a: "There is no single answer. It depends on your difficulties, your goals and your pace, and it is agreed with the psychotherapist and reviewed over time. The Cochrane review looked at brief forms of up to 40 hours in total; a broader piece of work on the whole person can take longer."
 sources:
@@ -82,7 +82,7 @@ It is not a contest. The choice depends on you, on the difficulty and on what se
 
 Psychodynamic psychotherapy can be an option if you want to understand why certain difficulties, relationships or moods keep repeating, as well as working on the symptom. For individual work, see the page on [individual therapy](/en/therapies/#terapia-individuale).
 
-There is no single profile, and it is not necessarily the right choice for everyone. If you have physical symptoms such as chest pain, palpitations or sleep problems, a doctor should first rule out medical causes. Medication can only be prescribed by a doctor. In a first session you can decide together whether this approach fits; the approach is also described in the [approach section](/en/#approccio) of the site.
+There is no single profile, and it is not necessarily the right choice for everyone. If you have physical symptoms such as chest pain, palpitations or sleep problems, a doctor should first rule out medical causes. Medication can only be prescribed by a doctor. In a first session you can decide together whether this approach fits.
 
 ## What research says
 

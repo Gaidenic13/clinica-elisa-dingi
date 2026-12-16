@@ -10,12 +10,12 @@ summary:
   - "Al 16.12.2026 non è obbligatoria: l'art. 473-bis.10 del codice di procedura civile prevede che il giudice possa informare le parti e invitarle a rivolgersi a un mediatore, ma la scelta di intraprendere il percorso resta vostra."
   - "Il mediatore non decide, non è un giudice, un avvocato o uno psicoterapeuta: non può imporre un accordo e non può fare pressione perché lo accettiate."
   - "La legge vieta di iniziare la mediazione quando una delle parti è stata condannata, anche in primo grado, per abusi o violenze familiari, o quando tali condotte sono allegate o emergono nel corso della causa."
-  - "Il numero di incontri non è stabilito da nessuna fonte ufficiale: dipende dalle questioni da affrontare e da come procede il lavoro."
+  - "Le norme citate non stabiliscono un numero di incontri: dipende dalle questioni da affrontare e da come procede il lavoro."
 faq:
   - q: "Che cos'è la mediazione familiare?"
-    a: "La mediazione familiare è un percorso in cui un mediatore, professionista terzo e imparziale con formazione specifica, aiuta due persone che si separano, o si sono separate, a riorganizzare la loro relazione e, se possibile, a raggiungere un accordo che tuteli i rapporti familiari e la relazione con i figli. Così la definisce l'art. 2 del D.M. 27 ottobre 2023, n. 151."
+    a: "La mediazione familiare è un percorso in cui un mediatore, professionista terzo e imparziale con formazione specifica, aiuta due persone che si separano, o si sono separate, a riorganizzare la loro relazione e, se possibile, a raggiungere un accordo che tuteli i rapporti familiari e la relazione con i figli. Così l'art. 2 del D.M. 27 ottobre 2023, n. 151 descrive il mediatore familiare."
   - q: "Come funziona la mediazione familiare e quanti incontri servono?"
-    a: "Si inizia con un incontro informativo sugli obiettivi, le modalità e il percorso. Poi, se entrambi decidete di proseguire, vi incontrate con il mediatore per affrontare le questioni che vi riguardano. Nessuna fonte ufficiale stabilisce quanti incontri servano: il numero varia secondo i temi da discutere e la disponibilità di entrambi, e va chiarito con il mediatore."
+    a: "Si inizia con un incontro informativo sugli obiettivi, le modalità e il percorso. Poi, se entrambi decidete di proseguire, vi incontrate con il mediatore per affrontare le questioni che vi riguardano. Le norme citate non stabiliscono quanti incontri servano: il numero varia secondo i temi da discutere e la disponibilità di entrambi, e va chiarito con il mediatore."
   - q: "La mediazione familiare è obbligatoria in caso di separazione?"
     a: "No. Secondo l'art. 473-bis.10 del codice di procedura civile, il giudice può informare le parti della possibilità di avvalersi della mediazione familiare e invitarle a rivolgersi a un mediatore per valutare se intraprenderla. L'invito non è un obbligo di iniziare il percorso. Se decidete di farlo, resta una scelta condivisa, e per rinviare i provvedimenti temporanei serve il consenso di entrambi."
   - q: "Che differenza c'è tra mediazione familiare e terapia di coppia?"
@@ -40,15 +40,15 @@ sources:
   - title: "Decreto legislativo 31 ottobre 2024, n. 164, disposizioni integrative e correttive alla riforma Cartabia (Gazzetta Ufficiale n. 264 dell'11.11.2024)"
     publisher: "Gazzetta Ufficiale della Repubblica Italiana"
     url: "https://www.gazzettaufficiale.it/eli/gu/2024/11/11/264/sg/pdf"
-  - title: "1522 - Numero di pubblica utilità contro la violenza e lo stalking"
+  - title: "1522 - Numero Anti Violenza e Stalking"
     publisher: "Presidenza del Consiglio dei Ministri, Dipartimento per le Pari Opportunità"
     url: "https://www.1522.eu"
-  - title: "Emergenze, numero unico europeo 112: la campagna «Chiama 1-1-2. Un solo numero per tutte le emergenze»"
+  - title: "Emergenze. Numero Unico Europeo 112, a quasi tre mesi dalla prima attivazione in Emilia-Romagna"
     publisher: "Regione Emilia-Romagna"
-    url: "https://notizie.regione.emilia-romagna.it/comunicati/2025/emergenze-numero-unico-europeo-112-a-quasi-tre-mesi-dalla-prima-attivazione-in-emilia-romagna-oltre-380mila-telefonate-ricevute-4-5-secondi-il-tempo-medio-di-risposta-al-via-la-campagna-di-comunicazione-della-regione-201cchiama-1-1-2-un-solo-numero-per/materiali-conferenza-stampa-nue-112/allegato_nue112_dati_scheda_080425.pdf"
+    url: "https://notizie.regione.emilia-romagna.it/comunicati/2025/emergenze-numero-unico-europeo-112-a-quasi-tre-mesi-dalla-prima-attivazione-in-emilia-romagna-oltre-380mila-telefonate-ricevute-4-5-secondi-il-tempo-medio-di-risposta-al-via-la-campagna-di-comunicazione-della-regione-201cchiama-1-1-2-un-solo-numero-per"
 ---
 
-La mediazione familiare è un percorso in cui un professionista neutrale, il mediatore, aiuta due persone che si separano a parlarsi e a trovare da sole degli accordi, in particolare sui figli. Non è un processo e non è una terapia, e il mediatore non decide al posto vostro. Al 16.12.2026 non è obbligatoria: il giudice può proporla, ma sta a voi scegliere se intraprenderla.
+La mediazione familiare è un percorso in cui un professionista neutrale, il mediatore, aiuta due persone che si separano a parlarsi e a trovare da sole degli accordi, in particolare sui figli. Non è un processo e non è una terapia, e il mediatore non decide al posto vostro. Al 16.12.2026 non è obbligatoria: il giudice può invitarvi a rivolgervi a un mediatore per informarvi, ma sta a voi valutare se intraprenderla (art. 473-bis.10 del codice di procedura civile).
 
 Questo articolo spiega cosa dice la legge, come si svolge un percorso e in quali casi non si può fare. Non è una consulenza legale: per la tua situazione parlane con un avvocato.
 
@@ -62,7 +62,7 @@ Lo scopo, secondo lo stesso articolo, è facilitare le persone coinvolte nel rio
 
 Dalla riforma Cartabia (D.Lgs. 10 ottobre 2022, n. 149) la mediazione familiare ha un posto preciso nel codice di procedura civile. L'art. 473-bis.10 prevede che il giudice possa, in ogni momento, informare le parti della possibilità di avvalersene e invitarle a rivolgersi a un mediatore, scelto da loro tra quelli iscritti nell'elenco tenuto presso il tribunale, per ricevere informazioni sul percorso e valutare se iniziarlo ([D.Lgs. 149/2022, Gazzetta Ufficiale n. 243 del 17.10.2022](https://www.gazzettaufficiale.it/eli/gu/2022/10/17/243/so/38/sg/pdf)).
 
-Presso ogni tribunale esiste infatti un elenco di mediatori familiari (art. 12-bis delle disposizioni di attuazione del codice di procedura civile). Il regolamento che disciplina la professione è il D.M. 151/2023, in vigore dal 15 novembre 2023 ([Normattiva](https://www.normattiva.it/eli/stato/DECRETO/2023/10/27/151/CONSOLIDATED)). Gli accordi presi dai genitori contano: l'art. 337-ter del codice civile dice che il giudice ne prende atto, se non sono contrari all'interesse dei figli, in particolare quando nascono da un percorso di mediazione familiare.
+La legge istituisce infatti presso ogni tribunale un elenco di mediatori familiari (art. 12-bis delle disposizioni di attuazione del codice di procedura civile). Il regolamento che disciplina la professione è il D.M. 151/2023, in vigore dal 15 novembre 2023 ([Normattiva](https://www.normattiva.it/eli/stato/DECRETO/2023/10/27/151/CONSOLIDATED)). Gli accordi presi dai genitori contano: l'art. 337-ter del codice civile dice che il giudice ne prende atto, se non sono contrari all'interesse dei figli, in particolare quando nascono da un percorso di mediazione familiare.
 
 Il decreto correttivo D.Lgs. 31 ottobre 2024, n. 164 non modifica gli artt. 473-bis.10, 473-bis.42 e 473-bis.43 e ha integrato l'art. 12-bis precisando che l'elenco è tenuto con modalità informatiche ([Gazzetta Ufficiale n. 264 dell'11.11.2024](https://www.gazzettaufficiale.it/eli/gu/2024/11/11/264/sg/pdf)). Per verificare cambiamenti successivi consulta [Normattiva](https://www.normattiva.it).
 
@@ -70,7 +70,7 @@ Il decreto correttivo D.Lgs. 31 ottobre 2024, n. 164 non modifica gli artt. 473-
 
 No: la legge dice che il giudice «può» informare le parti e invitarle a rivolgersi a un mediatore, non che devono farlo (art. 473-bis.10 c.p.c.). Anche il decreto di fissazione dell'udienza si limita a informare le parti «della possibilità di avvalersi della mediazione familiare» (art. 473-bis.14 c.p.c.).
 
-C'è un solo caso in cui entra il consenso formale: il giudice può rinviare i provvedimenti temporanei e urgenti per dare ai coniugi il tempo di tentare una mediazione, ma solo dopo aver sentito le parti e ottenuto il loro consenso. Se uno dei due non vuole, la causa prosegue.
+Il consenso formale entra in un caso preciso: il giudice può rinviare i provvedimenti temporanei e urgenti per consentire ai coniugi di tentare una mediazione, ma solo dopo aver sentito le parti e ottenuto il loro consenso (art. 473-bis.10, secondo comma). Senza quel consenso il rinvio non è previsto.
 
 ## Come funziona un percorso di mediazione familiare
 
@@ -80,7 +80,7 @@ Se entrambi decidete di proseguire, vi incontrate con il mediatore per affrontar
 
 Le norme citate non fissano un numero di incontri: varia secondo le questioni in gioco e può essere chiarito con il mediatore. Gli incontri sono riservati: il mediatore è tenuto al segreto sul contenuto dei colloqui e sugli accordi (art. 6, comma 6). Se c'è una causa, può riferire al giudice soltanto se avete aderito o meno al percorso; gli accordi raggiunti li trasmettete voi o i vostri avvocati (art. 6, comma 10).
 
-## Chi è il mediatore familiare e chi non è
+## Chi è il mediatore familiare
 
 Il mediatore familiare esercita con imparzialità, neutralità e assenza di giudizio, e promuove tra voi un confronto costruttivo (D.M. 151/2023, art. 6, comma 3). Non può far pressione per ottenere l'adesione a un progetto non concordato liberamente, né erogare servizi che esulano dalla mediazione familiare (art. 6, comma 4).
 
@@ -96,11 +96,11 @@ Se vuoi approfondire la prima, leggi [terapia di coppia: quando serve e come fun
 
 ## Quando la mediazione familiare non è adatta
 
-La legge esclude la mediazione quando ci sono abusi o violenze familiari. L'art. 473-bis.43 c.p.c. vieta di iniziare il percorso quando una delle parti ha avuto una sentenza di condanna o di applicazione della pena, anche in primo grado, o ha un procedimento penale pendente in una fase avanzata (dopo l'avviso di conclusione delle indagini, art. 415-bis c.p.p.) per condotte di violenza domestica o di genere o abusi familiari. Il divieto vale anche quando queste condotte sono allegate o emergono durante la causa.
+La legge esclude la mediazione quando ci sono abusi o violenze familiari. L'art. 473-bis.43 c.p.c. vieta di iniziare il percorso quando una delle parti ha avuto una sentenza di condanna o di applicazione della pena, anche in primo grado, o ha un procedimento penale pendente in una fase avanzata (successiva ai termini dell'art. 415-bis del codice di procedura penale) per condotte di violenza domestica o di genere o abusi familiari. Il divieto vale anche quando queste condotte sono allegate o emergono durante la causa.
 
 Se emergono notizie di abusi o violenze a percorso già iniziato, il mediatore lo interrompe immediatamente (stesso articolo). Quando una parte ha una condanna, un provvedimento cautelare o un procedimento penale avanzato per abusi o violenze, il decreto di fissazione dell'udienza non contiene l'invito a rivolgersi a un mediatore (art. 473-bis.42). Il mediatore interrompe il percorso anche se non ci sono più le condizioni o se non può più garantire neutralità e imparzialità (D.M. 151/2023, art. 6, comma 11).
 
-Se hai paura dell'altra persona, dillo al tuo avvocato e al giudice: la mediazione richiede che entrambi possiate parlare liberamente. Se sei in pericolo immediato, chiama il 112, il numero unico per tutte le emergenze ([Regione Emilia-Romagna](https://notizie.regione.emilia-romagna.it/comunicati/2025/emergenze-numero-unico-europeo-112-a-quasi-tre-mesi-dalla-prima-attivazione-in-emilia-romagna-oltre-380mila-telefonate-ricevute-4-5-secondi-il-tempo-medio-di-risposta-al-via-la-campagna-di-comunicazione-della-regione-201cchiama-1-1-2-un-solo-numero-per/materiali-conferenza-stampa-nue-112/allegato_nue112_dati_scheda_080425.pdf)), o vai al pronto soccorso più vicino. Il [1522](https://www.1522.eu), numero contro la violenza e lo stalking, è gratuito e attivo 24 ore su 24.
+Se hai paura dell'altra persona, dillo al tuo avvocato e al giudice: la mediazione richiede che entrambi possiate parlare liberamente. Se sei in pericolo immediato, chiama il 112, il numero unico di emergenza, oppure vai al pronto soccorso più vicino. Il 112 è attivo su tutto il territorio dell'Emilia-Romagna, come indica la [Regione](https://notizie.regione.emilia-romagna.it/comunicati/2025/emergenze-numero-unico-europeo-112-a-quasi-tre-mesi-dalla-prima-attivazione-in-emilia-romagna-oltre-380mila-telefonate-ricevute-4-5-secondi-il-tempo-medio-di-risposta-al-via-la-campagna-di-comunicazione-della-regione-201cchiama-1-1-2-un-solo-numero-per). Il [1522](https://www.1522.eu), numero contro la violenza e lo stalking, è gratuito e attivo 24 ore su 24.
 
 ## Un accordo che resta vostro
 

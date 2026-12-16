@@ -1,6 +1,6 @@
 ---
 title: "Couples therapy: when it helps and how it works"
-description: "Couples therapy when it helps: reasons couples ask for support, how a session works, what to do if your partner won't come, and how it differs from mediation."
+description: "When couples therapy helps: reasons couples ask for support, how a session works, what to do if your partner won't come, and how it differs from mediation."
 lang: en
 key: terapia-di-coppia
 date: 2026-12-16
@@ -12,38 +12,38 @@ summary:
   - "If your partner will not come, you can start individual work; if there is violence or fear in the relationship, you need a different kind of help from couples therapy."
 faq:
   - q: "When does couples therapy help?"
-    a: "Couples therapy helps when both partners want to understand and improve patterns and communication that repeat and hurt, such as the same arguments, silences, distance, or feeling no longer understood. It can also help before a crisis is deep, so that problems do not escalate."
+    a: "Couples therapy helps when both partners want to understand and improve patterns and communication that repeat and hurt, such as the same arguments, silences, distance, or feeling no longer understood. It can also be useful before a crisis is deep, without waiting for problems to grow."
   - q: "How does a couples therapy session work?"
     a: "In a session you both talk, in front of the psychotherapist, about what worries you. The psychotherapist listens, asks questions and helps you see how the relationship works, without acting as a judge or taking sides. At Dott.ssa Dingi's practice, couples sessions are usually every two weeks."
   - q: "Is couples therapy only for couples in crisis?"
-    a: "No. Couples therapy can also be useful before a crisis is deep, to stop difficulties from getting worse. Many difficulties come from poor communication, and working on it early can be easier than waiting for resentment to build up."
+    a: "No. Couples therapy can also be useful before a crisis is deep. Difficulties often concern the way a couple communicates, and you can choose to work on that early, without waiting for misunderstandings and resentment to build up. There is no minimum level of suffering to reach before asking for a first session."
   - q: "What if my partner does not want to come to couples therapy?"
-    a: "Couples therapy needs both partners, so it cannot be done alone. You can, however, start individual work to understand what you feel and want. Pressure or ultimatums rarely help: a calm invitation, without blame, usually works better."
+    a: "Couples therapy needs both partners, so it cannot be done alone. You can, however, start individual work to understand what you feel and want. Pressure and ultimatums do not help: a calm invitation, without blame, that speaks about how you are doing is a better way to ask."
   - q: "What is the difference between couples therapy and family mediation?"
     a: "Couples therapy works on the relationship and how you communicate, to understand it and improve it. Family mediation helps two people who are separating, or have separated, to reach practical agreements together, for example about children. They are two different paths with different aims."
   - q: "How often are couples therapy sessions?"
     a: "At Dott.ssa Dingi's practice, couples therapy sessions are usually every two weeks. The total number of sessions cannot be set in advance, because it depends on what the couple brings and how the work goes. It is discussed together after the first few sessions."
 sources:
-  - title: "1522 - Numero di pubblica utilità contro la violenza e lo stalking"
+  - title: "1522 - Numero Anti Violenza e Stalking"
     publisher: "Presidenza del Consiglio dei Ministri, Dipartimento per le Pari Opportunità"
     url: "https://www.1522.eu"
   - title: "Numero di pubblica utilità 1522"
     publisher: "Istituto nazionale di statistica (ISTAT)"
     url: "https://www.istat.it/statistiche-per-temi/focus/violenza-sulle-donne/la-fuoriuscita-dalla-violenza/numero-di-pubblica-utilita-1522/"
-  - title: "Emergenze, numero unico europeo 112: oltre 380mila telefonate ricevute; al via la campagna «Chiama 1-1-2. Un solo numero per tutte le emergenze»"
+  - title: "Emergenze. Numero Unico Europeo 112, a quasi tre mesi dalla prima attivazione in Emilia-Romagna"
     publisher: "Regione Emilia-Romagna"
-    url: "https://notizie.regione.emilia-romagna.it/comunicati/2025/emergenze-numero-unico-europeo-112-a-quasi-tre-mesi-dalla-prima-attivazione-in-emilia-romagna-oltre-380mila-telefonate-ricevute-4-5-secondi-il-tempo-medio-di-risposta-al-via-la-campagna-di-comunicazione-della-regione-201cchiama-1-1-2-un-solo-numero-per/materiali-conferenza-stampa-nue-112/allegato_nue112_dati_scheda_080425.pdf"
+    url: "https://notizie.regione.emilia-romagna.it/comunicati/2025/emergenze-numero-unico-europeo-112-a-quasi-tre-mesi-dalla-prima-attivazione-in-emilia-romagna-oltre-380mila-telefonate-ricevute-4-5-secondi-il-tempo-medio-di-risposta-al-via-la-campagna-di-comunicazione-della-regione-201cchiama-1-1-2-un-solo-numero-per"
 ---
 
-Couples therapy helps when two people want to understand and improve how they talk and relate, and cannot manage it alone. It is not only for serious crises: it can help earlier, while problems are still small. It does not promise to save the relationship. It offers a space to understand what is happening and to decide, together, what to do.
+Couples therapy helps when two people want to understand and improve how they talk and relate, and cannot manage it alone. It is not only for serious crises: it can be useful earlier, while problems are still small. It does not promise to save the relationship. It offers a space to understand what is happening and to decide, together, what to do.
 
 ## When couples therapy helps
 
 It helps when you notice that certain patterns keep repeating, hurt you both, and you cannot change them on your own. Couples psychotherapy is meant for partners who want to understand and improve their relational dynamics and dialogue, and to strengthen their bond.
 
-There is no minimum level of suffering you must reach before asking for help. Many difficulties come from poor communication: you talk, but you do not hear each other, or you listen only in order to reply. When this goes on for a long time, misunderstandings pile up.
+There is no minimum level of suffering you must reach before asking for help. Difficulties often concern the way you communicate: you talk, but you do not hear each other, or you listen only in order to reply.
 
-## Common reasons couples ask for help
+### Common reasons couples ask for help
 
 The reasons vary, but some come up often:
 
@@ -65,7 +65,7 @@ The work is not giving advice or rules that fit everyone. It is trying to unders
 
 At Dott.ssa Dingi's practice, couples sessions are usually every two weeks. The total number of sessions cannot be fixed in advance: it depends on what the couple brings and how the work goes. You can read about this work on the page on [couples therapy](/en/therapies/#terapia-di-coppia).
 
-## The therapist's position: not a judge, not an ally
+### The therapist: neither judge nor ally
 
 The psychotherapist does not decide who is right and does not take either partner's side. If one of you looked for an ally against the other, the session would turn into a courtroom and dialogue would close down further.
 
@@ -81,9 +81,9 @@ Nor is it the right setting for violence: more on that below.
 
 ## What if your partner will not come?
 
-Couples therapy needs both people, so if one refuses it cannot go ahead. Ultimatums and blame rarely help. An invitation made calmly, about how you are doing rather than what is wrong with the other, has a better chance of being heard.
+Couples therapy needs both people, so if one refuses it cannot go ahead. Ultimatums and blame do not help. It is better to invite the other person calmly, speaking about how you are doing rather than what is wrong with them.
 
-If the other is not ready, you can still start individual work. It helps you understand what you feel, what you want from the relationship and where your limits are. It does not change the couple on its own, but it can change how you are in it, and sometimes the other person, seeing a change, comes closer later. Individual work is described under [individual therapy](/en/therapies/#terapia-individuale) and in the [family support](/en/#supporto-familiare) area.
+If the other is not ready, you can still start individual work. It helps you understand what you feel, what you want from the relationship and where your limits are. It does not change the couple on its own, but it can change how you are in it. Individual work is described under [individual therapy](/en/therapies/#terapia-individuale) and in the [family support](/en/#supporto-familiare) area.
 
 ## Couples therapy and family mediation
 
@@ -91,13 +91,13 @@ Couples therapy works on the relationship; family mediation helps people who are
 
 In couples therapy, the subject is the bond: understanding it and, if possible, improving it. In mediation, the subject is the decisions to be made, for example how to organise things around children. If you are thinking about separating and want to know about mediation, it is explained in [family mediation in Italy](/en/blog/family-mediation-in-italy/). Parents who want help finding their bearings can also look at [parenting consultation](/en/therapies/#consulenza-sulla-genitorialita).
 
-## When a couple needs a different kind of help
+## When a different kind of help is needed
 
 If there is violence in the relationship, physical, psychological or economic, or if you are afraid of your partner, couples therapy is not the right tool: your safety comes first, and that needs specific help.
 
-1522 is Italy's national helpline against violence and stalking, run by the Department for Equal Opportunities of the Presidency of the Council of Ministers. It is free and open 24 hours a day, staffed by specialised operators, and can also be reached by chat through the 1522.eu website (sources: 1522.eu; ISTAT). The operators can direct you to anti-violence centres and local services.
+1522 is Italy's national helpline against violence and stalking, promoted by the Department for Equal Opportunities of the Presidency of the Council of Ministers. It is free and open 24 hours a day, staffed by specialised operators, and can also be reached by chat through the 1522.eu website (sources: 1522.eu; ISTAT). The operators can direct you to anti-violence centres and local services.
 
-If you are in immediate danger, or thinking of harming yourself, call 112, the single emergency number in use in Emilia-Romagna, or go to the nearest emergency department (source: Regione Emilia-Romagna).
+If you are in immediate danger, or thinking of harming yourself, call 112, the single emergency number, or go to the nearest emergency department (pronto soccorso). The Emilia-Romagna Region confirms that 112 is active across the whole region.
 
 ## When to ask for help, in practice
 

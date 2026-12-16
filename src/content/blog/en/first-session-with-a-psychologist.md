@@ -42,7 +42,7 @@ A first therapy session is usually a guided conversation. The psychologist lets 
 
 You may also be asked about parts of your history: family, work, relationships, any earlier treatment. There is no questionnaire to pass, and you can say there is something you would rather not talk about yet.
 
-Towards the end you talk about how to continue. The Codice Deontologico (the code of ethics that binds every psychologist on the Italian register, the Albo) says that at the start the psychologist gives you adequate, understandable information about the service, its aims and methods, and the degree and limits of confidentiality (art. 24), and that the fee is agreed (art. 23). In practice you leave with a clear idea of what working together could mean, and you have had the chance to ask your questions.
+Towards the end you talk about how to continue. The [Codice Deontologico degli Psicologi Italiani](https://www.psy.it/la-professione-psicologica/codice-deontologico-degli-psicologi-italiani/codice-deontologico-vigente/) (the code of ethics that binds every psychologist on the Italian register, the Albo) says that at the start the psychologist gives you adequate, understandable information about the service, its aims and methods, and the degree and limits of confidentiality (art. 24), and that the fee is agreed (art. 23). In practice you leave with a clear idea of what working together could mean, and you have had the chance to ask your questions.
 
 ## What to say in a first session
 
@@ -74,7 +74,7 @@ Informed consent means you agree to start knowing what the work involves. At the
 
 Consent is not a form you simply sign: you can keep asking questions until things are clear. If something you are told does not convince you, this is the moment to say so.
 
-A note on the reference text. The Codice Deontologico is under revision by the CNOP (Consiglio Nazionale dell'Ordine degli Psicologi, the national body of the psychologists' professional order). On 2 November 2026 it opened a discussion of proposed changes, which comes before a new approval referendum among members. The articles cited here are those of the text in force published by the CNOP on 16.12.2026; the numbering may change once the revision is approved.
+A note on the reference text. The Codice Deontologico is under revision by the CNOP (Consiglio Nazionale dell'Ordine degli Psicologi, the national body of the psychologists' professional order). On 2 November 2026 it announced the start of a discussion of proposed changes, which comes before an approval referendum among members. The articles cited here are those of the text in force as published by the CNOP as of 16.12.2026; the numbering may change once the revision is approved.
 
 ## Can a minor see a psychologist alone?
 
@@ -96,7 +96,7 @@ If something is wrong, you can tell the psychologist: talking about it is part o
 
 For a first contact you can phone or write to Dott.ssa Elisa Dingi, psychologist and psychotherapist in Bologna (in Italy "psicoterapeuta" is a protected title): by phone (+39 347 312 6647), on WhatsApp or by email. After that, a first session is arranged in the studio at Via Valdossola 20, Bologna.
 
-Her approach is psychodynamic; if you want to know what that means, read [what psychodynamic psychotherapy is](/en/blog/psychodynamic-psychotherapy/). Sessions are usually weekly. You can read how to begin in the [how to get started](/en/#come-si-comincia) section or find all the details in the [contacts](/en/#contatti) section.
+Her approach is psychodynamic; if you want to know what that means, read [what psychodynamic psychotherapy is](/en/blog/psychodynamic-psychotherapy/). Sessions are usually weekly. You can read about her background on the [about page](/en/about/) and how she works on the page about [individual therapy](/en/therapies/#terapia-individuale).
 
 ## Taking the first step
 

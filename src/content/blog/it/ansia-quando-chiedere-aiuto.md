@@ -102,7 +102,7 @@ Chiedi aiuto quando l'ansia dura da settimane o mesi, ti sembra fuori controllo,
 
 Se l'ansia arriva in ondate improvvise con paura intensa, leggi [gli attacchi di panico](/blog/attacchi-di-panico/). Se il problema sono pensieri che tornano e rituali, vedi [il disturbo ossessivo-compulsivo e i pensieri intrusivi](/blog/disturbo-ossessivo-compulsivo-pensieri-intrusivi/).
 
-Se qualcuno è in pericolo immediato o pensa di farsi del male, chiama il 112, il numero unico di emergenza, oppure vai al pronto soccorso più vicino ([Regione Emilia-Romagna, NUE 112](https://www.nue112er.it)).
+Se qualcuno è in pericolo immediato o pensa di farsi del male, chiama il 112, il numero unico di emergenza, oppure vai al pronto soccorso più vicino. Il 112 è attivo su tutto il territorio dell'Emilia-Romagna, come indica la [Regione](https://www.nue112er.it).
 
 ### Come lavora lo studio su ansia e rilassamento
 

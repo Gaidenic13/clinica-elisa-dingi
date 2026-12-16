@@ -113,7 +113,7 @@ Ask for help when the thoughts or rituals keep returning and affect your day. Th
 
 You can start with a family doctor or a psychologist. If you are not sure whom to turn to, the differences between the roles are explained in [psychologist, psychotherapist and psychiatrist in Italy](/en/blog/psychologist-psychotherapist-psychiatrist-in-italy/). The NIMH notes that people with OCD commonly also have an anxiety or mood disorder; if that sounds familiar, read [anxiety: when to seek help](/en/blog/anxiety-when-to-seek-help/).
 
-If someone is in immediate danger or you are thinking of harming yourself, call 112, the single emergency number, or go to the nearest emergency department (pronto soccorso) (source: Regione Emilia-Romagna).
+If someone is in immediate danger or you are thinking of harming yourself, call 112, the single emergency number, or go to the nearest emergency department (pronto soccorso). The Emilia-Romagna Region confirms that 112 is active across the whole region.
 
 ## Talking about it is already a step
 
