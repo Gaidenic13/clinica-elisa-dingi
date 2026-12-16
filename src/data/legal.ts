@@ -25,6 +25,8 @@ export interface Doc {
   label: string;
   h1: string;
   lead: string;
+  /** Azioni in evidenza sotto l'apertura (solo aiuto urgente: i numeri da chiamare). */
+  actions?: { href: string; label: string }[];
   sections: DocSection[];
 }
 
@@ -214,7 +216,11 @@ const it = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
       'Questo studio non è un servizio di emergenza. In caso di pericolo immediato chiama il 112 o vai al pronto soccorso. Altri riferimenti nazionali per un aiuto urgente.',
     label: 'Aiuto urgente',
     h1: 'Se hai bisogno di aiuto adesso',
-    lead: 'Questo studio non è un servizio di emergenza: i messaggi non vengono letti in tempo reale. Se tu o un’altra persona siete in pericolo, non aspettare una risposta.',
+    lead: 'Se tu o un’altra persona siete in pericolo, chiama subito il 112, il numero unico di emergenza, oppure vai al pronto soccorso più vicino. Questo studio non è un servizio di emergenza: i messaggi non vengono letti in tempo reale.',
+    actions: [
+      { href: 'tel:112', label: 'Chiama il 112' },
+      { href: 'tel:1522', label: 'Chiama il 1522 (antiviolenza)' },
+    ],
     sections: [
       {
         id: 'pericolo',
@@ -434,7 +440,11 @@ const en = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
       'This practice is not an emergency service. If you are in immediate danger in Italy, call 112 or go to the nearest emergency department. Other national references.',
     label: 'Urgent help',
     h1: 'If you need help now',
-    lead: 'This practice is not an emergency service: messages are not read in real time. If you or someone else is in danger, do not wait for a reply.',
+    lead: 'If you or someone else is in danger, call 112 now, the single emergency number, or go to the nearest emergency department. This practice is not an emergency service: messages are not read in real time.',
+    actions: [
+      { href: 'tel:112', label: 'Call 112' },
+      { href: 'tel:1522', label: 'Call 1522 (violence and stalking)' },
+    ],
     sections: [
       {
         id: 'danger',
@@ -459,7 +469,7 @@ const en = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
       },
       {
         id: 'listening',
-        title: 'Needing someone to talk to',
+        title: 'If you need someone to talk to',
         html: [
           'Telefono Amico Italia is an anonymous listening service run by volunteers. Numbers and hours are at <a href="https://www.telefonoamico.it" rel="noopener">telefonoamico.it</a> (in Italian).',
           'You can also speak to your general practitioner.',

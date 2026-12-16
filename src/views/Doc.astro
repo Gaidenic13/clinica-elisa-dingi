@@ -30,11 +30,22 @@ const others = [
 ---
 
 <Base lang={lang} title={doc.title} description={doc.description} alternates={routes[route]}>
-  <section class="page-hero page-hero--branch page-hero--b head">
+  <section class:list={['page-hero', 'head', !urgent && 'page-hero--branch page-hero--b']}>
     <div class="wrap">
       <p class="label">{doc.label}</p>
       <h1>{doc.h1}</h1>
       <p class="lead">{doc.lead}</p>
+      {
+        doc.actions && (
+          <div class="btn-row actions">
+            {doc.actions.map((action, index) => (
+              <a class:list={['btn', index === 0 ? 'btn--primary' : 'btn--outline']} href={action.href}>
+                {action.label}
+              </a>
+            ))}
+          </div>
+        )
+      }
       <p class="updated">
         {f.updated}
         <time datetime={DOCS_UPDATED.toISOString().slice(0, 10)}>{formatDate(DOCS_UPDATED, lang)}</time>
@@ -42,7 +53,7 @@ const others = [
     </div>
   </section>
 
-  <div class="wrap layout">
+  <div class:list={['wrap', 'layout', urgent && 'layout--urgent']}>
     <aside class="side">
       <nav aria-labelledby="indice-title">
         <p class="label" id="indice-title">{f.onThisPage}</p>
@@ -94,6 +105,15 @@ const others = [
   .head {
     padding-bottom: clamp(1.75rem, 4vw, 2.75rem);
     border-bottom: 1px solid var(--line);
+  }
+
+  .actions {
+    margin-top: 1.75rem;
+  }
+
+  .actions .btn {
+    min-height: 3.25rem;
+    font-size: 1.0625rem;
   }
 
   .updated {
@@ -171,7 +191,6 @@ const others = [
     padding: 1.5rem 1.6rem 1.6rem;
     background: var(--surface);
     border: 1px solid var(--line-strong);
-    border-left: 3px solid var(--green);
     border-radius: var(--radius-m);
     color: var(--ink);
     font-size: 1.25rem;
@@ -204,6 +223,12 @@ const others = [
 
     .side {
       position: static;
+      max-width: 42rem;
+    }
+
+    /* Aiuto urgente: su schermi piccoli prima le indicazioni, senza indice. */
+    .layout--urgent .side {
+      display: none;
     }
   }
 </style>
