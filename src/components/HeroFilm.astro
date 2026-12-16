@@ -656,6 +656,13 @@ const second =
     display: none;
   }
 
+  /* Con "riduci movimento" non si muove nulla: i due comandi non servono. */
+  @media (prefers-reduced-motion: reduce) {
+    .controls {
+      display: none;
+    }
+  }
+
   /* ------------------------------------------------------------------
      Telefoni e schermi bassi: testo sulla carta, poi il film sotto un arco.
      ------------------------------------------------------------------ */
