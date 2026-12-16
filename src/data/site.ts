@@ -41,7 +41,7 @@ export const site = {
   profiles: [] as string[],
 
   // Il blog compare nel sito solo quando questo valore è true.
-  blogPublished: false,
+  blogPublished: true,
 
   // Diventa true quando la Dott.ssa Dingi ha letto e approvato gli articoli:
   // solo allora compare la riga "Revisione clinica" e lei figura come revisore
