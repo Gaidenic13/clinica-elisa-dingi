@@ -43,6 +43,10 @@ export const site = {
   // ----- Dati ancora da fornire ("Il riparo", dicembre 2026) -----------------
   // Finché una voce è vuota, nel sito compare al suo posto [DA COMPLETARE: …]
   // (solo se showPlaceholders è true). Nessuno di questi dati va inventato.
+  // Nota: hours, fee, online e languages compaiono così come sono scritti anche
+  // nelle pagine inglesi: quando si compilano, aggiungere la versione inglese
+  // (o scriverli in una forma che vada bene nelle due lingue, es. "80 €").
+  // sessionMinutes e firstSessionMinutes: solo il numero.
   alboNumber: '', // numero di iscrizione all'Albo degli Psicologi dell'Emilia-Romagna
   hours: '', // giorni e orari di ricevimento, es. "lunedì–venerdì, 9–19"
   days: [] as string[], // giorni in cui riceve, es. ['lun', 'mar', 'mer', 'gio', 'ven']

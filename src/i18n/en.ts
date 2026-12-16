@@ -178,7 +178,7 @@ export const en: Dict = typo({
   },
 
   about: {
-    title: 'Dott.ssa Elisa Dingi: training and experience | Psychologist in Bologna',
+    title: 'Dott.ssa Elisa Dingi, psychologist in Bologna: training',
     description:
       'Dott.ssa Elisa Dingi, psychologist and psychotherapist in Bologna: University of Bologna degree, specialisation in psychotherapy, in practice since 2001.',
     label: 'About',
@@ -190,7 +190,7 @@ export const en: Dict = typo({
   },
 
   therapies: {
-    title: 'Therapies and psychological support in Bologna | Dott.ssa Elisa Dingi',
+    title: 'Therapies and support in Bologna | Dott.ssa Elisa Dingi',
     description:
       'Individual therapy, couples therapy, parenting consultation, therapy with adolescents and addictions: the paths offered by Dott.ssa Elisa Dingi in Bologna.',
     label: 'Therapies',

@@ -178,7 +178,7 @@ export const it = typo({
   },
 
   about: {
-    title: 'Dott.ssa Elisa Dingi: formazione ed esperienza | Psicologa a Bologna',
+    title: 'Dott.ssa Elisa Dingi, psicologa a Bologna: formazione ed esperienza',
     description:
       "Chi è la Dott.ssa Elisa Dingi, psicologa e psicoterapeuta a Bologna: laurea all'Università di Bologna, specializzazione in psicoterapia, in studio dal 2001.",
     label: 'Mi presento',

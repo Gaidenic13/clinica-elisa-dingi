@@ -282,7 +282,12 @@ h2 {
   }
 }
 
-/* When the visitor stops the movement, nothing animates or loops. */
+/* When the visitor stops the movement, nothing animates or loops, and an
+   entrance caught half-way snaps to its end. */
+html.motion-off [data-reveal] {
+  transition: none !important;
+}
+
 html.motion-off *,
 html.motion-off *::before,
 html.motion-off *::after {
