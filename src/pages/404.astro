@@ -20,7 +20,7 @@ const pages = [
         { href: path('blog', 'it'), label: t.nav.blog, text: m.next.blog.text },
         ...categories.map((category) => ({
           href: categoryPath(category.slug.it, 'it'),
-          label: category.name.it,
+          label: `${t.nav.blog}: ${category.name.it}`,
           text: category.description.it,
         })),
       ]
@@ -40,6 +40,10 @@ const pages = [
         <a class="btn btn--primary" href={path('home', 'it')}>{n.home}</a>
         <a class="btn btn--outline" href={path('contact', 'it')}>{n.contact}</a>
       </div>
+      <p class="english" lang="en">
+        {m.notFound.english}
+        <a href={path('home', 'en')} hreflang="en">{m.notFound.englishLink}</a>
+      </p>
     </div>
   </section>
 
@@ -54,15 +58,14 @@ const pages = [
                 <a href={page.href}>
                   <span class="page-name">{page.label}</span>
                   <span class="page-text">{page.text}</span>
+                  <svg viewBox="0 0 12 10" width="12" height="10" aria-hidden="true">
+                    <path d="M0 5h11M7 1l4 4-4 4" />
+                  </svg>
                 </a>
               </li>
             ))
           }
         </ul>
-        <p class="english" lang="en">
-          {m.notFound.english}
-          <a href={path('home', 'en')} hreflang="en">{m.notFound.englishLink}</a>
-        </p>
       </div>
     </div>
   </section>
@@ -75,7 +78,7 @@ const pages = [
 
   .pages a {
     display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) auto;
     gap: 0.25rem 2rem;
     align-items: baseline;
     padding-block: 1rem;
@@ -98,14 +101,26 @@ const pages = [
     color: var(--ink-soft);
   }
 
+  .pages svg {
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 1.4;
+  }
+
   .english {
-    margin-top: 2rem;
+    margin-top: 1.5rem;
     color: var(--ink-soft);
+    font-size: 0.97rem;
   }
 
   @media (max-width: 700px) {
     .pages a {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .page-text {
+      grid-column: 1;
+      grid-row: 2;
     }
   }
 </style>

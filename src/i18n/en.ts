@@ -208,10 +208,10 @@ export const en: Dict = typo({
     description:
       'Clear, sourced articles on anxiety, panic attacks, couples therapy, teenagers, family mediation and how to choose a psychologist in Bologna.',
     label: 'Articles',
-    h1: 'Common questions, clear answers',
-    lead: 'What is happening to me, when to ask for help, who to turn to. Each article answers one question, names its sources and says when it was checked.',
+    h1: 'Clear answers, one question at a time',
+    lead: 'What is happening to me, when to ask for help, who to turn to. Each article answers one question, names its sources and gives the date they were checked.',
     breadcrumbHome: 'Home',
-    verified: 'Checked on',
+    verified: 'Sources checked on',
     minutes: 'min read',
     summaryTitle: 'In brief',
     tocTitle: 'In this article',
@@ -234,11 +234,11 @@ export const en: Dict = typo({
   },
 
   privacy: {
-    title: 'Privacy and cookies | Dott.ssa Elisa Dingi',
+    title: 'Privacy | Dott.ssa Elisa Dingi',
     description: 'Privacy and cookie notice for the website of Dott.ssa Elisa Dingi.',
     label: 'Notice',
-    h1: 'Privacy and cookies',
-    lead: 'In short: this site uses no profiling cookies, keeps no visitor statistics and does not store the messages you write.',
+    h1: 'Privacy',
+    lead: 'In short: this site sets no cookies, keeps no visitor statistics and does not store the messages you write.',
     sections: [
       {
         id: 'titolare',
@@ -260,8 +260,7 @@ export const en: Dict = typo({
         id: 'cookie',
         title: 'Cookies',
         html: [
-          'This site uses no profiling cookies and no visit analytics. Fonts and images are hosted on the site itself, with no requests to external services.',
-          'Links to WhatsApp and to the map (OpenStreetMap) open third-party services, which apply their own privacy notices.',
+          'This site sets no cookies of any kind and uses no visit analytics. The details are on the <a href="/en/cookies/">Cookies</a> page.',
         ],
       },
       {

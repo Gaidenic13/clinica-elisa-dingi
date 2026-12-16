@@ -32,6 +32,10 @@ export interface Doc {
 
 export const DOCS_UPDATED = new Date('2026-12-16T00:00:00Z');
 
+// Un dato professionale che manca: in anteprima compare come [DA COMPLETARE: …].
+const todo = (what: string, lang: Lang) =>
+  site.showPlaceholders ? [`<span class="todo">[${lang === 'it' ? 'DA COMPLETARE' : 'TO BE COMPLETED'}: ${what}]</span>`] : [];
+
 const mail = `<a href="mailto:${site.email}">${site.email}</a>`;
 const tel = `<a href="${site.phoneHref}">${site.phone}</a>`;
 const address = `${site.address.street}, ${site.address.postalCode} ${site.address.city}`;
@@ -60,8 +64,8 @@ const it = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         title: 'Dati professionali',
         html: [
           'Titolo professionale: psicologa, psicoterapeuta. Titolo rilasciato in Italia.',
-          ...(site.albo ? [`Ordine professionale e numero di iscrizione: ${site.albo}.`] : []),
-          ...(site.partitaIva ? [`Partita IVA: ${site.partitaIva}.`] : []),
+          ...(site.albo ? [`Ordine professionale e numero di iscrizione: ${site.albo}.`] : todo('Ordine professionale e numero di iscrizione all’Albo', 'it')),
+          ...(site.partitaIva ? [`Partita IVA: ${site.partitaIva}.`] : todo('partita IVA', 'it')),
           `La professione di psicologo è regolata dalla legge 18 febbraio 1989, n. 56 e dal Codice Deontologico degli Psicologi Italiani, consultabile sul sito del <a href="${CODE_URL}" rel="noopener">Consiglio Nazionale dell’Ordine degli Psicologi</a>.`,
         ],
       },
@@ -284,8 +288,8 @@ const en = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         title: 'Professional details',
         html: [
           'Professional title: psychologist (psicologa), psychotherapist (psicoterapeuta). Title awarded in Italy.',
-          ...(site.albo ? [`Professional body and registration number: ${site.albo}.`] : []),
-          ...(site.partitaIva ? [`VAT number (partita IVA): ${site.partitaIva}.`] : []),
+          ...(site.albo ? [`Professional body and registration number: ${site.albo}.`] : todo('Ordine professionale e numero di iscrizione all’Albo', 'en')),
+          ...(site.partitaIva ? [`VAT number (partita IVA): ${site.partitaIva}.`] : todo('partita IVA', 'en')),
           `The profession of psychologist in Italy is governed by Law no. 56 of 18 February 1989 and by the Code of Ethics of Italian Psychologists, available in Italian on the website of the <a href="${CODE_URL}" rel="noopener">National Council of the Order of Psychologists</a>.`,
         ],
       },

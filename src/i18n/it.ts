@@ -208,10 +208,10 @@ export const it = typo({
     description:
       'Articoli chiari e con le fonti su ansia, attacchi di panico, terapia di coppia, adolescenti, mediazione familiare e su come scegliere uno psicologo a Bologna.',
     label: 'Articoli',
-    h1: 'Domande frequenti, risposte chiare',
-    lead: 'Che cosa mi sta succedendo, quando chiedere aiuto, a chi rivolgersi. Ogni articolo risponde a una domanda, indica le fonti e dice quando è stato verificato.',
+    h1: 'Risposte chiare, una domanda alla volta',
+    lead: 'Che cosa mi sta succedendo, quando chiedere aiuto, a chi rivolgersi. Ogni articolo risponde a una domanda, indica le fonti e la data in cui sono state controllate.',
     breadcrumbHome: 'Home',
-    verified: 'Verificato il',
+    verified: 'Fonti controllate il',
     minutes: 'min di lettura',
     summaryTitle: 'In breve',
     tocTitle: 'In questo articolo',
@@ -235,11 +235,11 @@ export const it = typo({
   },
 
   privacy: {
-    title: 'Privacy e cookie | Dott.ssa Elisa Dingi',
-    description: 'Informativa sulla privacy e sui cookie del sito della Dott.ssa Elisa Dingi.',
+    title: 'Privacy | Dott.ssa Elisa Dingi',
+    description: 'Informativa sulla privacy del sito della Dott.ssa Elisa Dingi, psicologa e psicoterapeuta a Bologna.',
     label: 'Informativa',
-    h1: 'Privacy e cookie',
-    lead: 'In breve: questo sito non usa cookie di profilazione, non fa statistiche sui visitatori e non conserva i messaggi che scrivi.',
+    h1: 'Privacy',
+    lead: 'In breve: questo sito non installa cookie, non fa statistiche sui visitatori e non conserva i messaggi che scrivi.',
     sections: [
       {
         id: 'titolare',
@@ -261,8 +261,7 @@ export const it = typo({
         id: 'cookie',
         title: 'Cookie',
         html: [
-          'Questo sito non utilizza cookie di profilazione né strumenti di analisi delle visite. I caratteri tipografici e le immagini sono ospitati sul sito stesso, senza richieste a servizi esterni.',
-          'I collegamenti a WhatsApp e alla mappa (OpenStreetMap) aprono servizi di terze parti, che applicano le proprie informative sulla privacy.',
+          'Questo sito non installa cookie di alcun tipo e non usa strumenti di analisi delle visite. I dettagli sono nella pagina <a href="/cookie/">Cookie</a>.',
         ],
       },
       {

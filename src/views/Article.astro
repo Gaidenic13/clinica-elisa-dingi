@@ -134,14 +134,14 @@ const schema = [
         }
       </aside>
 
-      <div class="main">
-        <section class="summary" aria-labelledby="in-breve">
+      <section class="summary" aria-labelledby="in-breve">
           <h2 class="label" id="in-breve">{b.summaryTitle}</h2>
           <ul>
             {data.summary.map((item) => <li>{item}</li>)}
           </ul>
-        </section>
+      </section>
 
+      <div class="main">
         <div class="body">
           <Content />
         </div>
@@ -171,10 +171,7 @@ const schema = [
               <ol>
                 {article.data.sources.map((source) => (
                   <li>
-                    <a href={source.url} rel="noopener nofollow">
-                      {source.title}
-                    </a>
-                    {source.publisher && <span>, {source.publisher}</span>}
+                    <a href={source.url} rel="noopener nofollow">{source.title}</a>{source.publisher && <span>, {source.publisher}</span>}
                   </li>
                 ))}
               </ol>
@@ -274,14 +271,15 @@ const schema = [
   .crumbs {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
-    margin-bottom: 1.25rem;
+    align-items: center;
+    gap: 0 0.6rem;
+    margin-bottom: 0.5rem;
   }
 
   .crumbs a {
     display: inline-flex;
     align-items: center;
-    min-height: 1.75rem;
+    min-height: 2.75rem;
     color: var(--green);
     text-underline-offset: 0.2em;
   }
@@ -290,10 +288,15 @@ const schema = [
     margin-top: 1.5rem;
   }
 
+  /* Indice a sinistra; a destra prima "In breve", poi il testo. */
   .layout {
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-    gap: clamp(1.5rem, 6vw, 5rem);
+    grid-template-areas:
+      'side summary'
+      'side main';
+    column-gap: clamp(1.5rem, 6vw, 5rem);
+    row-gap: 0;
     align-items: start;
     padding-top: clamp(1.75rem, 4vw, 3rem);
     padding-bottom: var(--section);
@@ -301,8 +304,14 @@ const schema = [
   }
 
   .side {
+    grid-area: side;
     position: sticky;
     top: 6.5rem;
+  }
+
+  .main {
+    grid-area: main;
+    min-width: 0;
   }
 
   .toc ol {
@@ -337,6 +346,7 @@ const schema = [
 
   /* "In breve": the block that answers before the article starts. */
   .summary {
+    grid-area: summary;
     padding: clamp(1.25rem, 3vw, 1.875rem);
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-l);
@@ -562,17 +572,24 @@ const schema = [
   @media (max-width: 1000px) {
     .related {
       grid-template-columns: 1fr;
-      max-width: 34rem;
+      gap: 1.25rem;
     }
   }
 
   @media (max-width: 860px) {
+    /* Schermi piccoli: prima la risposta ("In breve"), poi l'indice, poi il testo. */
     .layout {
       grid-template-columns: 1fr;
+      grid-template-areas:
+        'summary'
+        'side'
+        'main';
+      row-gap: 2rem;
     }
 
     .side {
       position: static;
+      max-width: 42rem;
     }
 
     .author {

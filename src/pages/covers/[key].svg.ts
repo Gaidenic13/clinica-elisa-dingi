@@ -27,8 +27,10 @@ export const GET: APIRoute = ({ params, props }) => {
   const key = params.key as string;
   const index = props.index as number;
   const bare = props.bare as boolean;
-  const W = bare ? 560 : COVER_W;
-  const H = bare ? 420 : COVER_H;
+  // Ogni copertina ha la sua scala: da un ramo con poche foglie a una chioma intera.
+  const scale = [1.5, 0.62, 1.9, 0.8, 1.15, 0.55, 1.7, 0.95, 0.68, 1.35][index % 10];
+  const W = bare ? 560 : Math.round(COVER_W * scale);
+  const H = bare ? 420 : Math.round(COVER_H * scale);
   const tree = buildTree(21 + index * 13);
   const tint = categoryOf(key)?.tint ?? '#efe5d3';
 

@@ -1,9 +1,13 @@
 ---
-// La scheda di un articolo: copertina, categoria, titolo, (descrizione), data
-// di verifica e tempo di lettura. L'intera scheda è un solo collegamento.
+// La scheda di un articolo: copertina, categoria, titolo, (una frase), tempo
+// di lettura. L'intera scheda è un solo collegamento. Dove ha spazio (almeno
+// 600px di larghezza) la scheda si dispone in orizzontale: copertina a
+// sinistra, testo a destra. Così la stessa scheda serve per le griglie e per
+// gli elenchi a una colonna.
 import { categoryOf } from '../data/categories';
+import { excerptOf } from '../data/excerpts';
 import { getContent } from '../i18n/content';
-import { formatDate, type Lang } from '../i18n';
+import type { Lang } from '../i18n';
 import { more } from '../i18n/more';
 import { readingMinutes, urlOf, type Article } from '../lib/blog';
 import { typo } from '../lib/typo';
@@ -13,7 +17,7 @@ interface Props {
   lang: Lang;
   /** Livello del titolo nella pagina. */
   level?: 2 | 3;
-  /** Mostra la descrizione sotto il titolo. */
+  /** Mostra la frase sotto il titolo. */
   description?: boolean;
   /** Mostra la categoria (non serve nella pagina della categoria stessa). */
   category?: boolean;
@@ -26,37 +30,44 @@ const { t } = getContent(lang);
 const m = more(lang);
 const Heading = `h${level}` as 'h2' | 'h3';
 const cat = categoryOf(article.data.key);
+const excerpt = excerptOf(article.data.key, lang, typo(article.data.description));
 ---
 
-<a class="card" href={urlOf(article)}>
-  <span class="cover">
-    <img
-      src={`/covers/${article.data.key}.svg`}
-      alt=""
-      width="640"
-      height="400"
-      loading={eager ? 'eager' : 'lazy'}
-      decoding="async"
-    />
-  </span>
-  <div class="body">
-    {category && cat && <span class="cat">{cat.name[lang]}</span>}
-    <Heading class="title">{typo(article.data.title)}</Heading>
-    {description && <span class="desc">{typo(article.data.description)}</span>}
-  </div>
-  <span class="meta">
-    <span>
-      <span class="visually-hidden">{t.blog.verified}</span>
-      {formatDate(article.data.date, lang)} · {readingMinutes(article)} min
+<div class="card-box">
+  <a class="card" href={urlOf(article)}>
+    <span class="cover">
+      <img
+        src={`/covers/${article.data.key}.svg`}
+        alt=""
+        width="640"
+        height="400"
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+      />
     </span>
-    <span class="go" aria-hidden="true">
-      {m.blog.read}
-      <svg viewBox="0 0 12 10" width="12" height="10"><path d="M0 5h11M7 1l4 4-4 4"></path></svg>
-    </span>
-  </span>
-</a>
+    <div class="text">
+      <div class="body">
+        {category && cat && <span class="cat">{cat.name[lang]}</span>}
+        <Heading class="title">{typo(article.data.title)}</Heading>
+        {description && <span class="desc">{excerpt}</span>}
+      </div>
+      <span class="meta">
+        <span>{readingMinutes(article)} {t.blog.minutes}</span>
+        <span class="go" aria-hidden="true">
+          {m.blog.read}
+          <svg viewBox="0 0 12 10" width="12" height="10"><path d="M0 5h11M7 1l4 4-4 4"></path></svg>
+        </span>
+      </span>
+    </div>
+  </a>
+</div>
 
 <style>
+  .card-box {
+    container-type: inline-size;
+    height: 100%;
+  }
+
   .card {
     display: flex;
     flex-direction: column;
@@ -83,9 +94,16 @@ const cat = categoryOf(article.data.key);
 
   .cover img {
     width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 10;
+    height: 100%;
+    aspect-ratio: 16 / 9;
     object-fit: cover;
+  }
+
+  .text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
   }
 
   .body {
@@ -97,7 +115,7 @@ const cat = categoryOf(article.data.key);
   }
 
   .cat {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: 0.09em;
     text-transform: uppercase;
@@ -146,5 +164,36 @@ const cat = categoryOf(article.data.key);
 
   .card:hover .go svg {
     translate: 3px 0;
+  }
+
+  /* Scheda larga: una riga, copertina a sinistra. */
+  @container (min-width: 600px) {
+    .card {
+      flex-direction: row;
+    }
+
+    .cover {
+      flex: none;
+      width: min(38%, 17rem);
+      border-bottom: 0;
+      border-right: 1px solid var(--line);
+    }
+
+    .cover img {
+      aspect-ratio: auto;
+      min-height: 11rem;
+    }
+
+    .body {
+      padding: 1.5rem 1.75rem 0;
+    }
+
+    .title {
+      font-size: clamp(1.4rem, 2vw, 1.7rem);
+    }
+
+    .meta {
+      margin-inline: 1.75rem;
+    }
   }
 </style>

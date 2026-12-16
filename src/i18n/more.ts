@@ -9,7 +9,7 @@ const it = {
     filterLabel: 'Articoli per categoria',
     featured: 'Da dove partire',
     readFeatured: 'Leggi l’articolo',
-    latest: 'Tutti gli articoli',
+    latest: 'Gli altri articoli',
     categoriesTitle: 'Le categorie',
     openCategory: 'Apri la categoria',
     backToAll: 'Tutti gli articoli',
@@ -19,7 +19,7 @@ const it = {
     moreIn: 'Tutti gli articoli di questa categoria',
     read: 'Leggi',
     homeTitle: 'Articoli',
-    homeLead: 'Risposte chiare alle domande più frequenti, con le fonti e la data di verifica.',
+    homeLead: 'Risposte chiare alle domande più frequenti, con le fonti.',
     homeAll: 'Tutti gli articoli',
   },
   next: {
@@ -36,7 +36,7 @@ const it = {
     description:
       'Contatti dello studio della Dott.ssa Elisa Dingi, psicologa e psicoterapeuta a Bologna: telefono, WhatsApp, email e indirizzo in Via Valdossola 20, zona Saragozza.',
     label: 'Contatti',
-    h1: 'Scrivimi o chiamami',
+    h1: 'Scrivimi o chiamami',
     lead: 'Il primo passo è un breve contatto: per telefono, su WhatsApp o per email. Ci accordiamo per un primo colloquio nel mio studio a Bologna.',
     detailsTitle: 'I recapiti',
     notesTitle: 'Prima di scrivere',
@@ -50,7 +50,7 @@ const it = {
     whereText: 'Via Valdossola 20, 40134 Bologna, in zona Saragozza (quartiere Porto-Saragozza).',
   },
   form: {
-    done: 'Il messaggio è pronto nella tua app di posta: per inviarlo premi «Invia» lì.',
+    done: 'Se la tua app di posta si è aperta, il messaggio è pronto: per inviarlo premi «Invia» lì.',
     fallback: 'Se non si è aperto nulla, scrivi direttamente a',
     or: 'oppure chiama il',
   },
@@ -80,8 +80,8 @@ const en: typeof it = {
     filterLabel: 'Articles by category',
     featured: 'Where to start',
     readFeatured: 'Read the article',
-    latest: 'All articles',
-    categoriesTitle: 'The categories',
+    latest: 'More articles',
+    categoriesTitle: 'Categories',
     openCategory: 'Open the category',
     backToAll: 'All articles',
     categoryLabel: 'Category',
@@ -90,7 +90,7 @@ const en: typeof it = {
     moreIn: 'All articles in this category',
     read: 'Read',
     homeTitle: 'Articles',
-    homeLead: 'Clear answers to common questions, with their sources and the date they were checked.',
+    homeLead: 'Clear answers to common questions, with their sources.',
     homeAll: 'All articles',
   },
   next: {
@@ -108,7 +108,7 @@ const en: typeof it = {
       'Contact Dott.ssa Elisa Dingi, psychologist and psychotherapist in Bologna: phone, WhatsApp, email and address at Via Valdossola 20, Saragozza area.',
     label: 'Contact',
     h1: 'Write to me or call',
-    lead: 'The first step is a short contact: by phone, on WhatsApp or by email. We then arrange a first session at my practice in Bologna.',
+    lead: 'The first step is to get in touch: by phone, on WhatsApp or by email. We then arrange a first session at my practice in Bologna.',
     detailsTitle: 'Contact details',
     notesTitle: 'Before you write',
     notes: [
@@ -121,7 +121,7 @@ const en: typeof it = {
     whereText: 'Via Valdossola 20, 40134 Bologna, in the Saragozza area (Porto-Saragozza district).',
   },
   form: {
-    done: 'Your message is ready in your email app: press “Send” there to send it.',
+    done: 'If your email app opened, the message is ready: press “Send” there to send it.',
     fallback: 'If nothing opened, write directly to',
     or: 'or call',
   },
