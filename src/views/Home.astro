@@ -239,86 +239,6 @@ const firstSessionArticle = slugFor('primo-colloquio');
 </Base>
 
 <style>
-  /* ---------- Hero ---------- */
-
-  .hero {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .hero-field {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-  }
-
-  /* The text sits above the tree; empty parts of this layer let presses
-     through, so the tree can be touched anywhere it shows. */
-  .hero-grid {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    align-items: center;
-    min-height: clamp(36rem, 88vh, 52rem);
-    padding-block: clamp(2.5rem, 6vw, 4.5rem);
-    pointer-events: none;
-  }
-
-  .hero-text {
-    /* the left third of the hero: the crown spreads over the rest */
-    max-width: min(33rem, 33vw);
-    pointer-events: auto;
-  }
-
-  /* sized so the longest line fits the text column at every desktop width */
-  .hero-text :global(h1) {
-    font-size: clamp(2.5rem, 4.4vw, 4.1rem);
-  }
-
-  .hero-text :global(h1 em) {
-    font-style: italic;
-    font-weight: 400;
-  }
-
-  .hero-text .lead {
-    margin-top: 1.5rem;
-  }
-
-  .hero-text .btn-row {
-    margin-top: 2.25rem;
-  }
-
-  .hero-note {
-    margin-top: 2.25rem;
-    padding-top: 1.125rem;
-    border-top: 1px solid var(--line-strong);
-    font-family: var(--font-body);
-    font-size: 0.95rem;
-    color: var(--ink-soft);
-  }
-
-  .hero-note a {
-    color: var(--ink);
-  }
-
-  /* The tree is much larger than the hero and is cropped by its edges: the
-     crown enters from the top and spreads across, the trunk runs down the
-     right side and off the bottom. */
-  .hero-tree :global(.tree) {
-    position: absolute;
-    z-index: 1;
-    top: -4vw;
-    right: -32vw;
-    width: 88vw;
-  }
-
-  .hero-tree :global(.tree-controls) {
-    position: absolute;
-    z-index: 3;
-    left: 56%;
-    bottom: 1.25rem;
-  }
-
   /* ---------- Quote ---------- */
 
   /* The quote sits low in a deep evening band, under the evening sky. */
@@ -628,48 +548,6 @@ const firstSessionArticle = slugFor('primo-colloquio');
   }
 
   /* ---------- Small screens ---------- */
-
-  @media (max-width: 960px) {
-    .hero-grid {
-      min-height: 0;
-      padding-bottom: 0;
-    }
-
-    .hero-text {
-      max-width: 34rem;
-    }
-
-    /* Below the text: a tall band the crown fills from edge to edge. */
-    .hero-tree {
-      position: relative;
-      height: min(96vw, 40rem);
-    }
-
-    .hero-tree :global(.tree) {
-      top: -3vw;
-      right: -44vw;
-      width: 172vw;
-    }
-
-    /* A paper strip at the foot of the band, so the trunk never runs
-       behind the two controls. */
-    .hero-tree :global(.tree-controls) {
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 0.25rem var(--gutter);
-      background: var(--paper);
-      border-top: 1px solid var(--line);
-    }
-  }
-
-  @media (min-width: 480px) and (max-width: 960px) {
-    .hero-tree :global(.tree-controls) {
-      grid-auto-flow: column;
-      justify-content: start;
-      column-gap: 1.75rem;
-    }
-  }
 
   @media (max-width: 860px) {
 

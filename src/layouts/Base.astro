@@ -2,6 +2,8 @@
 import '@fontsource-variable/newsreader/opsz.css';
 import '@fontsource-variable/newsreader/opsz-italic.css';
 import '@fontsource-variable/source-sans-3';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import '../styles/global.css';
 import '../styles/riparo.css';
 
@@ -31,6 +33,13 @@ const { lang, title, description, alternates = {}, schema = [], ogType = 'websit
 const { t } = getContent(lang);
 
 const canonical = absoluteUrl(alternates[lang] ?? Astro.url.pathname);
+
+// L'immagine per l'anteprima sui social: quella della pagina, se esiste in
+// public/og/ (vedi scripts/og-images.mjs), altrimenti quella della home.
+const ogFile = (Astro.url.pathname.replace(/^\/|\/$/g, '').replace(/\//g, '--') || 'home') + '.jpg';
+const ogFallback = lang === 'it' ? 'home.jpg' : 'en.jpg';
+const ogPick = [ogFile, ogFallback].find((file) => existsSync(join(process.cwd(), 'public', 'og', file)));
+const ogImage = absoluteUrl(ogPick ? `/og/${ogPick}` : '/images/natura-colline.jpg');
 const otherLang = other(lang);
 const otherPath = alternates[otherLang];
 
@@ -57,7 +66,9 @@ const blocks = [practiceSchema(lang), personSchema(lang), websiteSchema(lang), .
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={absoluteUrl('/images/natura-colline.jpg')} />
+    <meta property="og:image" content={ogImage} />
+    {ogPick && <meta property="og:image:width" content="1200" />}
+    {ogPick && <meta property="og:image:height" content="630" />}
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
