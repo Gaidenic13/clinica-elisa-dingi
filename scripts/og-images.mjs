@@ -10,7 +10,7 @@
 // pagina: "/" → home, "/en/blog/x/" → en--blog--x (la stessa regola è in src/layouts/Base.astro).
 // Serve Playwright (non è una dipendenza del sito): il percorso si può
 // indicare con PLAYWRIGHT_DIR, altrimenti si usa la cache locale.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -73,3 +73,13 @@ for (const path of paths) {
 }
 
 await browser.close();
+
+// Le immagini di pagine che non esistono più (per esempio il blog, quando è spento) si tolgono:
+// la cartella rispecchia il sito.
+const wanted = new Set(paths.map((path) => ogName(path) + '.jpg'));
+for (const file of readdirSync(out)) {
+  if (file.endsWith('.jpg') && !wanted.has(file)) {
+    rmSync(join(out, file));
+    console.log('removed', 'og/' + file);
+  }
+}

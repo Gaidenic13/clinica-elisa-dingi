@@ -77,7 +77,8 @@ The full rules are in [docs/il-riparo.md](docs/il-riparo.md). In short:
   under a portico arch on the right, standing on a hairline. One shared invitation (`Invite.astro`).
 - **Blog:** switched off for now (`blogPublished: false` in `src/data/site.ts`). The ten articles stay
   in the repository; no blog page is built and nothing links to one. Before switching it back on, move
-  the three article views (hub, category, article) to `PageHero`.
+  the three article views (hub, category, article) to `PageHero`, and afterwards run
+  `node scripts/og-images.mjs` again (the share images of the blog pages were removed with it).
 - **Motion:** entrances, arches that open, a timeline that draws, a map pin that settles. One "Ferma
   il movimento" control stops everything on every page; "reduce motion" is respected.
 - **Privacy by design:** no cookies, no analytics, no third-party requests; fonts, film and map are
