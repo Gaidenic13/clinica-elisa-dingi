@@ -2,6 +2,7 @@
 import { site } from '../data/site';
 import { getContent } from '../i18n/content';
 import { other, path, type Lang } from '../i18n';
+import { more } from '../i18n/more';
 
 interface Props {
   lang: Lang;
@@ -9,6 +10,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const { t } = getContent(lang);
+const f = more(lang).footer;
 const year = new Date().getFullYear();
 
 const links = [
@@ -16,8 +18,15 @@ const links = [
   { href: path('about', lang), label: t.nav.about },
   { href: path('therapies', lang), label: t.nav.therapies },
   ...(site.blogPublished ? [{ href: path('blog', lang), label: t.nav.blog }] : []),
-  { href: `${path('home', lang)}#contatti`, label: t.nav.contact },
-  { href: path('privacy', lang), label: t.footer.privacy },
+  { href: path('contact', lang), label: t.nav.contact },
+];
+
+const info = [
+  { href: path('privacy', lang), label: f.privacy },
+  { href: path('cookies', lang), label: f.cookies },
+  { href: path('legal', lang), label: f.legal },
+  { href: path('accessibility', lang), label: f.accessibility },
+  { href: path('urgent', lang), label: f.urgent },
 ];
 ---
 
@@ -26,6 +35,10 @@ const links = [
     <div class="about">
       <p class="name">{site.name}</p>
       <p class="role">{t.role}</p>
+      <p class="urgent">
+        {f.urgentNote}
+        <a href={path('urgent', lang)}>{f.urgentLink}</a>
+      </p>
     </div>
 
     <div>
@@ -35,24 +48,27 @@ const links = [
         {site.address.postalCode} {site.address.city}, {t.footer.country}
       </address>
       <p><a href={site.address.mapHref} rel="noopener">{t.footer.map}</a></p>
-    </div>
-
-    <div>
-      <h2>{t.footer.contacts}</h2>
-      <ul>
+      <ul class="contacts">
         <li><a href={site.phoneHref}>{site.phone}</a></li>
         <li><a href={site.whatsappHref} rel="noopener">WhatsApp</a></li>
         <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
       </ul>
     </div>
 
-    <div>
-      <h2>{t.footer.site}</h2>
+    <nav aria-labelledby="footer-site">
+      <h2 id="footer-site">{t.footer.site}</h2>
       <ul>
         {links.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
         <li><a href={path('home', other(lang))} hreflang={other(lang)} lang={other(lang)}>{t.nav.switchTo}</a></li>
       </ul>
-    </div>
+    </nav>
+
+    <nav aria-labelledby="footer-info">
+      <h2 id="footer-info">{f.info}</h2>
+      <ul>
+        {info.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+      </ul>
+    </nav>
   </div>
 
   <div class="wrap legal">
@@ -72,7 +88,7 @@ const links = [
 
   .grid {
     display: grid;
-    grid-template-columns: 1.4fr repeat(3, 1fr);
+    grid-template-columns: 1.5fr 1.2fr 1fr 1fr;
     gap: 2.5rem;
   }
 
@@ -98,6 +114,19 @@ const links = [
     letter-spacing: 0.09em;
     text-transform: uppercase;
     color: var(--green-300);
+  }
+
+  .urgent {
+    max-width: 22rem;
+    margin-top: 1.5rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid rgb(246 240 228 / 0.2);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .contacts {
+    margin-top: 1rem;
   }
 
   address {

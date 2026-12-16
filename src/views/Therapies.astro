@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
+import NextSteps from '../components/NextSteps.astro';
 import { getContent } from '../i18n/content';
 import { articlePath, path, routes, type Lang } from '../i18n';
 import { getArticles, slugOf } from '../lib/blog';
@@ -112,6 +113,8 @@ const schema = [
       );
     })
   }
+
+  <NextSteps lang={lang} steps={['about', 'blog', 'explorer']} />
 
   <Contact lang={lang} />
 </Base>

@@ -11,6 +11,8 @@ import Tree from '../components/Tree.astro';
 import { site } from '../data/site';
 import { getContent } from '../i18n/content';
 import { articlePath, path, routes, type Lang } from '../i18n';
+import ArticleCard from '../components/ArticleCard.astro';
+import { more } from '../i18n/more';
 import { getArticles, slugOf } from '../lib/blog';
 import { faqSchema } from '../lib/seo';
 import { typo } from '../lib/typo';
@@ -30,7 +32,12 @@ const quotePhoto = ['natura-nebbia.webp', 'natura-nebbia.jpg'].find((file) =>
 );
 
 const articles = await getArticles(lang);
-const featured = articles.slice(0, 3);
+// Quattro schede in home: una per categoria, più il primo colloquio.
+const homeKeys = ['scegliere-psicologo-bologna', 'attacchi-di-panico', 'terapia-di-coppia', 'primo-colloquio'];
+const featured = homeKeys
+  .map((key) => articles.find((article) => article.data.key === key))
+  .filter((article) => article !== undefined);
+const mb = more(lang).blog;
 const slugFor = (key: string) => {
   const found = articles.find((article) => article.data.key === key);
   return found ? articlePath(slugOf(found), lang) : undefined;
@@ -182,30 +189,24 @@ const firstSessionArticle = slugFor('primo-colloquio');
   <!-- Articoli -->
   {
     featured.length > 0 && (
-      <section class="section section--ruled" id="articoli" aria-labelledby="articoli-title">
-        <div class="wrap cols">
-          <div>
-            <h2 id="articoli-title">{h.articlesTitle}</h2>
-            <p class="side-note">{h.articlesNote}</p>
-          </div>
-          <div>
-            <ul class="ruled paths paths--articles">
-              {featured.map((article) => (
-                <li>
-                  <a href={articlePath(slugOf(article), lang)}>
-                    <span class="path-title">{typo(article.data.title)}</span>
-                    <span class="path-text">{typo(article.data.description)}</span>
-                    <svg class="path-arrow" viewBox="0 0 12 10" width="12" height="10" aria-hidden="true">
-                      <path d="M0 5h11M7 1l4 4-4 4" />
-                    </svg>
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <a class="arrow-link after-list" href={path('blog', lang)}>
-              {h.articlesLink}
+      <section class="section section--ruled home-articles" id="articoli" aria-labelledby="articoli-title">
+        <div class="wrap">
+          <div class="home-articles-head">
+            <div>
+              <h2 id="articoli-title">{mb.homeTitle}</h2>
+              <p class="side-note">{mb.homeLead}</p>
+            </div>
+            <a class="arrow-link" href={path('blog', lang)}>
+              {mb.homeAll}
             </a>
           </div>
+          <ul class="home-cards">
+            {featured.map((article) => (
+              <li>
+                <ArticleCard article={article} lang={lang} level={3} />
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     )
@@ -418,6 +419,36 @@ const firstSessionArticle = slugFor('primo-colloquio');
     padding-block: 1.3rem;
     color: var(--ink);
     text-decoration: none;
+  }
+
+  .home-articles-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .home-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (max-width: 1080px) {
+    .home-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .home-cards {
+      grid-template-columns: 1fr;
+    }
   }
 
   .paths--articles a {

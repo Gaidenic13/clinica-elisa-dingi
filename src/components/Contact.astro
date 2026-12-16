@@ -5,13 +5,19 @@
 import { site } from '../data/site';
 import { getContent } from '../i18n/content';
 import { path, type Lang } from '../i18n';
+import { more } from '../i18n/more';
 
 interface Props {
   lang: Lang;
   id?: string;
+  /** Titolo della sezione; nella pagina Contatti è diverso dal titolo della pagina. */
+  title?: string;
+  /** Senza il testo introduttivo (la pagina Contatti lo ha già in apertura). */
+  compact?: boolean;
 }
 
-const { lang, id = 'contatti' } = Astro.props;
+const { lang, id = 'contatti', title, compact = false } = Astro.props;
+const done = more(lang).form;
 const { t } = getContent(lang);
 const c = t.contact;
 ---
@@ -19,8 +25,8 @@ const c = t.contact;
 <section class="section section--ruled section--deep" id={id} aria-labelledby={`${id}-title`}>
   <div class="wrap layout">
     <div>
-      <h2 id={`${id}-title`}>{c.title}</h2>
-      <p class="lead">{c.lead}</p>
+      <h2 id={`${id}-title`}>{title ?? c.title}</h2>
+      {!compact && <p class="lead">{c.lead}</p>}
 
       <dl class="ruled ways">
         <div>
@@ -64,6 +70,12 @@ const c = t.contact;
 
       <button class="btn btn--primary" type="submit">{c.submit}</button>
 
+      <p class="form-done" data-form-done role="status" hidden>
+        <strong>{done.done}</strong>
+        {done.fallback} <a href={`mailto:${site.email}`}>{site.email}</a>
+        {done.or} <a href={site.phoneHref}>{site.phone}</a>.
+      </p>
+
       <p class="form-note">
         {c.note}
         <a href={path('privacy', lang)}>{c.privacy}</a>
@@ -82,6 +94,7 @@ const c = t.contact;
   (function () {
     document.querySelectorAll('[data-contact-form]').forEach(function (form) {
       var error = form.querySelector('[data-form-error]');
+      var done = form.querySelector('[data-form-done]');
       form.addEventListener('submit', function (event) {
         event.preventDefault();
         var nome = form.elements.nome.value.trim();
@@ -100,6 +113,8 @@ const c = t.contact;
           encodeURIComponent(form.dataset.subject) +
           '&body=' +
           encodeURIComponent(body);
+        // Chi non ha un'app di posta configurata non resta senza una strada.
+        done.hidden = false;
       });
     });
   })();
@@ -202,6 +217,23 @@ const c = t.contact;
     border: 1px solid var(--ink);
     border-radius: var(--radius-s);
     color: var(--ink);
+    font-weight: 600;
+  }
+
+  .form-done {
+    margin-top: 1.25rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line-strong);
+    border-left: 3px solid var(--green);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .form-done strong {
+    display: block;
+    margin-bottom: 0.25rem;
     font-weight: 600;
   }
 

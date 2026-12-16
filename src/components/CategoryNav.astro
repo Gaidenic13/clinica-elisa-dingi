@@ -1,0 +1,96 @@
+---
+// Il filtro per categoria: collegamenti veri a pagine vere (funziona senza
+// JavaScript e ogni categoria ha il suo indirizzo), con il numero di articoli.
+import { categories } from '../data/categories';
+import { categoryPath, path, type Lang } from '../i18n';
+import { more } from '../i18n/more';
+import type { Article } from '../lib/blog';
+
+interface Props {
+  lang: Lang;
+  articles: Article[];
+  /** id della categoria aperta; vuoto nell'elenco completo. */
+  current?: string;
+}
+
+const { lang, articles, current } = Astro.props;
+const m = more(lang).blog;
+
+const items = [
+  { id: '', href: path('blog', lang), name: m.all, count: articles.length },
+  ...categories
+    .map((category) => ({
+      id: category.id,
+      href: categoryPath(category.slug[lang], lang),
+      name: category.name[lang],
+      count: articles.filter((article) => category.keys.includes(article.data.key)).length,
+    }))
+    .filter((item) => item.count > 0),
+];
+---
+
+<nav class="cats" aria-label={m.filterLabel}>
+  <ul>
+    {
+      items.map((item) => (
+        <li>
+          <a href={item.href} aria-current={(current ?? '') === item.id ? 'page' : undefined}>
+            {item.name}
+            <span class="count">{item.count}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--line-control);
+    border-radius: var(--radius-m);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.97rem;
+    line-height: 1.3;
+    text-decoration: none;
+    transition:
+      border-color var(--fast) var(--ease),
+      background-color var(--fast) var(--ease),
+      color var(--fast) var(--ease);
+  }
+
+  a:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  a[aria-current='page'] {
+    background: var(--dark);
+    border-color: var(--dark);
+    color: var(--cream-400);
+  }
+
+  .count {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--ink-soft);
+  }
+
+  a[aria-current='page'] .count {
+    color: rgb(246 240 228 / 0.78);
+  }
+</style>

@@ -1,10 +1,15 @@
 ---
-// Elenco degli articoli.
+// La pagina degli articoli: intestazione, filtro per categoria, un articolo
+// in evidenza, tutti gli altri in schede, le categorie, i prossimi passi.
 import Base from '../layouts/Base.astro';
-import Contact from '../components/Contact.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import CategoryNav from '../components/CategoryNav.astro';
+import NextSteps from '../components/NextSteps.astro';
+import { categories, categoryOf } from '../data/categories';
 import { getContent } from '../i18n/content';
-import { articlePath, formatDate, path, routes, type Lang } from '../i18n';
-import { getArticles, readingMinutes, slugOf } from '../lib/blog';
+import { categoryPath, formatDate, path, routes, type Lang } from '../i18n';
+import { more } from '../i18n/more';
+import { getArticles, readingMinutes, urlOf } from '../lib/blog';
 import { breadcrumbSchema, absoluteUrl } from '../lib/seo';
 import { typo } from '../lib/typo';
 
@@ -15,7 +20,17 @@ interface Props {
 const { lang } = Astro.props;
 const { t } = getContent(lang);
 const b = t.blog;
+const m = more(lang).blog;
 const articles = await getArticles(lang);
+const [featured, ...rest] = articles;
+const featuredCategory = featured && categoryOf(featured.data.key);
+
+const groups = categories
+  .map((category) => ({
+    category,
+    count: articles.filter((article) => category.keys.includes(article.data.key)).length,
+  }))
+  .filter((group) => group.count > 0);
 
 const schema = [
   breadcrumbSchema([
@@ -24,120 +39,278 @@ const schema = [
   ]),
   {
     '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    itemListElement: articles.map((article, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: article.data.title,
-      url: absoluteUrl(articlePath(slugOf(article), lang)),
-    })),
+    '@type': 'CollectionPage',
+    name: b.h1,
+    description: b.description,
+    url: absoluteUrl(path('blog', lang)),
+    inLanguage: lang,
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: articles.map((article, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: article.data.title,
+        url: absoluteUrl(urlOf(article)),
+      })),
+    },
   },
 ];
 ---
 
 <Base lang={lang} title={b.title} description={b.description} alternates={routes.blog} schema={schema}>
-  <section class="page-hero">
+  <section class="mast page-hero--branch">
     <div class="wrap">
       <p class="label">{b.label}</p>
       <h1>{b.h1}</h1>
       <p class="lead">{b.lead}</p>
+      <CategoryNav lang={lang} articles={articles} />
     </div>
   </section>
 
-  <section class="section section--ruled list-section">
+  {
+    featured && (
+      <section class="featured" aria-labelledby="in-evidenza-title">
+        <div class="wrap">
+          <a class="feature" href={urlOf(featured)}>
+            <span class="feature-cover">
+              <img src={`/covers/${featured.data.key}.svg`} alt="" width="640" height="400" decoding="async" />
+            </span>
+            <div class="feature-text">
+              <span class="label">{m.featured}</span>
+              <h2 id="in-evidenza-title">{typo(featured.data.title)}</h2>
+              <span class="feature-desc">{typo(featured.data.description)}</span>
+              <span class="feature-meta">
+                {featuredCategory && <>{featuredCategory.name[lang]} · </>}
+                {b.verified}
+                {formatDate(featured.data.date, lang)} · {readingMinutes(featured)}
+                {b.minutes}
+              </span>
+              <span class="arrow-link">{m.readFeatured}</span>
+            </div>
+          </a>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section all" aria-labelledby="tutti-title">
     <div class="wrap">
-      <ol class="ruled list">
+      <h2 class="label" id="tutti-title">{m.latest}</h2>
+      <ul class="grid">
         {
-          articles.map((article, index) => (
+          rest.map((article) => (
             <li>
-              <a href={articlePath(slugOf(article), lang)}>
-                <span class="num" aria-hidden="true">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <span class="text">
-                  <span class="title">{typo(article.data.title)}</span>
-                  <span class="desc">{typo(article.data.description)}</span>
-                </span>
-                <span class="meta">
-                  {b.verified} {formatDate(article.data.date, lang)} · {readingMinutes(article)} {b.minutes}
-                </span>
+              <ArticleCard article={article} lang={lang} level={3} description />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--ruled section--deep" aria-labelledby="categorie-title">
+    <div class="wrap cols">
+      <h2 id="categorie-title">{m.categoriesTitle}</h2>
+      <ul class="ruled cat-list">
+        {
+          groups.map(({ category, count }) => (
+            <li>
+              <a href={categoryPath(category.slug[lang], lang)}>
+                <span class="cat-name">{category.name[lang]}</span>
+                <span class="cat-desc">{category.description[lang]}</span>
+                <span class="cat-count">{m.count(count)}</span>
+                <svg viewBox="0 0 12 10" width="12" height="10" aria-hidden="true">
+                  <path d="M0 5h11M7 1l4 4-4 4" />
+                </svg>
               </a>
             </li>
           ))
         }
-      </ol>
+      </ul>
     </div>
   </section>
 
-  <Contact lang={lang} />
+  <NextSteps lang={lang} steps={['therapies', 'about', 'contact']} />
 </Base>
 
 <style>
-  .page-hero h1 {
-    max-width: 20ch;
+  .mast {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(2rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--line);
   }
 
-  .list-section {
-    padding-top: 0;
-    border-top: 0;
+  .mast h1 {
+    max-width: 16ch;
+    font-size: clamp(2.6rem, 6.4vw, 5rem);
+    line-height: 1.02;
   }
 
-  .list a {
+  .mast .lead {
+    max-width: 38rem;
+    margin-block: 1.4rem 2.25rem;
+  }
+
+  /* ---------- In evidenza ---------- */
+
+  .featured {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .feature {
     display: grid;
-    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
-    gap: 0.5rem 1.5rem;
-    align-items: baseline;
-    padding-block: 1.6rem;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(1.75rem, 5vw, 4rem);
+    align-items: center;
     color: var(--ink);
     text-decoration: none;
   }
 
-  .num,
-  .meta {
-    font-family: var(--font-body);
+  .feature-cover {
+    display: block;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    overflow: hidden;
+  }
+
+  .feature-cover img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .feature-text {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+  }
+
+  .feature-text .label {
+    margin: 0;
+  }
+
+  .feature h2 {
+    font-size: clamp(1.9rem, 3.4vw, 2.7rem);
+    line-height: 1.1;
+    transition: color var(--fast) var(--ease);
+  }
+
+  .feature:hover h2 {
+    color: var(--green);
+  }
+
+  .feature-desc {
+    max-width: 34rem;
+    color: var(--ink-soft);
+    font-size: 1.1rem;
+    line-height: 1.55;
+  }
+
+  .feature-meta {
+    color: var(--ink-soft);
     font-size: 0.9rem;
   }
 
-  .num {
+  .feature .arrow-link {
+    color: var(--green);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  /* ---------- Tutti gli articoli ---------- */
+
+  .all .label {
+    margin-bottom: 1.75rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* ---------- Le categorie ---------- */
+
+  .cat-list a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0.35rem 1.5rem;
+    align-items: baseline;
+    padding-block: 1.4rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .cat-name {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 2.1vw, 1.7rem);
+    line-height: 1.15;
+    transition: color var(--fast) var(--ease);
+  }
+
+  .cat-list a:hover .cat-name {
     color: var(--green);
   }
 
-  .meta {
+  .cat-desc {
+    grid-column: 1;
+    grid-row: 2;
+    max-width: 34rem;
     color: var(--ink-soft);
+  }
+
+  .cat-count {
+    color: var(--ink-soft);
+    font-size: 0.9rem;
     white-space: nowrap;
   }
 
-  .text {
-    display: grid;
-    gap: 0.45rem;
+  .cat-list svg {
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 1.4;
+    transition: translate var(--fast) var(--ease);
   }
 
-  .title {
-    font-family: var(--font-display);
-    font-size: clamp(1.45rem, 2.4vw, 1.9rem);
-    font-weight: 400;
-    line-height: 1.12;
-    letter-spacing: -0.012em;
+  .cat-list a:hover svg {
+    translate: 3px 0;
   }
 
-  .desc {
-    max-width: 44rem;
-    color: var(--ink-soft);
-    line-height: 1.5;
+  @media (max-width: 1000px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
-  .list a:hover .title {
-    color: var(--green);
+  @media (max-width: 760px) {
+    .feature {
+      grid-template-columns: 1fr;
+    }
   }
 
-  @media (max-width: 860px) {
-    .list a {
-      grid-template-columns: 2.5rem minmax(0, 1fr);
+  @media (max-width: 620px) {
+    .grid {
+      grid-template-columns: 1fr;
     }
 
-    .meta {
+    .cat-list a {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .cat-count {
+      grid-column: 1;
+      grid-row: 3;
+    }
+
+    .cat-list svg {
       grid-column: 2;
-      white-space: normal;
+      grid-row: 1;
     }
   }
 </style>

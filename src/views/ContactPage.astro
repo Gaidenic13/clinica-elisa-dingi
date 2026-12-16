@@ -1,0 +1,124 @@
+---
+// La pagina Contatti: recapiti e modulo, tre cose da sapere prima di
+// scrivere, dove si trova lo studio.
+import Base from '../layouts/Base.astro';
+import Contact from '../components/Contact.astro';
+import NextSteps from '../components/NextSteps.astro';
+import { site } from '../data/site';
+import { getContent } from '../i18n/content';
+import { path, routes, type Lang } from '../i18n';
+import { more } from '../i18n/more';
+import { breadcrumbSchema, absoluteUrl, PRACTICE_ID } from '../lib/seo';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { t } = getContent(lang);
+const c = more(lang).contactPage;
+
+const schema = [
+  breadcrumbSchema([
+    { name: t.blog.breadcrumbHome, path: path('home', lang) },
+    { name: c.label, path: path('contact', lang) },
+  ]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    name: c.h1,
+    description: c.description,
+    url: absoluteUrl(path('contact', lang)),
+    inLanguage: lang,
+    about: { '@id': PRACTICE_ID },
+  },
+];
+---
+
+<Base lang={lang} title={c.title} description={c.description} alternates={routes.contact} schema={schema}>
+  <section class="page-hero page-hero--branch">
+    <div class="wrap">
+      <p class="label">{c.label}</p>
+      <h1>{c.h1}</h1>
+      <p class="lead">{c.lead}</p>
+    </div>
+  </section>
+
+  <Contact lang={lang} title={c.detailsTitle} compact />
+
+  <section class="section section--ruled" aria-labelledby="prima-title">
+    <div class="wrap cols">
+      <h2 id="prima-title">{c.notesTitle}</h2>
+      <div>
+        <dl class="ruled notes">
+          {
+            c.notes.map((note) => (
+              <div>
+                <dt>{note.title}</dt>
+                <dd>{note.text}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <a class="arrow-link after" href={path('urgent', lang)}>{c.urgentLink}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ruled" aria-labelledby="dove-title">
+    <div class="wrap cols">
+      <h2 id="dove-title">{c.whereTitle}</h2>
+      <div class="where">
+        <p>{c.whereText}</p>
+        <a class="arrow-link" href={site.address.mapHref} rel="noopener">{t.contact.map}</a>
+      </div>
+    </div>
+  </section>
+
+  <NextSteps lang={lang} steps={['therapies', 'about', 'blog']} deep />
+</Base>
+
+<style>
+  .page-hero h1 {
+    max-width: 14ch;
+  }
+
+  .notes > div {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 0.5rem 2rem;
+    align-items: baseline;
+    padding-block: 1.3rem;
+  }
+
+  .notes dt {
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 1.9vw, 1.5rem);
+    line-height: 1.2;
+  }
+
+  .notes dd {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  .after {
+    margin-top: 1rem;
+  }
+
+  .where p {
+    max-width: 34rem;
+    font-size: clamp(1.125rem, 1.5vw, 1.25rem);
+    color: var(--ink-soft);
+  }
+
+  .where .arrow-link {
+    margin-top: 0.75rem;
+  }
+
+  @media (max-width: 700px) {
+    .notes > div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

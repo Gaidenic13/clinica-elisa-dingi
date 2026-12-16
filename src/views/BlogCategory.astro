@@ -1,0 +1,141 @@
+---
+// La pagina di una categoria: i suoi articoli in schede, con il filtro per
+// passare alle altre categorie e i prossimi passi in fondo.
+import Base from '../layouts/Base.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import CategoryNav from '../components/CategoryNav.astro';
+import NextSteps from '../components/NextSteps.astro';
+import type { Category } from '../data/categories';
+import { getContent } from '../i18n/content';
+import { categoryPath, path, type Lang } from '../i18n';
+import { more } from '../i18n/more';
+import { getArticles, urlOf } from '../lib/blog';
+import { breadcrumbSchema, absoluteUrl } from '../lib/seo';
+
+interface Props {
+  lang: Lang;
+  category: Category;
+}
+
+const { lang, category } = Astro.props;
+const { t } = getContent(lang);
+const b = t.blog;
+const m = more(lang).blog;
+const articles = await getArticles(lang);
+const items = articles.filter((article) => category.keys.includes(article.data.key));
+const url = categoryPath(category.slug[lang], lang);
+
+const alternates = {
+  it: categoryPath(category.slug.it, 'it'),
+  en: categoryPath(category.slug.en, 'en'),
+};
+
+const schema = [
+  breadcrumbSchema([
+    { name: b.breadcrumbHome, path: path('home', lang) },
+    { name: b.label, path: path('blog', lang) },
+    { name: category.name[lang], path: url },
+  ]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: category.name[lang],
+    description: category.metaDescription[lang],
+    url: absoluteUrl(url),
+    inLanguage: lang,
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: items.map((article, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: article.data.title,
+        url: absoluteUrl(urlOf(article)),
+      })),
+    },
+  },
+];
+---
+
+<Base
+  lang={lang}
+  title={category.metaTitle[lang]}
+  description={category.metaDescription[lang]}
+  alternates={alternates}
+  schema={schema}
+>
+  <section class="mast page-hero--branch page-hero--b">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href={path('home', lang)}>{b.breadcrumbHome}</a>
+        <span aria-hidden="true">/</span>
+        <a href={path('blog', lang)}>{b.label}</a>
+      </nav>
+      <p class="label">{m.categoryLabel} · {m.count(items.length)}</p>
+      <h1>{category.name[lang]}</h1>
+      <p class="lead">{category.intro[lang]}</p>
+      <CategoryNav lang={lang} articles={articles} current={category.id} />
+    </div>
+  </section>
+
+  <section class="section list" aria-label={category.name[lang]}>
+    <div class="wrap">
+      <ul class="grid">
+        {
+          items.map((article, index) => (
+            <li>
+              <ArticleCard article={article} lang={lang} level={2} description category={false} eager={index < 2} />
+            </li>
+          ))
+        }
+      </ul>
+      <p class="back">
+        <a class="arrow-link" href={path('blog', lang)}>{m.backToAll}</a>
+      </p>
+    </div>
+  </section>
+
+  <NextSteps lang={lang} steps={['therapies', 'contact', 'about']} deep />
+</Base>
+
+<style>
+  .mast {
+    padding-block: clamp(2rem, 5vw, 3.5rem) clamp(2rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .crumbs {
+    display: flex;
+    gap: 0.6rem;
+    margin-bottom: 1.75rem;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+
+  .mast h1 {
+    max-width: 18ch;
+  }
+
+  .mast .lead {
+    max-width: 42rem;
+    margin-block: 1.4rem 2.25rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .back {
+    margin-top: 2.5rem;
+  }
+
+  @media (max-width: 700px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

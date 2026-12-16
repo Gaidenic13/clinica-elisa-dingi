@@ -1,34 +1,111 @@
 ---
+// Pagina non trovata: non un vicolo cieco, ma un indice delle pagine principali.
 import Base from '../layouts/Base.astro';
+import { categories } from '../data/categories';
+import { site } from '../data/site';
 import { getContent } from '../i18n/content';
-import { path } from '../i18n';
+import { categoryPath, path } from '../i18n';
+import { more } from '../i18n/more';
 
 const { t } = getContent('it');
 const n = t.notFound;
+const m = more('it');
+
+const pages = [
+  { href: path('home', 'it'), label: t.nav.home, text: m.next.home.text },
+  { href: path('about', 'it'), label: t.nav.about, text: m.next.about.text },
+  { href: path('therapies', 'it'), label: t.nav.therapies, text: m.next.therapies.text },
+  ...(site.blogPublished
+    ? [
+        { href: path('blog', 'it'), label: t.nav.blog, text: m.next.blog.text },
+        ...categories.map((category) => ({
+          href: categoryPath(category.slug.it, 'it'),
+          label: category.name.it,
+          text: category.description.it,
+        })),
+      ]
+    : []),
+  { href: path('contact', 'it'), label: t.nav.contact, text: m.next.contact.text },
+  { href: path('urgent', 'it'), label: m.footer.urgent, text: m.footer.urgentNote },
+];
 ---
 
 <Base lang="it" title={`${n.title} | Dott.ssa Elisa Dingi`} description={n.lead} noindex>
-  <section class="page-hero lost">
+  <section class="page-hero page-hero--branch lost">
     <div class="wrap">
       <p class="label">{n.label}</p>
       <h1>{n.h1}</h1>
       <p class="lead">{n.lead}</p>
       <div class="btn-row">
         <a class="btn btn--primary" href={path('home', 'it')}>{n.home}</a>
-        <a class="btn btn--outline" href={`${path('home', 'it')}#contatti`}>{n.contact}</a>
+        <a class="btn btn--outline" href={path('contact', 'it')}>{n.contact}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ruled" aria-labelledby="pagine-title">
+    <div class="wrap cols">
+      <h2 id="pagine-title">{m.notFound.pagesTitle}</h2>
+      <div>
+        <ul class="ruled pages">
+          {
+            pages.map((page) => (
+              <li>
+                <a href={page.href}>
+                  <span class="page-name">{page.label}</span>
+                  <span class="page-text">{page.text}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="english" lang="en">
+          {m.notFound.english}
+          <a href={path('home', 'en')} hreflang="en">{m.notFound.englishLink}</a>
+        </p>
       </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .lost {
-    min-height: 60vh;
-    display: grid;
-    align-items: center;
-  }
-
   .btn-row {
     margin-top: 2rem;
+  }
+
+  .pages a {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: 0.25rem 2rem;
+    align-items: baseline;
+    padding-block: 1rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .page-name {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 1.8vw, 1.45rem);
+    line-height: 1.2;
+    transition: color var(--fast) var(--ease);
+  }
+
+  .pages a:hover .page-name {
+    color: var(--green);
+  }
+
+  .page-text {
+    color: var(--ink-soft);
+  }
+
+  .english {
+    margin-top: 2rem;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 700px) {
+    .pages a {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

@@ -2,7 +2,8 @@
 // nell'altra lingua (hreflang).
 import type { APIRoute } from 'astro';
 import { site } from '../data/site';
-import { articlePath, routes, type Lang, type RouteKey } from '../i18n';
+import { categories } from '../data/categories';
+import { articlePath, categoryPath, routes, type Lang, type RouteKey } from '../i18n';
 import { getArticles, slugOf } from '../lib/blog';
 
 const abs = (p: string) => new URL(p, site.url).href;
@@ -18,6 +19,12 @@ export const GET: APIRoute = async () => {
   const entries: Entry[] = keys.map((key) => ({ it: routes[key].it, en: routes[key].en }));
 
   const [it, en] = await Promise.all([getArticles('it'), getArticles('en')]);
+  categories
+    .filter((category) => it.some((article) => category.keys.includes(article.data.key)))
+    .forEach((category) =>
+      entries.push({ it: categoryPath(category.slug.it, 'it'), en: categoryPath(category.slug.en, 'en') })
+    );
+
   it.forEach((article) => {
     const pair = en.find((other) => other.data.key === article.data.key);
     entries.push({

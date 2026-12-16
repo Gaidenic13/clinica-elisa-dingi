@@ -28,9 +28,12 @@ the real domain is indexed.
 | `src/i18n/it.ts`, `src/i18n/en.ts` | Every piece of interface and page copy, per language. Same keys in both. |
 | `src/data/aree*.ts`, `terapie*.ts`, `percorso*.ts` | Areas of the bubble explorer, therapy paths, education and career. `.en.ts` are the English versions. |
 | `src/content/blog/it/`, `src/content/blog/en/` | The articles, one Markdown file per language. The file name is the URL. |
-| `src/views/` | One template per page (home, about, therapies, article list, article, privacy), used by both languages. |
-| `src/pages/` | The routes. Italian at the root, English under `/en/`. Also `sitemap.xml`, `robots.txt`, `llms.txt` and a `.md` copy of every article. |
-| `src/components/` | Header, footer, contact, portrait, bubble explorer, tree, background field, icons. |
+| `src/data/categories.ts` | The article categories (name, address, description, which articles). Each has its own page. |
+| `src/data/legal.ts` | Legal notice, cookies, accessibility and urgent help, in both languages. Drafts: see the note at the top of the file. |
+| `src/i18n/more.ts` | Copy for the article categories, the contact page, the footer and the "continue from here" band. |
+| `src/views/` | One template per page (home, about, therapies, contact, article hub, category, article, information page), used by both languages. |
+| `src/pages/` | The routes. Italian at the root, English under `/en/`. Also `sitemap.xml`, `robots.txt`, `llms.txt`, a `.md` copy of every article, and `covers/` (one generated SVG cover per article, a branch of the hero tree). |
+| `src/components/` | Header, footer, contact, portrait, bubble explorer, tree, background field, icons, article card, category filter, "continue from here" band. |
 | `src/lib/seo.ts` | Structured data (schema.org JSON-LD). |
 | `src/lib/tree.ts` | The generated tree. Change `TREE_SEED` to draw a different one. |
 | `src/styles/global.css` | Design system: colours, type, buttons, spacing. |
@@ -52,6 +55,29 @@ the real domain is indexed.
   every level is a normal section of the page.
 - **Privacy by design:** no cookies, no analytics, fonts hosted with the site. The contact form sends
   nothing to a server: it opens the visitor's own email app.
+
+## Pages
+
+| Italian | English | Notes |
+|---|---|---|
+| `/` | `/en/` | Home |
+| `/mi-presento/` | `/en/about/` | Training and experience |
+| `/terapie-e-supporto/` | `/en/therapies/` | The kinds of therapy |
+| `/blog/` | `/en/blog/` | Article hub: category filter, featured article, cards |
+| `/blog/categoria/<name>/` | `/en/blog/category/<name>/` | One page per category |
+| `/blog/<article>/` | `/en/blog/<article>/` | Articles |
+| `/contatti/` | `/en/contact/` | Contact details and form |
+| `/aiuto-urgente/` | `/en/urgent-help/` | The practice is not an emergency service; 112 and national lines |
+| `/privacy/`, `/cookie/`, `/note-legali/`, `/accessibilita/` | `/en/privacy/`, `/en/cookies/`, `/en/legal-notice/`, `/en/accessibility/` | Information pages |
+
+**No dead ends.** Every page ends with onward links (the "continue from here" band, related articles
+or the contact section), the 404 page lists the main pages, and the contact form says what to do if
+no email app opens.
+
+**Why there is no "terms and conditions" page and no cookie banner.** Nothing is sold, booked or
+paid for on the site, so the legal notice covers its use. The site sets no cookies and uses no
+tracking, and the Garante's cookie guidelines (10 June 2021) require a banner only for non-technical
+cookies. If online booking, payments, analytics or embedded maps/videos are added, both change.
 
 ## Visibility: SEO, AEO, GEO
 
@@ -86,7 +112,11 @@ What only the practice can do, after the domain points here:
 ## To do before going live
 
 - [ ] Real professional data in `src/data/site.ts`: `albo` (Ordine degli Psicologi, registration number)
-      and `partitaIva`. The old site showed placeholder values.
+      and `partitaIva`. The old site showed placeholder values. Italian law (D.Lgs. 70/2003, art. 7)
+      requires both to be easy to find on the site; they appear in the footer and in the legal notice
+      as soon as the two fields are filled in.
+- [ ] The information pages (privacy, cookies, legal notice, accessibility, urgent help) are drafts:
+      she or her adviser reads them before they are treated as final.
 - [ ] Dott.ssa Dingi reads and approves: the ten articles (both languages), the deeper levels of the
       explorer, the two therapy texts marked `bozza: true`, the home-page FAQ, the privacy page.
 - [ ] Confirm what the site deliberately does not state: fees, session length, online sessions, and

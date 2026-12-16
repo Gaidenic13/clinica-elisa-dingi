@@ -1,22 +1,28 @@
 ---
-// Il blog in italiano: questa sola pagina genera l'elenco (/blog/) e ogni
-// articolo (/blog/<indirizzo>/). Se in src/data/site.ts blogPublished è false,
+// Il blog (italiano): questa sola pagina genera l'elenco, le pagine delle
+// categorie e ogni articolo. Se in src/data/site.ts blogPublished è false,
 // non viene generato nulla.
 import BlogIndex from '../../views/BlogIndex.astro';
+import BlogCategory from '../../views/BlogCategory.astro';
 import Article from '../../views/Article.astro';
+import { categories } from '../../data/categories';
 import { site } from '../../data/site';
 import { getArticles, slugOf } from '../../lib/blog';
+
+const LANG = 'it';
 
 export async function getStaticPaths() {
   if (!site.blogPublished) return [];
   const articles = await getArticles('it');
+  const used = categories.filter((category) => articles.some((article) => category.keys.includes(article.data.key)));
   return [
-    { params: { slug: undefined }, props: { article: undefined } },
+    { params: { slug: undefined }, props: {} },
+    ...used.map((category) => ({ params: { slug: `categoria/${category.slug.it}` }, props: { category } })),
     ...articles.map((article) => ({ params: { slug: slugOf(article) }, props: { article } })),
   ];
 }
 
-const { article } = Astro.props;
+const { article, category } = Astro.props;
 ---
 
-{article ? <Article article={article} /> : <BlogIndex lang="it" />}
+{article ? <Article article={article} /> : category ? <BlogCategory lang={LANG} category={category} /> : <BlogIndex lang={LANG} />}

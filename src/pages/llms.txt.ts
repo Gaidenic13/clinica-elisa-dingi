@@ -4,7 +4,8 @@
 import type { APIRoute } from 'astro';
 import { site } from '../data/site';
 import { getContent } from '../i18n/content';
-import { articlePath, routes } from '../i18n';
+import { categories } from '../data/categories';
+import { articlePath, categoryPath, routes } from '../i18n';
 import { getArticles, slugOf } from '../lib/blog';
 
 const abs = (p: string) => new URL(p, site.url).href;
@@ -36,8 +37,17 @@ export const GET: APIRoute = async () => {
     `- [Home](${abs(routes.home.it)}): presentazione dello studio, aree di intervento, domande frequenti, contatti.`,
     `- [Mi presento](${abs(routes.about.it)}): formazione ed esperienza professionale.`,
     `- [Terapie e supporto](${abs(routes.therapies.it)}): i percorsi proposti, uno per uno.`,
-    ...(site.blogPublished ? [`- [Articoli](${abs(routes.blog.it)}): elenco degli articoli.`] : []),
-    `- [Privacy e cookie](${abs(routes.privacy.it)})`,
+    ...(site.blogPublished
+      ? [
+          `- [Articoli](${abs(routes.blog.it)}): elenco degli articoli, per categoria.`,
+          ...categories.map(
+            (category) => `- [Articoli: ${category.name.it}](${abs(categoryPath(category.slug.it, 'it'))}): ${category.description.it}`
+          ),
+        ]
+      : []),
+    `- [Contatti](${abs(routes.contact.it)}): telefono, WhatsApp, email, indirizzo dello studio.`,
+    `- [Aiuto urgente](${abs(routes.urgent.it)}): lo studio non è un servizio di emergenza; numeri nazionali (112, 1522).`,
+    `- [Privacy](${abs(routes.privacy.it)}), [Cookie](${abs(routes.cookies.it)}), [Note legali](${abs(routes.legal.it)}), [Accessibilità](${abs(routes.accessibility.it)})`,
     '',
   ];
 
@@ -59,6 +69,9 @@ export const GET: APIRoute = async () => {
     `- [About](${abs(routes.about.en)})`,
     `- [Therapies](${abs(routes.therapies.en)})`,
     ...(site.blogPublished ? [`- [Articles](${abs(routes.blog.en)})`] : []),
+    `- [Contact](${abs(routes.contact.en)})`,
+    `- [Urgent help](${abs(routes.urgent.en)})`,
+    `- [Privacy](${abs(routes.privacy.en)}), [Cookies](${abs(routes.cookies.en)}), [Legal notice](${abs(routes.legal.en)}), [Accessibility](${abs(routes.accessibility.en)})`,
     ''
   );
 

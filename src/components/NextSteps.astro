@@ -1,0 +1,147 @@
+---
+// "Continua da qui": tre collegamenti in fondo a ogni pagina interna, così
+// nessuna pagina finisce in un vicolo cieco. Si scelgono le prime tre
+// destinazioni utili, esclusa la pagina in cui ci si trova.
+import { site } from '../data/site';
+import { path, type Lang } from '../i18n';
+import { more } from '../i18n/more';
+
+type Step = 'about' | 'therapies' | 'blog' | 'explorer' | 'contact' | 'home';
+
+interface Props {
+  lang: Lang;
+  /** Le destinazioni, in ordine di preferenza. */
+  steps?: Step[];
+  /** Fondo più scuro, per staccare dalla sezione precedente. */
+  deep?: boolean;
+}
+
+const { lang, steps = ['therapies', 'about', 'blog', 'contact'], deep = false } = Astro.props;
+const m = more(lang).next;
+
+const href: Record<Step, string> = {
+  about: path('about', lang),
+  therapies: path('therapies', lang),
+  blog: path('blog', lang),
+  explorer: `${path('home', lang)}#esplora`,
+  contact: path('contact', lang),
+  home: path('home', lang),
+};
+
+const here = Astro.url.pathname;
+const items = steps
+  .filter((step) => step !== 'blog' || site.blogPublished)
+  .filter((step) => href[step] !== here)
+  .slice(0, 3);
+---
+
+<section class:list={['section', 'section--ruled', 'next', deep && 'section--deep']} aria-labelledby="continua-title">
+  <div class="wrap">
+    <h2 class="label" id="continua-title">{m.title}</h2>
+    <ul>
+      {
+        items.map((step) => (
+          <li>
+            <a href={href[step]}>
+              <span class="step-title">{m[step].label}</span>
+              <span class="step-text">{m[step].text}</span>
+              <svg viewBox="0 0 12 10" width="12" height="10" aria-hidden="true">
+                <path d="M0 5h11M7 1l4 4-4 4" />
+              </svg>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .next {
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  li + li {
+    border-left: 1px solid var(--line);
+  }
+
+  a {
+    position: relative;
+    display: grid;
+    gap: 0.4rem;
+    height: 100%;
+    padding: 1.4rem 3rem 1.5rem 1.5rem;
+    color: var(--ink);
+    text-decoration: none;
+    transition: background-color var(--fast) var(--ease);
+  }
+
+  li:first-child a {
+    padding-left: 0;
+  }
+
+  a:hover {
+    color: var(--ink);
+  }
+
+  .step-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 1.9vw, 1.55rem);
+    line-height: 1.15;
+    transition: color var(--fast) var(--ease);
+  }
+
+  a:hover .step-title {
+    color: var(--green);
+  }
+
+  .step-text {
+    color: var(--ink-soft);
+    font-size: 0.97rem;
+    line-height: 1.5;
+  }
+
+  svg {
+    position: absolute;
+    top: 1.85rem;
+    right: 1.25rem;
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 1.4;
+    transition: translate var(--fast) var(--ease);
+  }
+
+  a:hover svg {
+    translate: 3px 0;
+  }
+
+  @media (max-width: 760px) {
+    ul {
+      grid-template-columns: 1fr;
+    }
+
+    li + li {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    a,
+    li:first-child a {
+      padding: 1.15rem 2.5rem 1.2rem 0;
+    }
+
+    svg {
+      top: 1.55rem;
+      right: 0.25rem;
+    }
+  }
+</style>

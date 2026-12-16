@@ -6,7 +6,7 @@ import { articlePath, other, type Lang } from '../i18n';
 export type Article = CollectionEntry<'blog'>;
 
 // L'ordine con cui gli articoli compaiono nell'elenco (dal più generale al più specifico).
-const ORDER = [
+export const ORDER = [
   'scegliere-psicologo-bologna',
   'psicologo-psicoterapeuta-psichiatra',
   'primo-colloquio',

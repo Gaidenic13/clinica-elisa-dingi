@@ -18,7 +18,7 @@ const items = [
   { href: path('about', lang), label: t.nav.about },
   { href: path('therapies', lang), label: t.nav.therapies },
   ...(site.blogPublished ? [{ href: path('blog', lang), label: t.nav.blog }] : []),
-  { href: `${path('home', lang)}#contatti`, label: t.nav.contact },
+  { href: path('contact', lang), label: t.nav.contact },
 ];
 
 const here = Astro.url.pathname.replace(/\/+$/, '') || '/';
@@ -59,7 +59,7 @@ const isCurrent = (href: string) => {
           </a>
         </li>
       </ul>
-      <a class="btn btn--primary menu-cta" href={`${path('home', lang)}#contatti`}>{t.nav.cta}</a>
+      <a class="btn btn--primary menu-cta" href={path('contact', lang)}>{t.nav.cta}</a>
     </nav>
   </div>
 </header>

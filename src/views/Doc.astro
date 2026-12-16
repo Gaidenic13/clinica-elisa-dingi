@@ -1,0 +1,209 @@
+---
+// Una pagina informativa (privacy, cookie, note legali, accessibilità, aiuto
+// urgente): indice a sinistra, testo a destra, gli altri documenti e i
+// prossimi passi in fondo.
+import Base from '../layouts/Base.astro';
+import NextSteps from '../components/NextSteps.astro';
+import { DOCS_UPDATED, type Doc } from '../data/legal';
+import { formatDate, path, routes, type Lang, type RouteKey } from '../i18n';
+import { more } from '../i18n/more';
+
+interface Props {
+  lang: Lang;
+  doc: Omit<Doc, 'route'>;
+  route: RouteKey;
+  /** L'aiuto urgente mette in risalto la prima sezione. */
+  urgent?: boolean;
+}
+
+const { lang, doc, route, urgent = false } = Astro.props;
+const f = more(lang).footer;
+
+const others = [
+  { route: 'privacy' as RouteKey, label: f.privacy },
+  { route: 'cookies' as RouteKey, label: f.cookies },
+  { route: 'legal' as RouteKey, label: f.legal },
+  { route: 'accessibility' as RouteKey, label: f.accessibility },
+  { route: 'urgent' as RouteKey, label: f.urgent },
+].filter((item) => item.route !== route);
+
+---
+
+<Base lang={lang} title={doc.title} description={doc.description} alternates={routes[route]}>
+  <section class="page-hero page-hero--branch page-hero--b head">
+    <div class="wrap">
+      <p class="label">{doc.label}</p>
+      <h1>{doc.h1}</h1>
+      <p class="lead">{doc.lead}</p>
+      <p class="updated">
+        {f.updated}
+        <time datetime={DOCS_UPDATED.toISOString().slice(0, 10)}>{formatDate(DOCS_UPDATED, lang)}</time>
+      </p>
+    </div>
+  </section>
+
+  <div class="wrap layout">
+    <aside class="side">
+      <nav aria-labelledby="indice-title">
+        <p class="label" id="indice-title">{f.onThisPage}</p>
+        <ol>
+          {
+            doc.sections.map((section) => (
+              <li>
+                <a href={`#${section.id}`}>{section.title}</a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+    </aside>
+
+    <div class:list={['main', urgent && 'main--urgent']}>
+      {
+        doc.sections.map((section) => (
+          <section id={section.id} aria-labelledby={`${section.id}-title`}>
+            <h2 id={`${section.id}-title`}>{section.title}</h2>
+            {section.html.map((paragraph) => (
+              <p set:html={paragraph} />
+            ))}
+          </section>
+        ))
+      }
+
+      <nav class="others" aria-labelledby="altri-documenti-title">
+        <p class="label" id="altri-documenti-title">{f.readAlso}</p>
+        <ul>
+          {
+            others.map((item) => (
+              <li>
+                <a class="arrow-link" href={path(item.route, lang)}>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </div>
+
+  <NextSteps lang={lang} steps={['contact', 'therapies', 'about', 'home']} deep />
+</Base>
+
+<style>
+  .head {
+    padding-bottom: clamp(1.75rem, 4vw, 2.75rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .updated {
+    margin-top: 1.5rem;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: clamp(1.5rem, 6vw, 5rem);
+    align-items: start;
+    padding-block: clamp(2.5rem, 5vw, 4rem) var(--section);
+  }
+
+  .side {
+    position: sticky;
+    top: 6.5rem;
+  }
+
+  .side ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .side li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .side a {
+    display: block;
+    padding-block: 0.7rem;
+    color: var(--ink);
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  .side a:hover {
+    color: var(--green);
+  }
+
+  .main {
+    max-width: 42rem;
+    color: var(--ink-soft);
+    font-size: 1.125rem;
+    line-height: 1.65;
+  }
+
+  .main section {
+    scroll-margin-top: 6.5rem;
+  }
+
+  .main section + section {
+    margin-top: 2.75rem;
+    padding-top: 2.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .main h2 {
+    margin-bottom: 0.9rem;
+    font-size: clamp(1.5rem, 2.6vw, 1.9rem);
+    color: var(--ink);
+  }
+
+  .main :global(strong) {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* Aiuto urgente: la prima indicazione è la più importante della pagina. */
+  .main--urgent section:first-child {
+    padding: 1.5rem 1.6rem 1.6rem;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-left: 3px solid var(--green);
+    border-radius: var(--radius-m);
+    color: var(--ink);
+    font-size: 1.25rem;
+  }
+
+  .main--urgent section:first-child + section {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .others {
+    margin-top: 3.5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .others ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (max-width: 860px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+
+    .side {
+      position: static;
+    }
+  }
+</style>

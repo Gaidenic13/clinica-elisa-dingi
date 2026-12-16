@@ -1,0 +1,150 @@
+---
+// La scheda di un articolo: copertina, categoria, titolo, (descrizione), data
+// di verifica e tempo di lettura. L'intera scheda è un solo collegamento.
+import { categoryOf } from '../data/categories';
+import { getContent } from '../i18n/content';
+import { formatDate, type Lang } from '../i18n';
+import { more } from '../i18n/more';
+import { readingMinutes, urlOf, type Article } from '../lib/blog';
+import { typo } from '../lib/typo';
+
+interface Props {
+  article: Article;
+  lang: Lang;
+  /** Livello del titolo nella pagina. */
+  level?: 2 | 3;
+  /** Mostra la descrizione sotto il titolo. */
+  description?: boolean;
+  /** Mostra la categoria (non serve nella pagina della categoria stessa). */
+  category?: boolean;
+  /** La prima copertina in alto nella pagina si carica subito. */
+  eager?: boolean;
+}
+
+const { article, lang, level = 3, description = false, category = true, eager = false } = Astro.props;
+const { t } = getContent(lang);
+const m = more(lang);
+const Heading = `h${level}` as 'h2' | 'h3';
+const cat = categoryOf(article.data.key);
+---
+
+<a class="card" href={urlOf(article)}>
+  <span class="cover">
+    <img
+      src={`/covers/${article.data.key}.svg`}
+      alt=""
+      width="640"
+      height="400"
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+  </span>
+  <div class="body">
+    {category && cat && <span class="cat">{cat.name[lang]}</span>}
+    <Heading class="title">{typo(article.data.title)}</Heading>
+    {description && <span class="desc">{typo(article.data.description)}</span>}
+  </div>
+  <span class="meta">
+    <span>
+      <span class="visually-hidden">{t.blog.verified}</span>
+      {formatDate(article.data.date, lang)} · {readingMinutes(article)} min
+    </span>
+    <span class="go" aria-hidden="true">
+      {m.blog.read}
+      <svg viewBox="0 0 12 10" width="12" height="10"><path d="M0 5h11M7 1l4 4-4 4"></path></svg>
+    </span>
+  </span>
+</a>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    overflow: hidden;
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color var(--fast) var(--ease);
+  }
+
+  .card:hover {
+    border-color: var(--line-control);
+    color: var(--ink);
+  }
+
+  .cover {
+    display: block;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper-deep);
+  }
+
+  .cover img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .body {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    flex: 1;
+    padding: 1.25rem 1.35rem 0;
+  }
+
+  .cat {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--green);
+  }
+
+  .title {
+    font-size: clamp(1.25rem, 1.6vw, 1.4rem);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .desc {
+    color: var(--ink-soft);
+    font-size: 0.97rem;
+    line-height: 1.5;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem 1rem;
+    margin: 1.1rem 1.35rem 0;
+    padding-block: 0.85rem 1rem;
+    border-top: 1px solid var(--line);
+    color: var(--ink-soft);
+    font-size: 0.85rem;
+  }
+
+  .go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  .go svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    transition: translate var(--fast) var(--ease);
+  }
+
+  .card:hover .go svg {
+    translate: 3px 0;
+  }
+</style>

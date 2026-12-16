@@ -4,10 +4,13 @@
 // fonti, data di verifica.
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import ArticleCard from '../components/ArticleCard.astro';
 import Portrait from '../components/Portrait.astro';
+import { categoryOf } from '../data/categories';
 import { site } from '../data/site';
 import { getContent } from '../i18n/content';
-import { articlePath, formatDate, path, type Lang } from '../i18n';
+import { articlePath, categoryPath, formatDate, path, type Lang } from '../i18n';
+import { more } from '../i18n/more';
 import { getArticles, getTranslation, readingMinutes, slugOf, type Article } from '../lib/blog';
 import { articleSchema, breadcrumbSchema, faqSchema } from '../lib/seo';
 import { typo } from '../lib/typo';
@@ -20,6 +23,9 @@ const { article } = Astro.props;
 const lang = article.data.lang as Lang;
 const { t } = getContent(lang);
 const b = t.blog;
+const m = more(lang).blog;
+const category = categoryOf(article.data.key);
+const categoryUrl = category && categoryPath(category.slug[lang], lang);
 
 const data = typo({
   title: article.data.title,
@@ -43,7 +49,12 @@ const alternates = {
 
 const all = await getArticles(lang);
 const position = all.findIndex((entry) => entry.id === article.id);
-const related = [1, 2, 3].map((step) => all[(position + step) % all.length]).filter((entry) => entry.id !== article.id);
+// Prima gli altri articoli della stessa categoria, poi quelli che seguono nell'elenco.
+const sameCategory = all.filter((entry) => entry.id !== article.id && category?.keys.includes(entry.data.key));
+const following = [1, 2, 3, 4, 5]
+  .map((step) => all[(position + step) % all.length])
+  .filter((entry) => entry.id !== article.id && !sameCategory.includes(entry));
+const related = [...sameCategory, ...following].slice(0, 3);
 
 const schema = [
   articleSchema({
@@ -58,6 +69,7 @@ const schema = [
   breadcrumbSchema([
     { name: b.breadcrumbHome, path: path('home', lang) },
     { name: b.label, path: path('blog', lang) },
+    ...(category && categoryUrl ? [{ name: category.name[lang], path: categoryUrl }] : []),
     { name: article.data.title, path: url },
   ]),
   ...(article.data.faq.length ? [faqSchema(article.data.faq)] : []),
@@ -79,6 +91,14 @@ const schema = [
           <a href={path('home', lang)}>{b.breadcrumbHome}</a>
           <span aria-hidden="true">/</span>
           <a href={path('blog', lang)}>{b.label}</a>
+          {
+            category && categoryUrl && (
+              <>
+                <span aria-hidden="true">/</span>
+                <a href={categoryUrl}>{category.name[lang]}</a>
+              </>
+            )
+          }
         </nav>
         <h1>{data.title}</h1>
         <p class="meta">
@@ -182,7 +202,7 @@ const schema = [
           <h2 id="cta-title">{b.ctaTitle}</h2>
           <p>{b.ctaText}</p>
           <div class="btn-row">
-            <a class="btn btn--primary" href={`${path('home', lang)}#contatti`}>{b.ctaButton}</a>
+            <a class="btn btn--primary" href={path('contact', lang)}>{b.ctaButton}</a>
             <a class="arrow-link" href={site.phoneHref}>{site.phone}</a>
           </div>
         </section>
@@ -207,15 +227,24 @@ const schema = [
   {
     related.length > 0 && (
       <section class="section section--ruled section--deep" aria-labelledby="altri-title">
-        <div class="wrap cols">
-          <h2 id="altri-title">{b.relatedTitle}</h2>
-          <ul class="ruled related">
+        <div class="wrap">
+          <div class="related-head">
+            <h2 id="altri-title">{b.relatedTitle}</h2>
+            <p>
+              {categoryUrl && (
+                <a class="arrow-link" href={categoryUrl}>
+                  {m.moreIn}
+                </a>
+              )}
+              <a class="arrow-link" href={path('blog', lang)}>
+                {m.backToAll}
+              </a>
+            </p>
+          </div>
+          <ul class="related">
             {related.map((entry) => (
               <li>
-                <a href={articlePath(slugOf(entry), lang)}>
-                  <span class="related-title">{typo(entry.data.title)}</span>
-                  <span class="related-desc">{typo(entry.data.description)}</span>
-                </a>
+                <ArticleCard article={entry} lang={lang} level={3} />
               </li>
             ))}
           </ul>
@@ -506,29 +535,35 @@ const schema = [
     font-weight: 600;
   }
 
-  .related a {
+  .related-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .related-head p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 2rem;
+  }
+
+  .related {
     display: grid;
-    gap: 0.4rem;
-    padding-block: 1.3rem;
-    color: var(--ink);
-    text-decoration: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .related-title {
-    font-family: var(--font-display);
-    font-size: clamp(1.35rem, 2vw, 1.6rem);
-    font-weight: 400;
-    line-height: 1.15;
-  }
-
-  .related-desc {
-    color: var(--ink-soft);
-    font-size: 1rem;
-    line-height: 1.5;
-  }
-
-  .related a:hover .related-title {
-    color: var(--green);
+  @media (max-width: 1000px) {
+    .related {
+      grid-template-columns: 1fr;
+      max-width: 34rem;
+    }
   }
 
   @media (max-width: 860px) {
