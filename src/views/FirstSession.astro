@@ -1,0 +1,273 @@
+---
+// La pagina del primo colloquio: la richiesta a passi e, sotto, che cosa
+// aspettarsi. I dati che lo studio non ha ancora fornito (durata, costo,
+// lingua dei colloqui) compaiono come <Todo>, mai inventati.
+import Base from '../layouts/Base.astro';
+import AppointmentRequest from '../components/AppointmentRequest.astro';
+import NextSteps from '../components/NextSteps.astro';
+import Todo from '../components/Todo.astro';
+import { site } from '../data/site';
+import { appointment, CODICE_URL } from '../data/appointment';
+import { getContent } from '../i18n/content';
+import { path, routes, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
+import { getArticles, urlOf } from '../lib/blog';
+import { absoluteUrl, breadcrumbSchema, PRACTICE_ID, WEBSITE_ID } from '../lib/seo';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { t, primoPasso } = getContent(lang);
+const u = ui(lang);
+const p = appointment(lang).page;
+
+// L'articolo che racconta il primo colloquio per esteso (solo se il blog è pubblicato).
+const article = site.blogPublished
+  ? (await getArticles(lang)).find((entry) => entry.data.key === 'primo-colloquio')
+  : undefined;
+
+// Una riga compare se il dato c'è, oppure se i segnaposto sono attivi.
+const showDuration = Boolean(site.firstSessionMinutes) || site.showPlaceholders;
+const showCost = Boolean(site.firstSessionFee) || site.showPlaceholders;
+const showLanguage = Boolean(p.language.title) && (Boolean(site.languages) || site.showPlaceholders);
+
+const schema = [
+  breadcrumbSchema([
+    { name: t.blog.breadcrumbHome, path: path('home', lang) },
+    { name: p.label, path: path('firstSession', lang) },
+  ]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: p.h1,
+    description: p.description,
+    url: absoluteUrl(path('firstSession', lang)),
+    inLanguage: lang,
+    isPartOf: { '@id': WEBSITE_ID },
+    about: { '@id': PRACTICE_ID },
+  },
+];
+---
+
+<Base lang={lang} title={p.title} description={p.description} alternates={routes.firstSession} schema={schema}>
+  <section class="page-hero page-hero--branch">
+    <div class="wrap">
+      <p class="label">{p.label}</p>
+      <h1>{p.h1}</h1>
+      <p class="lead">{p.lead}</p>
+    </div>
+  </section>
+
+  <!-- La richiesta -->
+  <section class="section--ruled section--deep request" id="richiesta" aria-labelledby="richiesta-title">
+    <div class="wrap request-grid">
+      <div class="request-intro">
+        <h2 id="richiesta-title">{p.requestTitle}</h2>
+        <p>{p.requestText}</p>
+      </div>
+      <div class="request-panel">
+        <AppointmentRequest lang={lang} uid="pagina" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Che cosa aspettarsi -->
+  <section class="section section--ruled" id="che-cosa-aspettarsi" aria-labelledby="aspettarsi-title">
+    <div class="wrap cols">
+      <h2 id="aspettarsi-title">{p.expectTitle}</h2>
+      <div class="expect">
+        <dl class="ruled">
+          <div>
+            <dt>{p.what.title}</dt>
+            <dd>
+              {p.what.text.map((paragraph) => <p>{paragraph}</p>)}
+              <p>{primoPasso.note}</p>
+            </dd>
+          </div>
+
+          {
+            showDuration && (
+              <div>
+                <dt>{p.duration.title}</dt>
+                <dd>
+                  <p>
+                    {p.duration.text}{' '}
+                    {site.firstSessionMinutes ? (
+                      <span class="figure">
+                        {site.firstSessionMinutes} {p.duration.unit}
+                      </span>
+                    ) : (
+                      <Todo what="durata del primo colloquio, in minuti" lang={lang} />
+                    )}
+                  </p>
+                </dd>
+              </div>
+            )
+          }
+
+          {
+            showCost && (
+              <div>
+                <dt>{p.cost.title}</dt>
+                <dd>
+                  <p>
+                    {p.cost.text}{' '}
+                    {site.firstSessionFee ? (
+                      <span class="figure">{site.firstSessionFee}</span>
+                    ) : (
+                      <Todo what="costo del primo colloquio" lang={lang} />
+                    )}
+                  </p>
+                  <p>{p.cost.note}</p>
+                </dd>
+              </div>
+            )
+          }
+
+          <div>
+            <dt>{p.confidentiality.title}</dt>
+            <dd>
+              <p>{p.confidentiality.text}</p>
+              <p class="source">
+                {p.confidentiality.sourceLabel}
+                <a href={CODICE_URL} rel="noopener" hreflang="it">{p.confidentiality.sourceLink}</a>
+                {p.confidentiality.sourceNote}
+              </p>
+            </dd>
+          </div>
+
+          <div>
+            <dt>{p.referral.title}</dt>
+            <dd><p>{p.referral.text}</p></dd>
+          </div>
+
+          <div>
+            <dt>{p.comfort.title}</dt>
+            <dd><p>{p.comfort.text}</p></dd>
+          </div>
+
+          {
+            showLanguage && (
+              <div>
+                <dt>{p.language.title}</dt>
+                <dd>
+                  <p>{site.languages ? site.languages : <Todo what="lingue in cui riceve" lang={lang} />}</p>
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+
+        {
+          article && (
+            <a class="arrow-link after" href={urlOf(article)}>
+              {t.home.stepsLink}
+            </a>
+          )
+        }
+
+        <p class="urgent">
+          {p.notEmergency}
+          {u.emergency}
+          <a href={path('urgent', lang)}>{p.urgentLink}</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <NextSteps lang={lang} steps={['therapies', 'about', 'blog', 'contact']} deep />
+</Base>
+
+<style>
+  .page-hero h1 {
+    max-width: 16ch;
+  }
+
+  /* ---------- La richiesta ---------- */
+
+  .request {
+    padding-block: clamp(1.75rem, 4vw, 3rem) clamp(2.25rem, 5vw, 4rem);
+    scroll-margin-top: 0.5rem;
+  }
+
+  .request-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: clamp(1.5rem, 6vw, 5rem);
+    align-items: start;
+  }
+
+  .request-intro p {
+    max-width: 24rem;
+    margin-top: 1rem;
+    color: var(--ink-soft);
+  }
+
+  .request-panel {
+    max-width: 44rem;
+    padding: clamp(1.25rem, 3.5vw, 2.5rem);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+  }
+
+  /* ---------- Che cosa aspettarsi ---------- */
+
+  .expect {
+    max-width: 42rem;
+  }
+
+  .expect dl > div {
+    padding-block: 1.5rem 1.6rem;
+  }
+
+  .expect dt {
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 1.9vw, 1.5rem);
+    line-height: 1.2;
+  }
+
+  .expect dd {
+    margin: 0.6rem 0 0;
+    color: var(--ink-soft);
+  }
+
+  .source {
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .after {
+    margin-top: 1rem;
+  }
+
+  .urgent {
+    margin-top: 1.75rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line-strong);
+    border-left: 3px solid var(--green);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+    font-size: 0.97rem;
+    line-height: 1.5;
+  }
+
+  /* Sotto questa larghezza il modulo prende tutta la riga: le opzioni restano comode. */
+  @media (max-width: 1080px) {
+    .request-grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+  }
+</style>
+
+<style is:global>
+  /* Sui telefoni la barra delle azioni è fissa in fondo: chi si muove con la
+     tastiera non deve trovarsi il fuoco nascosto lì sotto. (Vale per ogni
+     pagina: il posto giusto di questa regola è src/styles/riparo.css.) */
+  html {
+    scroll-padding-bottom: var(--bar-h);
+  }
+</style>
