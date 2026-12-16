@@ -252,19 +252,25 @@ const firstSessionArticle = slugFor('primo-colloquio');
     z-index: 2;
     display: grid;
     align-items: center;
-    min-height: clamp(34rem, 80vh, 46rem);
+    min-height: clamp(36rem, 88vh, 52rem);
     padding-block: clamp(2.5rem, 6vw, 4.5rem);
     pointer-events: none;
   }
 
   .hero-text {
-    max-width: min(33rem, 44vw);
+    /* the left third of the hero: the crown spreads over the rest */
+    max-width: min(33rem, 33vw);
     pointer-events: auto;
+  }
+
+  /* sized so the longest line fits the text column at every desktop width */
+  .hero-text :global(h1) {
+    font-size: clamp(2.5rem, 4.4vw, 4.1rem);
   }
 
   .hero-text :global(h1 em) {
     font-style: italic;
-    font-weight: 500;
+    font-weight: 400;
   }
 
   .hero-text .lead {
@@ -279,10 +285,8 @@ const firstSessionArticle = slugFor('primo-colloquio');
     margin-top: 2.25rem;
     padding-top: 1.125rem;
     border-top: 1px solid var(--line-strong);
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
     color: var(--ink-soft);
   }
 
@@ -290,13 +294,22 @@ const firstSessionArticle = slugFor('primo-colloquio');
     color: var(--ink);
   }
 
-  .hero-tree {
+  /* The tree is much larger than the hero and is cropped by its edges: the
+     crown enters from the top and spreads across, the trunk runs down the
+     right side and off the bottom. */
+  .hero-tree :global(.tree) {
     position: absolute;
     z-index: 1;
-    right: -5vw;
-    bottom: 0;
-    /* never taller than the hero itself, so the whole crown shows */
-    width: min(52vw, calc(clamp(34rem, 80vh, 46rem) * 1.02));
+    top: -4vw;
+    right: -32vw;
+    width: 88vw;
+  }
+
+  .hero-tree :global(.tree-controls) {
+    position: absolute;
+    z-index: 3;
+    left: 56%;
+    bottom: 1.25rem;
   }
 
   /* ---------- Quote ---------- */
@@ -317,8 +330,8 @@ const firstSessionArticle = slugFor('primo-colloquio');
   .quote p {
     font-family: var(--font-display);
     font-style: italic;
-    font-size: clamp(1.9rem, 3.8vw, 2.9rem);
-    line-height: 1.12;
+    font-size: clamp(1.5rem, 3.2vw, 2.3rem);
+    line-height: 1.25;
   }
 
   /* With a photograph behind it, the quote sits low on a darkened image. */
@@ -359,12 +372,10 @@ const firstSessionArticle = slugFor('primo-colloquio');
 
   .quote p.quote-credit {
     margin-top: 1.5rem;
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-style: normal;
-    font-size: 0.625rem;
-    letter-spacing: 0.14em;
+    font-size: 0.8rem;
     line-height: 1.4;
-    text-transform: uppercase;
     color: rgb(246 240 228 / 0.82);
   }
 
@@ -388,7 +399,7 @@ const firstSessionArticle = slugFor('primo-colloquio');
 
   .note strong {
     color: var(--ink);
-    font-weight: 700;
+    font-weight: 600;
   }
 
   /* ---------- Paths and article lists ---------- */
@@ -425,15 +436,15 @@ const firstSessionArticle = slugFor('primo-colloquio');
 
   .path-title {
     font-family: var(--font-display);
-    font-size: clamp(1.6rem, 2.3vw, 1.9rem);
-    font-weight: 600;
-    line-height: 1.08;
+    font-size: clamp(1.35rem, 2vw, 1.6rem);
+    font-weight: 400;
+    line-height: 1.15;
   }
 
   .path-text {
     color: var(--ink-soft);
-    font-size: 1.2rem;
-    line-height: 1.35;
+    font-size: 1rem;
+    line-height: 1.5;
   }
 
   .path-arrow {
@@ -480,10 +491,10 @@ const firstSessionArticle = slugFor('primo-colloquio');
   }
 
   .facts dt {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.16em;
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
     color: var(--green);
   }
@@ -504,10 +515,11 @@ const firstSessionArticle = slugFor('primo-colloquio');
   }
 
   .step-num {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.16em;
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
     color: var(--green);
   }
 
@@ -525,9 +537,9 @@ const firstSessionArticle = slugFor('primo-colloquio');
 
   .faq dt {
     font-family: var(--font-display);
-    font-size: clamp(1.5rem, 2.1vw, 1.75rem);
-    font-weight: 600;
-    line-height: 1.12;
+    font-size: clamp(1.25rem, 1.8vw, 1.45rem);
+    font-weight: 400;
+    line-height: 1.2;
   }
 
   .faq dd {
@@ -538,24 +550,49 @@ const firstSessionArticle = slugFor('primo-colloquio');
 
   /* ---------- Small screens ---------- */
 
-  @media (max-width: 860px) {
+  @media (max-width: 960px) {
     .hero-grid {
       min-height: 0;
-      padding-bottom: 0.5rem;
+      padding-bottom: 0;
     }
 
     .hero-text {
       max-width: 34rem;
     }
 
+    /* Below the text: a tall band the crown fills from edge to edge. */
     .hero-tree {
       position: relative;
-      right: auto;
-      width: min(112%, 36rem);
-      margin-left: auto;
-      margin-right: -4%;
-      --tree-controls-left: var(--gutter);
+      height: min(96vw, 40rem);
     }
+
+    .hero-tree :global(.tree) {
+      top: -3vw;
+      right: -44vw;
+      width: 172vw;
+    }
+
+    /* A paper strip at the foot of the band, so the trunk never runs
+       behind the two controls. */
+    .hero-tree :global(.tree-controls) {
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 0.25rem var(--gutter);
+      background: var(--paper);
+      border-top: 1px solid var(--line);
+    }
+  }
+
+  @media (min-width: 480px) and (max-width: 960px) {
+    .hero-tree :global(.tree-controls) {
+      grid-auto-flow: column;
+      justify-content: start;
+      column-gap: 1.75rem;
+    }
+  }
+
+  @media (max-width: 860px) {
 
     .paths a {
       grid-template-columns: 1fr auto;

@@ -38,16 +38,17 @@ const leafGroups = LEAF_COLORS.map((color, index) => {
     <g class="leaves" set:html={leafGroups} />
   </svg>
   <canvas aria-hidden="true" data-tree-canvas></canvas>
+</div>
 
-  <div class="controls" data-tree-controls hidden>
-    <button type="button" class="hold" data-tree-hold>
-      {t.tree.hold}
-    </button>
-    <button type="button" class="pause" aria-pressed="false" data-tree-pause>
-      <span class="when-playing"><Icon name="pausa" size={16} /> {t.tree.pause}</span>
-      <span class="when-paused"><Icon name="play" size={16} /> {t.tree.resume}</span>
-    </button>
-  </div>
+<!-- I comandi stanno fuori dal riquadro dell'albero: è la pagina a decidere dove metterli. -->
+<div class="tree-controls" data-tree-controls hidden>
+  <button type="button" class="hold" data-tree-hold>
+    {t.tree.hold}
+  </button>
+  <button type="button" class="pause" aria-pressed="false" data-tree-pause>
+    <span class="when-playing"><Icon name="pausa" size={16} /> {t.tree.pause}</span>
+    <span class="when-paused"><Icon name="play" size={16} /> {t.tree.resume}</span>
+  </button>
 </div>
 
 <script>
@@ -87,9 +88,9 @@ const leafGroups = LEAF_COLORS.map((color, index) => {
     if (reduce.matches) return;
 
     const canvas = root.querySelector<HTMLCanvasElement>('[data-tree-canvas]');
-    const controls = root.querySelector<HTMLElement>('[data-tree-controls]');
-    const holdButton = root.querySelector<HTMLButtonElement>('[data-tree-hold]');
-    const pauseButton = root.querySelector<HTMLButtonElement>('[data-tree-pause]');
+    const controls = root.parentElement?.querySelector<HTMLElement>('[data-tree-controls]');
+    const holdButton = controls?.querySelector<HTMLButtonElement>('[data-tree-hold]');
+    const pauseButton = controls?.querySelector<HTMLButtonElement>('[data-tree-pause]');
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx || !controls || !holdButton || !pauseButton || typeof Path2D === 'undefined') return;
 
@@ -143,7 +144,11 @@ const leafGroups = LEAF_COLORS.map((color, index) => {
 
     function resize() {
       const rect = canvas!.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // The tree is drawn very large: cap the drawing surface at about four
+      // million pixels so wide, high-density screens stay smooth.
+      const pixels = rect.width * rect.height * dpr * dpr;
+      if (pixels > 4_000_000) dpr *= Math.sqrt(4_000_000 / pixels);
       canvas!.width = Math.max(1, Math.round(rect.width * dpr));
       canvas!.height = Math.max(1, Math.round(rect.height * dpr));
       scale = canvas!.width / TREE_VIEW.w;
@@ -465,20 +470,17 @@ const leafGroups = LEAF_COLORS.map((color, index) => {
     cursor: grabbing;
   }
 
-  .controls {
-    position: absolute;
-    left: var(--tree-controls-left, 0px);
-    bottom: 1.25rem;
+  .tree-controls {
     display: grid;
     justify-items: start;
     gap: 0.1rem;
   }
 
-  .controls[hidden] {
+  .tree-controls[hidden] {
     display: none;
   }
 
-  .controls button {
+  .tree-controls button {
     display: inline-flex;
     align-items: center;
     min-height: 2.5rem;
@@ -486,10 +488,8 @@ const leafGroups = LEAF_COLORS.map((color, index) => {
     border: 0;
     background: transparent;
     color: var(--ink-soft);
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.22em;
@@ -498,14 +498,14 @@ const leafGroups = LEAF_COLORS.map((color, index) => {
     touch-action: manipulation;
   }
 
-  .controls button:hover {
+  .tree-controls button:hover {
     color: var(--ink);
     text-decoration-color: currentColor;
   }
 
-  .controls .hold {
+  .tree-controls .hold {
     color: var(--ink);
-    font-weight: 500;
+    font-weight: 600;
   }
 
   .pause span {
@@ -515,11 +515,11 @@ const leafGroups = LEAF_COLORS.map((color, index) => {
   }
 
   .pause .when-paused,
-  .is-paused .pause .when-playing {
+  .is-paused + .tree-controls .pause .when-playing {
     display: none;
   }
 
-  .is-paused .pause .when-paused {
+  .is-paused + .tree-controls .pause .when-paused {
     display: inline-flex;
   }
 </style>

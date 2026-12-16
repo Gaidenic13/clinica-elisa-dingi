@@ -39,10 +39,12 @@ the real domain is indexed.
 
 ## Design
 
-- **System:** one green accent, warm cream surfaces, near-black text and dark bands. Cormorant Garamond
-  for headings and text, IBM Plex Mono for labels and interface copy. Flat surfaces with borders, no
-  shadows. Motion is minimal (220ms for controls, 1000ms for the large transitions).
-- **Hero:** a generated tree in front of a slowly breathing haze (WebGL). Press and hold on the tree and
+- **System:** one green accent, warm cream surfaces, near-black text and dark bands. Newsreader for
+  headings, Source Sans 3 for text and interface (the owner preferred these to the Cormorant Garamond
+  and IBM Plex Mono of the December specification). Flat surfaces with borders, no shadows. Motion is
+  minimal (220ms for controls, 1000ms for the large transitions).
+- **Hero:** a generated tree, drawn larger than the hero and cropped by its edges so the crown spreads
+  across it, in front of a slowly breathing haze (WebGL). Press and hold on the tree and
   its leaves fall; release and they grow back. One "stop the movement" control stops both. With
   "reduce motion", or without JavaScript or WebGL, both are still.
 - **Bubble explorer:** pick a bubble and zoom in one level at a time (all areas → one area → a closer

@@ -76,7 +76,7 @@ export function buildTree(seed = TREE_SEED): Tree {
       x: f(x + Math.cos(dir) * dist),
       y: f(y + Math.sin(dir) * dist * 0.85),
       r: Math.round(lrnd() * 360),
-      s: f(lbetween(20, 35)),
+      s: f(lbetween(14, 25)),
       c: pickColor(),
     });
   };
@@ -138,14 +138,14 @@ export function buildTree(seed = TREE_SEED): Tree {
 
     // foglie lungo i rami sottili e a ciuffi sulle punte
     if (depth >= 3) {
-      const along = last ? 2 : 1;
+      const along = last ? 3 : 1;
       for (let i = 0; i < along; i++) {
         const t = lbetween(0.25, 1);
         addLeaf(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 34);
       }
     }
     if (last) {
-      const tuft = Math.round(lbetween(4, 8));
+      const tuft = Math.round(lbetween(7, 12));
       for (let i = 0; i < tuft; i++) addLeaf(x1, y1, 62);
       return;
     }
