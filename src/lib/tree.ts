@@ -9,9 +9,9 @@ export const TREE_VIEW = { x: -60, y: 20, w: 1150, h: 1114 };
 // Il seme che dà a questo albero la sua forma. Cambiarlo ne disegna un altro.
 export const TREE_SEED = 8;
 
-// Colori delle foglie: verdi, con qualche foglia ocra e terracotta.
-export const LEAF_COLORS = ['#2e4a3b', '#4f6b52', '#7f9672', '#b8873c', '#9a4b31'];
-const COLOR_WEIGHTS = [0.32, 0.27, 0.21, 0.1, 0.1];
+// Colori delle foglie: i verdi della palette, con qualche foglia color ambra.
+export const LEAF_COLORS = ['#35552b', '#4b7a3d', '#7d9f73', '#a9bfa2', '#c9a25a'];
+const COLOR_WEIGHTS = [0.24, 0.3, 0.24, 0.13, 0.09];
 
 // Forma di una foglia lunga 1, con la punta verso l'alto.
 export const LEAF_PATH = 'M0-.5C.33-.24.33.2 0 .5-.33.2-.33-.24 0-.5Z';

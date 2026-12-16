@@ -1,65 +1,74 @@
 ---
-import '@fontsource-variable/newsreader/opsz.css';
-import '@fontsource-variable/newsreader/opsz-italic.css';
-import '@fontsource-variable/source-sans-3';
+import '@fontsource-variable/cormorant-garamond';
+import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
 import '../styles/global.css';
 
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
+import { getContent } from '../i18n/content';
+import { htmlLang, ogLocale, other, type Lang } from '../i18n';
+import { absoluteUrl, practiceSchema, personSchema, websiteSchema } from '../lib/seo';
 
 interface Props {
-  title?: string;
-  description?: string;
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Indirizzo della stessa pagina nelle due lingue (se esiste in entrambe). */
+  alternates?: { it?: string; en?: string };
+  /** Altri blocchi di dati strutturati propri della pagina. */
+  schema?: object[];
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
 }
 
-const { title, description = site.description } = Astro.props;
-const fullTitle = title
-  ? `${title} | ${site.name}`
-  : `${site.name} | ${site.role} a ${site.city}`;
+const { lang, title, description, alternates = {}, schema = [], ogType = 'website', noindex = false } = Astro.props;
+const { t } = getContent(lang);
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'ProfessionalService',
-  name: `${site.name} - ${site.role}`,
-  description: site.description,
-  telephone: site.phone,
-  email: site.email,
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: site.address.street,
-    postalCode: site.address.postalCode,
-    addressLocality: site.address.city,
-    addressCountry: 'IT',
-  },
-};
+const canonical = absoluteUrl(alternates[lang] ?? Astro.url.pathname);
+const otherLang = other(lang);
+const otherPath = alternates[otherLang];
+
+const blocks = [practiceSchema(lang), personSchema(lang), websiteSchema(lang), ...schema];
 ---
 
 <!doctype html>
-<html lang="it">
+<html lang={htmlLang[lang]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{fullTitle}</title>
+    <title>{title}</title>
     <meta name="description" content={description} />
-    {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />}
-    <meta name="theme-color" content="#f4f0e8" />
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="it_IT" />
-    <meta property="og:title" content={fullTitle} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    {alternates.it && <link rel="alternate" hreflang="it" href={absoluteUrl(alternates.it)} />}
+    {alternates.en && <link rel="alternate" hreflang="en" href={absoluteUrl(alternates.en)} />}
+    {alternates.it && <link rel="alternate" hreflang="x-default" href={absoluteUrl(alternates.it)} />}
+    <meta name="theme-color" content="#f6f0e4" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={ogLocale[lang]} />
+    {otherPath && <meta property="og:locale:alternate" content={ogLocale[otherLang]} />}
+    <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={absoluteUrl('/images/natura-colline.jpg')} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {blocks.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
   </head>
   <body>
-    <a class="skip-link" href="#contenuto">Vai al contenuto</a>
-    <Header />
+    <a class="skip-link" href="#contenuto">{t.nav.skip}</a>
+    <Header lang={lang} otherPath={otherPath} />
     <main id="contenuto">
       <slot />
     </main>
-    <Footer />
+    <Footer lang={lang} />
   </body>
 </html>

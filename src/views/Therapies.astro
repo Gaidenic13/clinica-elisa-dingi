@@ -1,0 +1,207 @@
+---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import Base from '../layouts/Base.astro';
+import Contact from '../components/Contact.astro';
+import { getContent } from '../i18n/content';
+import { articlePath, path, routes, type Lang } from '../i18n';
+import { getArticles, slugOf } from '../lib/blog';
+import { breadcrumbSchema } from '../lib/seo';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { t, terapie } = getContent(lang);
+const p = t.therapies;
+
+// Fotografia sotto l'apertura: compare se in public/images/ c'è "natura-colline".
+const photo = ['natura-colline.webp', 'natura-colline.jpg'].find((file) =>
+  existsSync(join(process.cwd(), 'public', 'images', file))
+);
+
+// Per ogni percorso, l'articolo che lo approfondisce (se pubblicato).
+const articles = await getArticles(lang);
+const related: Record<string, string> = {
+  'terapia-individuale': 'psicoterapia-psicodinamica',
+  'terapia-di-coppia': 'terapia-di-coppia',
+  'consulenza-sulla-genitorialita': 'mediazione-familiare',
+  'terapia-con-adolescenti': 'adolescenti-disagio',
+};
+const articleFor = (id: string) => articles.find((article) => article.data.key === related[id]);
+
+const schema = [
+  breadcrumbSchema([
+    { name: t.nav.home, path: path('home', lang) },
+    { name: t.nav.therapies, path: path('therapies', lang) },
+  ]),
+];
+---
+
+<Base lang={lang} title={p.title} description={p.description} alternates={routes.therapies} schema={schema}>
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="label">{p.label}</p>
+      <h1>{p.h1}</h1>
+      <p class="lead">{p.lead}</p>
+
+      <nav class="jump" aria-label={p.jumpLabel}>
+        <ul>
+          {
+            terapie.map((item) => (
+              <li>
+                <a href={`#${item.id}`}>{item.title}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </section>
+
+  {
+    photo && (
+      <figure class="band">
+        <img src={`/images/${photo}`} alt={p.photoAlt} width="2000" height="1333" loading="lazy" decoding="async" />
+        <figcaption class="wrap">{p.photoCredit}</figcaption>
+      </figure>
+    )
+  }
+
+  {
+    terapie.map((item) => {
+      const article = articleFor(item.id);
+      return (
+        <section class="section section--ruled therapy" id={item.id} aria-labelledby={`${item.id}-title`}>
+          <div class="wrap cols">
+            <div class="therapy-head">
+              <h2 id={`${item.id}-title`}>{item.title}</h2>
+              <p class="summary">{item.summary}</p>
+            </div>
+            <div class="therapy-body">
+              <div class="prose">
+                {item.paragraphs.map((paragraph) => (
+                  <p>{paragraph}</p>
+                ))}
+              </div>
+              {item.detail && (
+                <div class="detail">
+                  <h3>{item.detail.title}</h3>
+                  <div class="prose">
+                    {item.detail.paragraphs.map((paragraph) => (
+                      <p>{paragraph}</p>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <div class="links">
+                <a class="arrow-link" href="#contatti">
+                  {p.talk}
+                </a>
+                {article && (
+                  <a class="arrow-link" href={articlePath(slugOf(article), lang)}>
+                    {p.readMore}: {article.data.title}
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    })
+  }
+
+  <Contact lang={lang} />
+</Base>
+
+<style>
+  .jump {
+    margin-top: 2.25rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .jump a {
+    display: inline-block;
+    padding-block: 0.8rem;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-underline-offset: 0.4em;
+  }
+
+  .band {
+    margin: 0;
+  }
+
+  .band img {
+    width: 100%;
+    height: clamp(14rem, 34vw, 27rem);
+    object-fit: cover;
+    object-position: 50% 52%;
+  }
+
+  .band figcaption {
+    padding-block: 0.6rem 0;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-align: right;
+  }
+
+  .therapy {
+    scroll-margin-top: 4.5rem;
+  }
+
+  .therapy-head {
+    position: sticky;
+    top: 6.5rem;
+  }
+
+  .summary {
+    margin-top: 1.125rem;
+    max-width: 22rem;
+    color: var(--ink-soft);
+  }
+
+  .therapy-body {
+    display: grid;
+    gap: 1.75rem;
+    justify-items: start;
+  }
+
+  .detail {
+    padding-left: clamp(1rem, 2.5vw, 1.75rem);
+    border-left: 1px solid var(--green);
+  }
+
+  .detail h3 {
+    margin-bottom: 0.9rem;
+  }
+
+  .links {
+    display: grid;
+    justify-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .therapy-head {
+      position: static;
+    }
+  }
+</style>

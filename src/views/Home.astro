@@ -1,0 +1,573 @@
+---
+// La home, in italiano o in inglese: stessa struttura, testi da src/i18n.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import Base from '../layouts/Base.astro';
+import BubbleExplorer from '../components/BubbleExplorer.astro';
+import Contact from '../components/Contact.astro';
+import Field from '../components/Field.astro';
+import Portrait from '../components/Portrait.astro';
+import Tree from '../components/Tree.astro';
+import { site } from '../data/site';
+import { getContent } from '../i18n/content';
+import { articlePath, path, routes, type Lang } from '../i18n';
+import { getArticles, slugOf } from '../lib/blog';
+import { faqSchema } from '../lib/seo';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { t, terapie } = getContent(lang);
+const h = t.home;
+
+// Fotografia per la fascia della citazione: se in public/images/ c'è un file
+// "natura-nebbia" (.webp o .jpg) viene usato come sfondo.
+const quotePhoto = ['natura-nebbia.webp', 'natura-nebbia.jpg'].find((file) =>
+  existsSync(join(process.cwd(), 'public', 'images', file))
+);
+
+const articles = await getArticles(lang);
+const featured = articles.slice(0, 3);
+const slugFor = (key: string) => {
+  const found = articles.find((article) => article.data.key === key);
+  return found ? articlePath(slugOf(found), lang) : undefined;
+};
+const approachArticle = slugFor('psicoterapia-psicodinamica');
+const firstSessionArticle = slugFor('primo-colloquio');
+---
+
+<Base lang={lang} title={h.title} description={h.description} alternates={routes.home} schema={[faqSchema(h.faq)]}>
+  <!-- Apertura -->
+  <section class="hero">
+    <div class="hero-field"><Field /></div>
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <p class="label">{h.label}</p>
+        <h1 set:html={h.h1} />
+        <p class="lead">{h.lead}</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="#contatti">{h.cta}</a>
+          <a class="arrow-link" href="#esplora">{h.ctaSecondary}</a>
+        </div>
+        <p class="hero-note">
+          {h.note} · <a href={site.phoneHref}>{site.phone}</a>
+        </p>
+      </div>
+    </div>
+    <div class="hero-tree">
+      <Tree lang={lang} />
+    </div>
+  </section>
+
+  <!-- Citazione -->
+  <section class:list={['quote', quotePhoto && 'quote--photo']} aria-label={h.quoteLabel}>
+    {quotePhoto && <img class="quote-bg" src={`/images/${quotePhoto}`} alt="" loading="lazy" decoding="async" />}
+    <div class="wrap">
+      <blockquote>
+        <p>{h.quote}</p>
+      </blockquote>
+      {quotePhoto && <p class="quote-credit">{h.quoteCredit}</p>}
+    </div>
+  </section>
+
+  <!-- Esploratore a bolle -->
+  <section class="section" id="esplora" aria-labelledby="esplora-title">
+    <div class="wrap">
+      <div class="explore-head">
+        <h2 id="esplora-title">{h.explorerTitle}</h2>
+      </div>
+      <BubbleExplorer lang={lang} />
+    </div>
+  </section>
+
+  <!-- Approccio -->
+  <section class="section section--ruled" id="approccio" aria-labelledby="approccio-title">
+    <div class="wrap cols">
+      <h2 id="approccio-title">{h.approachTitle}</h2>
+      <div>
+        <div class="prose">
+          <p class="lead">{h.approachLead}</p>
+          {h.approachText.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+        <p class="note">
+          <strong>{h.frequencyLabel}</strong>
+          {h.frequencyText}
+        </p>
+        {approachArticle && <a class="arrow-link" href={approachArticle}>{h.approachLink}</a>}
+      </div>
+    </div>
+  </section>
+
+  <!-- Percorsi -->
+  <section class="section section--ruled" id="percorsi" aria-labelledby="percorsi-title">
+    <div class="wrap cols">
+      <div>
+        <h2 id="percorsi-title">{h.pathsTitle}</h2>
+        <p class="side-note">{h.pathsNote}</p>
+      </div>
+      <ul class="ruled paths">
+        {
+          terapie.map((item) => (
+            <li>
+              <a href={`${path('therapies', lang)}#${item.id}`}>
+                <span class="path-title">{item.title}</span>
+                <span class="path-text">{item.summary}</span>
+                <svg class="path-arrow" viewBox="0 0 12 10" width="12" height="10" aria-hidden="true">
+                  <path d="M0 5h11M7 1l4 4-4 4" />
+                </svg>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Mi presento -->
+  <section class="section section--ruled" id="chi-sono" aria-labelledby="chi-sono-title">
+    <div class="wrap cols">
+      <div>
+        <h2 id="chi-sono-title">{h.aboutTitle}</h2>
+        <div class="about-photo">
+          <Portrait lang={lang} />
+        </div>
+      </div>
+      <div>
+        <div class="prose">
+          <p>{h.aboutText}</p>
+        </div>
+        <dl class="ruled facts">
+          {
+            h.facts.map((fact) => (
+              <div>
+                <dt>{fact.k}</dt>
+                <dd>{fact.v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <a class="arrow-link" href={path('about', lang)}>{h.aboutLink}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Come si comincia -->
+  <section class="section section--ruled" id="come-si-comincia" aria-labelledby="passi-title">
+    <div class="wrap cols">
+      <h2 id="passi-title">{h.stepsTitle}</h2>
+      <div>
+        <ol class="ruled steps">
+          {
+            h.steps.map((step, i) => (
+              <li>
+                <span class="step-num" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <div>
+                  <h3>{step.title}</h3>
+                  <p>{step.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        {firstSessionArticle && <a class="arrow-link after-list" href={firstSessionArticle}>{h.stepsLink}</a>}
+      </div>
+    </div>
+  </section>
+
+  <!-- Articoli -->
+  {
+    featured.length > 0 && (
+      <section class="section section--ruled" id="articoli" aria-labelledby="articoli-title">
+        <div class="wrap cols">
+          <div>
+            <h2 id="articoli-title">{h.articlesTitle}</h2>
+            <p class="side-note">{h.articlesNote}</p>
+          </div>
+          <div>
+            <ul class="ruled paths paths--articles">
+              {featured.map((article) => (
+                <li>
+                  <a href={articlePath(slugOf(article), lang)}>
+                    <span class="path-title">{article.data.title}</span>
+                    <span class="path-text">{article.data.description}</span>
+                    <svg class="path-arrow" viewBox="0 0 12 10" width="12" height="10" aria-hidden="true">
+                      <path d="M0 5h11M7 1l4 4-4 4" />
+                    </svg>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a class="arrow-link after-list" href={path('blog', lang)}>
+              {h.articlesLink}
+            </a>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Domande frequenti -->
+  <section class="section section--ruled" id="domande" aria-labelledby="domande-title">
+    <div class="wrap cols">
+      <h2 id="domande-title">{h.faqTitle}</h2>
+      <dl class="ruled faq">
+        {
+          h.faq.map((item) => (
+            <div>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <Contact lang={lang} />
+</Base>
+
+<style>
+  /* ---------- Hero ---------- */
+
+  .hero {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-field {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  /* The text sits above the tree; empty parts of this layer let presses
+     through, so the tree can be touched anywhere it shows. */
+  .hero-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    align-items: center;
+    min-height: clamp(34rem, 80vh, 46rem);
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+    pointer-events: none;
+  }
+
+  .hero-text {
+    max-width: min(33rem, 44vw);
+    pointer-events: auto;
+  }
+
+  .hero-text :global(h1 em) {
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  .hero-text .lead {
+    margin-top: 1.5rem;
+  }
+
+  .hero-text .btn-row {
+    margin-top: 2.25rem;
+  }
+
+  .hero-note {
+    margin-top: 2.25rem;
+    padding-top: 1.125rem;
+    border-top: 1px solid var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .hero-note a {
+    color: var(--ink);
+  }
+
+  .hero-tree {
+    position: absolute;
+    z-index: 1;
+    right: -5vw;
+    bottom: 0;
+    /* never taller than the hero itself, so the whole crown shows */
+    width: min(52vw, calc(clamp(34rem, 80vh, 46rem) * 1.02));
+  }
+
+  /* ---------- Quote ---------- */
+
+  .quote {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+    border-top: 1px solid var(--line);
+    background: var(--paper-deep);
+  }
+
+  .quote blockquote {
+    margin: 0;
+    max-width: 46rem;
+    padding-left: clamp(1rem, 3vw, 2rem);
+    border-left: 1px solid var(--green);
+  }
+
+  .quote p {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.9rem, 3.8vw, 2.9rem);
+    line-height: 1.12;
+  }
+
+  /* With a photograph behind it, the quote sits low on a darkened image. */
+  .quote--photo {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: clamp(24rem, 50vw, 36rem);
+    border-top: 0;
+    background: var(--dark);
+    color: var(--cream-400);
+    overflow: hidden;
+  }
+
+  .quote-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .quote--photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(30 29 25 / 0.88), rgb(30 29 25 / 0.5) 45%, rgb(30 29 25 / 0.12));
+  }
+
+  .quote--photo .wrap {
+    position: relative;
+    z-index: 1;
+  }
+
+  .quote--photo blockquote {
+    border-left-color: var(--cream-400);
+  }
+
+  .quote p.quote-credit {
+    margin-top: 1.5rem;
+    font-family: var(--font-mono);
+    font-style: normal;
+    font-size: 0.625rem;
+    letter-spacing: 0.14em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: rgb(246 240 228 / 0.82);
+  }
+
+  /* ---------- Explorer ---------- */
+
+  .explore-head {
+    max-width: 40rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  /* ---------- Approach ---------- */
+
+  .note {
+    max-width: 40rem;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    padding-top: 1.125rem;
+    border-top: 1px solid var(--line);
+    color: var(--ink-soft);
+  }
+
+  .note strong {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  /* ---------- Paths and article lists ---------- */
+
+  .side-note {
+    margin-top: 1.125rem;
+    max-width: 20rem;
+    color: var(--ink-soft);
+  }
+
+  .paths a {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) auto;
+    gap: 0.5rem 2rem;
+    align-items: baseline;
+    padding-block: 1.3rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .paths--articles a {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .paths--articles .path-text {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .paths--articles .path-arrow {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .path-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 2.3vw, 1.9rem);
+    font-weight: 600;
+    line-height: 1.08;
+  }
+
+  .path-text {
+    color: var(--ink-soft);
+    font-size: 1.2rem;
+    line-height: 1.35;
+  }
+
+  .path-arrow {
+    fill: none;
+    stroke: var(--ink-soft);
+    stroke-width: 1.2;
+    align-self: center;
+    transition:
+      translate var(--fast) var(--ease),
+      stroke var(--fast) var(--ease);
+  }
+
+  .paths a:hover .path-title {
+    color: var(--green);
+  }
+
+  .paths a:hover .path-arrow {
+    translate: 4px 0;
+    stroke: var(--green);
+  }
+
+  .after-list {
+    margin-top: 0.75rem;
+  }
+
+  /* ---------- About ---------- */
+
+  .about-photo {
+    width: min(100%, 17rem);
+    margin-top: 1.5rem;
+  }
+
+  .facts {
+    max-width: 40rem;
+    margin: 1.75rem 0 0.75rem;
+  }
+
+  .facts > div {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 1rem;
+    padding-block: 0.8rem;
+    align-items: baseline;
+  }
+
+  .facts dt {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--green);
+  }
+
+  .facts dd {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- Steps ---------- */
+
+  .steps li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 1rem;
+    padding-block: 1.35rem;
+    align-items: baseline;
+  }
+
+  .step-num {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    color: var(--green);
+  }
+
+  .steps p {
+    margin-top: 0.35rem;
+    max-width: 34rem;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- FAQ ---------- */
+
+  .faq > div {
+    padding-block: 1.35rem;
+  }
+
+  .faq dt {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.1vw, 1.75rem);
+    font-weight: 600;
+    line-height: 1.12;
+  }
+
+  .faq dd {
+    margin: 0.5rem 0 0;
+    max-width: 40rem;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- Small screens ---------- */
+
+  @media (max-width: 860px) {
+    .hero-grid {
+      min-height: 0;
+      padding-bottom: 0.5rem;
+    }
+
+    .hero-text {
+      max-width: 34rem;
+    }
+
+    .hero-tree {
+      position: relative;
+      right: auto;
+      width: min(112%, 36rem);
+      margin-left: auto;
+      margin-right: -4%;
+      --tree-controls-left: var(--gutter);
+    }
+
+    .paths a {
+      grid-template-columns: 1fr auto;
+    }
+
+    .path-text {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .path-arrow {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+</style>

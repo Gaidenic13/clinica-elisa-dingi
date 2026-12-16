@@ -1,0 +1,145 @@
+---
+// Elenco degli articoli.
+import Base from '../layouts/Base.astro';
+import Contact from '../components/Contact.astro';
+import { getContent } from '../i18n/content';
+import { articlePath, formatDate, path, routes, type Lang } from '../i18n';
+import { getArticles, readingMinutes, slugOf } from '../lib/blog';
+import { breadcrumbSchema, absoluteUrl } from '../lib/seo';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { t } = getContent(lang);
+const b = t.blog;
+const articles = await getArticles(lang);
+
+const schema = [
+  breadcrumbSchema([
+    { name: b.breadcrumbHome, path: path('home', lang) },
+    { name: b.label, path: path('blog', lang) },
+  ]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    itemListElement: articles.map((article, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: article.data.title,
+      url: absoluteUrl(articlePath(slugOf(article), lang)),
+    })),
+  },
+];
+---
+
+<Base lang={lang} title={b.title} description={b.description} alternates={routes.blog} schema={schema}>
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="label">{b.label}</p>
+      <h1>{b.h1}</h1>
+      <p class="lead">{b.lead}</p>
+    </div>
+  </section>
+
+  <section class="section section--ruled list-section">
+    <div class="wrap">
+      <ol class="ruled list">
+        {
+          articles.map((article, index) => (
+            <li>
+              <a href={articlePath(slugOf(article), lang)}>
+                <span class="num" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span class="text">
+                  <span class="title">{article.data.title}</span>
+                  <span class="desc">{article.data.description}</span>
+                </span>
+                <span class="meta">
+                  {b.verified} {formatDate(article.data.date, lang)} · {readingMinutes(article)} {b.minutes}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <Contact lang={lang} />
+</Base>
+
+<style>
+  .page-hero h1 {
+    max-width: 20ch;
+  }
+
+  .list-section {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .list a {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+    gap: 0.5rem 1.5rem;
+    align-items: baseline;
+    padding-block: 1.6rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .num,
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .num {
+    color: var(--green);
+  }
+
+  .meta {
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+
+  .text {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .title {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 2.9vw, 2.35rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.012em;
+  }
+
+  .desc {
+    max-width: 44rem;
+    color: var(--ink-soft);
+    line-height: 1.38;
+  }
+
+  .list a:hover .title {
+    color: var(--green);
+  }
+
+  @media (max-width: 860px) {
+    .list a {
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+    }
+
+    .meta {
+      grid-column: 2;
+      white-space: normal;
+    }
+  }
+</style>

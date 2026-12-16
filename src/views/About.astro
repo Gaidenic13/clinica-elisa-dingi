@@ -1,0 +1,162 @@
+---
+import Base from '../layouts/Base.astro';
+import Contact from '../components/Contact.astro';
+import Portrait from '../components/Portrait.astro';
+import { getContent } from '../i18n/content';
+import { path, routes, type Lang } from '../i18n';
+import { breadcrumbSchema } from '../lib/seo';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { t, formazione, esperienza } = getContent(lang);
+const a = t.about;
+
+const schema = [
+  breadcrumbSchema([
+    { name: t.nav.home, path: path('home', lang) },
+    { name: t.nav.about, path: path('about', lang) },
+  ]),
+];
+---
+
+<Base lang={lang} title={a.title} description={a.description} alternates={routes.about} schema={schema}>
+  <section class="page-hero">
+    <div class="wrap intro">
+      <div>
+        <p class="label">{a.label}</p>
+        <h1>{a.h1}</h1>
+        <p class="lead">{a.lead}</p>
+      </div>
+      <div class="intro-photo">
+        <Portrait lang={lang} eager ratio="1 / 1" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ruled" aria-labelledby="formazione-title">
+    <div class="wrap cols">
+      <h2 id="formazione-title">{a.educationTitle}</h2>
+      <dl class="ruled rows">
+        {
+          formazione.map((item) => (
+            <div>
+              <dt>{item.when}</dt>
+              <dd>
+                <strong>{item.title}</strong>
+                <span>{item.text}</span>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="section section--ruled" aria-labelledby="esperienza-title">
+    <div class="wrap cols">
+      <div class="sticky">
+        <h2 id="esperienza-title">{a.experienceTitle}</h2>
+        <p class="side-note">{a.experienceNote}</p>
+      </div>
+      <dl class="ruled rows">
+        {
+          esperienza.map((item) => (
+            <div>
+              <dt>{item.when}</dt>
+              <dd>
+                <strong>{item.title}</strong>
+                <span>{item.text}</span>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <Contact lang={lang} />
+</Base>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+  }
+
+  .intro-photo {
+    width: min(100%, 22rem);
+    justify-self: end;
+  }
+
+  .sticky {
+    position: sticky;
+    top: 6.5rem;
+  }
+
+  .side-note {
+    margin-top: 1.125rem;
+    max-width: 20rem;
+    color: var(--ink-soft);
+  }
+
+  .rows > div {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: 1.25rem;
+    padding-block: 1.3rem;
+    align-items: baseline;
+  }
+
+  .rows dt {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--green);
+  }
+
+  .rows dd {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+  }
+
+  .rows strong {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.5rem, 2.2vw, 1.8rem);
+    line-height: 1.1;
+  }
+
+  .rows span {
+    max-width: 38rem;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 860px) {
+    .intro {
+      grid-template-columns: 1fr;
+    }
+
+    .intro-photo {
+      justify-self: start;
+    }
+
+    .sticky {
+      position: static;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .rows > div {
+      grid-template-columns: 1fr;
+      gap: 0.4rem;
+    }
+  }
+</style>

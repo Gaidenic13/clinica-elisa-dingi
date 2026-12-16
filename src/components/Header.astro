@@ -1,30 +1,51 @@
 ---
-import { nav, site } from '../data/site';
+import { site } from '../data/site';
+import { getContent } from '../i18n/content';
+import { other, path, type Lang } from '../i18n';
 
-const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+interface Props {
+  lang: Lang;
+  /** La stessa pagina nell'altra lingua; se manca, il cambio lingua porta alla home. */
+  otherPath?: string;
+}
+
+const { lang, otherPath } = Astro.props;
+const { t } = getContent(lang);
+const otherLang = other(lang);
+
+const items = [
+  { href: path('home', lang), label: t.nav.home },
+  { href: path('about', lang), label: t.nav.about },
+  { href: path('therapies', lang), label: t.nav.therapies },
+  ...(site.blogPublished ? [{ href: path('blog', lang), label: t.nav.blog }] : []),
+  { href: `${path('home', lang)}#contatti`, label: t.nav.contact },
+];
+
+const here = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const isCurrent = (href: string) => {
   if (href.includes('#')) return false;
   const target = href.replace(/\/+$/, '') || '/';
-  return target === path;
+  if (target === path('home', lang).replace(/\/+$/, '') || target === '/') return target === here;
+  return here === target || here.startsWith(`${target}/`);
 };
 ---
 
 <header class="site-header" data-header>
   <div class="wrap bar">
-    <a class="brand" href="/" aria-label={`${site.name}, ${site.role} — Home`}>
+    <a class="brand" href={path('home', lang)} aria-label={`${site.name}, ${t.role}`}>
       <span class="brand-name">{site.name}</span>
-      <span class="brand-role">{site.role}</span>
+      <span class="brand-role">{t.role}</span>
     </a>
 
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
-      <span>Menu</span>
+      <span>{t.nav.menu}</span>
       <span class="menu-toggle-icon" aria-hidden="true"><i></i><i></i></span>
     </button>
 
-    <nav id="menu" class="menu" aria-label="Principale" data-menu>
+    <nav id="menu" class="menu" aria-label={t.nav.main} data-menu>
       <ul>
         {
-          nav.map((item) => (
+          items.map((item) => (
             <li>
               <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
                 {item.label}
@@ -32,8 +53,13 @@ const isCurrent = (href: string) => {
             </li>
           ))
         }
+        <li class="lang">
+          <a href={otherPath ?? path('home', otherLang)} hreflang={otherLang} lang={otherLang} aria-label={t.nav.switchLabel}>
+            {t.nav.switchTo}
+          </a>
+        </li>
       </ul>
-      <a class="btn btn--primary menu-cta" href="/#contatti">Avvia il tuo percorso</a>
+      <a class="btn btn--primary menu-cta" href={`${path('home', lang)}#contatti`}>{t.nav.cta}</a>
     </nav>
   </div>
 </header>
@@ -86,10 +112,10 @@ const isCurrent = (href: string) => {
 
   .brand {
     display: grid;
-    gap: 0.1rem;
+    gap: 0.2rem;
     color: var(--ink);
     text-decoration: none;
-    line-height: 1.15;
+    line-height: 1.05;
   }
 
   .brand:hover {
@@ -98,24 +124,30 @@ const isCurrent = (href: string) => {
 
   .brand-name {
     font-family: var(--font-display);
-    font-size: 1.45rem;
-    letter-spacing: -0.01em;
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.012em;
   }
 
   .brand-role {
-    font-size: 0.78rem;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
     color: var(--ink-soft);
   }
 
   .menu {
     display: flex;
     align-items: center;
-    gap: 2rem;
+    gap: 1.75rem;
   }
 
   .menu ul {
     display: flex;
-    gap: 1.75rem;
+    align-items: center;
+    gap: 1.5rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -123,12 +155,16 @@ const isCurrent = (href: string) => {
 
   .menu li a {
     display: inline-block;
-    padding: 0.6rem 0;
+    padding: 0.75rem 0;
     color: var(--ink);
-    font-size: 0.97rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
     text-decoration: none;
     border-bottom: 1px solid transparent;
-    transition: border-color 0.15s var(--ease);
+    transition: border-color var(--fast) var(--ease);
   }
 
   .menu li a:hover {
@@ -139,9 +175,21 @@ const isCurrent = (href: string) => {
     border-bottom-color: var(--ink);
   }
 
+  .menu .lang a {
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--line-strong);
+    border-bottom: 0;
+    color: var(--green);
+  }
+
+  .menu .lang a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.4em;
+  }
+
   .menu-cta {
     min-height: 2.75rem;
-    padding-block: 0.55rem;
+    padding-block: 0.6rem;
     white-space: nowrap;
   }
 
@@ -149,7 +197,7 @@ const isCurrent = (href: string) => {
     display: none;
   }
 
-  @media (max-width: 920px) {
+  @media (max-width: 1040px) {
     .bar {
       flex-wrap: wrap;
       gap: 0.5rem 1rem;
@@ -162,7 +210,7 @@ const isCurrent = (href: string) => {
     }
 
     .brand-name {
-      font-size: 1.3rem;
+      font-size: 1.45rem;
     }
 
     /* Without JavaScript the menu simply stays open below the name. */
@@ -176,14 +224,21 @@ const isCurrent = (href: string) => {
 
     .menu ul {
       flex-direction: column;
+      align-items: stretch;
       gap: 0;
       border-top: 1px solid var(--line);
     }
 
     .menu li a {
       display: block;
-      padding: 0.9rem 0;
-      font-size: 1.1rem;
+      padding: 1rem 0;
+      font-size: 0.75rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .menu .lang a {
+      padding-left: 0;
+      border-left: 0;
       border-bottom: 1px solid var(--line);
     }
 
@@ -193,13 +248,15 @@ const isCurrent = (href: string) => {
       gap: 0.6rem;
       min-height: 2.75rem;
       padding: 0.5rem 0.9rem;
-      border: 1px solid rgb(32 36 31 / 0.55);
-      border-radius: var(--radius-m);
+      border: 1px solid var(--line-control);
+      border-radius: var(--radius-s);
       background: transparent;
       color: var(--ink);
-      font: inherit;
-      font-weight: 600;
-      font-size: 0.95rem;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
       cursor: pointer;
     }
 
@@ -211,17 +268,17 @@ const isCurrent = (href: string) => {
 
     .menu-toggle-icon i {
       display: block;
-      height: 2px;
+      height: 1px;
       background: currentColor;
-      transition: transform 0.2s var(--ease);
+      transition: transform var(--fast) var(--ease);
     }
 
     .is-open .menu-toggle-icon i:first-child {
-      transform: translateY(3.5px) rotate(45deg);
+      transform: translateY(3px) rotate(45deg);
     }
 
     .is-open .menu-toggle-icon i:last-child {
-      transform: translateY(-3.5px) rotate(-45deg);
+      transform: translateY(-3px) rotate(-45deg);
     }
 
     :global(html.js) .menu {

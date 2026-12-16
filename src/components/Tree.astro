@@ -7,6 +7,15 @@
 // foglie passano a un <canvas> sovrapposto, che le anima.
 import { buildTree, LEAF_COLORS, LEAF_PATH, TREE_VIEW } from '../lib/tree';
 import Icon from './Icon.astro';
+import { getContent } from '../i18n/content';
+import type { Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { t } = getContent(lang);
 
 const tree = buildTree();
 const viewBox = `${TREE_VIEW.x} ${TREE_VIEW.y} ${TREE_VIEW.w} ${TREE_VIEW.h}`;
@@ -32,11 +41,11 @@ const leafGroups = LEAF_COLORS.map((color, index) => {
 
   <div class="controls" data-tree-controls hidden>
     <button type="button" class="hold" data-tree-hold>
-      Tieni premuto: cadono le foglie
+      {t.tree.hold}
     </button>
     <button type="button" class="pause" aria-pressed="false" data-tree-pause>
-      <span class="when-playing"><Icon name="pausa" size={16} /> Ferma il movimento</span>
-      <span class="when-paused"><Icon name="play" size={16} /> Riprendi il movimento</span>
+      <span class="when-playing"><Icon name="pausa" size={16} /> {t.tree.pause}</span>
+      <span class="when-paused"><Icon name="play" size={16} /> {t.tree.resume}</span>
     </button>
   </div>
 </div>
@@ -361,6 +370,8 @@ const leafGroups = LEAF_COLORS.map((color, index) => {
       paused = !paused;
       pauseButton.setAttribute('aria-pressed', String(paused));
       root.classList.toggle('is-paused', paused);
+      // the breathing background behind the tree follows the same control
+      document.dispatchEvent(new CustomEvent('ambient-motion', { detail: { paused } }));
       wake();
     });
 
@@ -428,7 +439,7 @@ const leafGroups = LEAF_COLORS.map((color, index) => {
   }
 
   .wood {
-    fill: #2b2e27;
+    fill: var(--ink);
   }
 
   .rings {
@@ -475,8 +486,10 @@ const leafGroups = LEAF_COLORS.map((color, index) => {
     border: 0;
     background: transparent;
     color: var(--ink-soft);
-    font: inherit;
-    font-size: 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.22em;
@@ -492,7 +505,7 @@ const leafGroups = LEAF_COLORS.map((color, index) => {
 
   .controls .hold {
     color: var(--ink);
-    font-weight: 600;
+    font-weight: 500;
   }
 
   .pause span {

@@ -3,74 +3,74 @@
 // messaggio e lo apre nell'app di posta di chi scrive. Così il sito non
 // conserva nessun dato personale.
 import { site } from '../data/site';
+import { getContent } from '../i18n/content';
+import { path, type Lang } from '../i18n';
 
 interface Props {
+  lang: Lang;
   id?: string;
 }
 
-const { id = 'contatti' } = Astro.props;
+const { lang, id = 'contatti' } = Astro.props;
+const { t } = getContent(lang);
+const c = t.contact;
 ---
 
 <section class="section section--ruled section--deep" id={id} aria-labelledby={`${id}-title`}>
   <div class="wrap layout">
     <div>
-      <h2 id={`${id}-title`}>Contatti</h2>
-      <p class="lead">
-        Puoi chiamarmi, scrivermi su WhatsApp o mandarmi un’email. Ti rispondo al più presto e ci
-        accordiamo per un primo colloquio.
-      </p>
+      <h2 id={`${id}-title`}>{c.title}</h2>
+      <p class="lead">{c.lead}</p>
 
       <dl class="ruled ways">
         <div>
-          <dt>Telefono</dt>
+          <dt>{c.phone}</dt>
           <dd><a href={site.phoneHref}>{site.phone}</a></dd>
         </div>
         <div>
-          <dt>WhatsApp</dt>
-          <dd><a href={site.whatsappHref} rel="noopener">Invia un messaggio</a></dd>
+          <dt>{c.whatsapp}</dt>
+          <dd><a href={site.whatsappHref} rel="noopener">{c.whatsappText}</a></dd>
         </div>
         <div>
-          <dt>Email</dt>
+          <dt>{c.email}</dt>
           <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
         </div>
         <div>
-          <dt>Studio</dt>
+          <dt>{c.studio}</dt>
           <dd>
             {site.address.street}, {site.address.postalCode}
             {site.address.city}<br />
-            <a href={site.address.mapHref} rel="noopener">Apri la mappa</a>
+            <a href={site.address.mapHref} rel="noopener">{c.map}</a>
           </dd>
         </div>
       </dl>
     </div>
 
-    <form class="form" data-contact-form data-email={site.email} novalidate>
-      <h3>Scrivimi due righe</h3>
-      <p class="form-hint">Bastano poche parole. Non serve spiegare tutto adesso.</p>
+    <form class="form" data-contact-form data-email={site.email} data-subject={c.subject} novalidate>
+      <h3>{c.formTitle}</h3>
+      <p class="form-hint">{c.formHint}</p>
 
       <div class="field">
-        <label for={`${id}-nome`}>Il tuo nome</label>
+        <label for={`${id}-nome`}>{c.name}</label>
         <input id={`${id}-nome`} name="nome" type="text" autocomplete="name" required />
       </div>
 
       <div class="field">
-        <label for={`${id}-messaggio`}>Il tuo messaggio</label>
+        <label for={`${id}-messaggio`}>{c.message}</label>
         <textarea id={`${id}-messaggio`} name="messaggio" rows="5" required></textarea>
       </div>
 
-      <p class="form-error" data-form-error role="alert" hidden>
-        Scrivi il tuo nome e un breve messaggio, poi riprova.
-      </p>
+      <p class="form-error" data-form-error role="alert" hidden>{c.error}</p>
 
-      <button class="btn btn--primary" type="submit">Prepara l’email</button>
+      <button class="btn btn--primary" type="submit">{c.submit}</button>
 
       <p class="form-note">
-        Il messaggio si apre nella tua app di posta, pronto da inviare. Questo sito non salva e
-        non trasmette i tuoi dati. <a href="/privacy/">Privacy</a>
+        {c.note}
+        <a href={path('privacy', lang)}>{c.privacy}</a>
       </p>
       <noscript>
         <p class="form-note">
-          Per usare questo modulo serve JavaScript. In alternativa scrivi a
+          {c.noscript}
           <a href={`mailto:${site.email}`}>{site.email}</a>.
         </p>
       </noscript>
@@ -92,13 +92,12 @@ const { id = 'contatti' } = Astro.props;
           return;
         }
         error.hidden = true;
-        var subject = 'Richiesta di primo colloquio';
         var body = messaggio + '\n\n' + nome;
         window.location.href =
           'mailto:' +
           form.dataset.email +
           '?subject=' +
-          encodeURIComponent(subject) +
+          encodeURIComponent(form.dataset.subject) +
           '&body=' +
           encodeURIComponent(body);
       });
@@ -115,41 +114,42 @@ const { id = 'contatti' } = Astro.props;
   }
 
   .lead {
-    margin-top: 1rem;
+    margin-top: 1.125rem;
     max-width: 30rem;
   }
 
   .ways {
-    margin-top: 2rem;
+    margin-top: 2.25rem;
   }
 
   .ways > div {
     display: grid;
-    grid-template-columns: 7rem 1fr;
+    grid-template-columns: 7.5rem 1fr;
     gap: 1rem;
-    padding-block: 0.95rem;
+    padding-block: 0.9rem;
+    align-items: baseline;
   }
 
   dt {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.09em;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--ink-soft);
-    padding-top: 0.2rem;
   }
 
   dd {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: 1.4rem;
     overflow-wrap: anywhere;
   }
 
   .form {
     display: grid;
-    gap: 1.2rem;
+    gap: 1.25rem;
     padding: clamp(1.5rem, 3.5vw, 2.5rem);
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-strong);
     border-radius: var(--radius-l);
     background: var(--surface);
   }
@@ -161,19 +161,22 @@ const { id = 'contatti' } = Astro.props;
 
   .field {
     display: grid;
-    gap: 0.4rem;
+    gap: 0.5rem;
   }
 
   label {
-    font-weight: 600;
-    font-size: 0.95rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
   }
 
   input,
   textarea {
     width: 100%;
-    padding: 0.8rem 0.9rem;
-    border: 1px solid rgb(32 36 31 / 0.5);
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--line-control);
     border-radius: var(--radius-s);
     background: var(--white);
     color: var(--ink);
@@ -198,14 +201,15 @@ const { id = 'contatti' } = Astro.props;
 
   .form-error {
     padding: 0.75rem 1rem;
-    border: 1px solid var(--accent);
+    border: 1px solid var(--ink);
     border-radius: var(--radius-s);
-    color: #7a3520;
-    font-weight: 600;
+    color: var(--ink);
+    font-weight: 700;
   }
 
   .form-note {
-    font-size: 0.88rem;
+    font-size: 1.05rem;
+    line-height: 1.4;
     color: var(--ink-soft);
   }
 
