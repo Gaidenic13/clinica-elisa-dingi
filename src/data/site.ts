@@ -67,7 +67,7 @@ export const site = {
   showPlaceholders: true,
 
   // Il blog compare nel sito solo quando questo valore è true.
-  blogPublished: true,
+  blogPublished: false,
 
   // Diventa true quando la Dott.ssa Dingi ha letto e approvato gli articoli:
   // solo allora compare la riga "Revisione clinica" e lei figura come revisore
