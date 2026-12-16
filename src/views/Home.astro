@@ -162,7 +162,12 @@ const firstSessionArticle = slugFor('primo-colloquio');
   <!-- Come si comincia -->
   <section class="section section--ruled" id="come-si-comincia" aria-labelledby="passi-title">
     <div class="wrap cols">
-      <h2 id="passi-title" data-reveal>{h.stepsTitle}</h2>
+      <div>
+        <h2 id="passi-title" data-reveal>{h.stepsTitle}</h2>
+        <div class="approach-image">
+          <ArchImage lang={lang} name="foglie" ratio="4 / 5" sizes="(max-width: 860px) 70vw, 22rem" caption={false} />
+        </div>
+      </div>
       <div data-reveal style="--i:1">
         <ol class="ruled steps">
           {

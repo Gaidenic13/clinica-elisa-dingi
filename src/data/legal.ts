@@ -98,7 +98,7 @@ const it = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         title: 'Testi e immagini',
         html: [
           'I testi e l’impostazione grafica del sito appartengono alla titolare. È possibile citarne brevi parti indicando la fonte e il collegamento alla pagina; ogni altro utilizzo richiede un’autorizzazione scritta.',
-          'Il ritratto della Dott.ssa Dingi è una fotografia reale. Il film dell’apertura e le immagini d’atmosfera (il portico, la stanza, le foglie, la corteccia, il cielo) sono generati con strumenti di intelligenza artificiale: non ritraggono lo studio né persone o luoghi reali, e dove serve portano la dicitura «Immagine illustrativa».',
+          'Il ritratto della Dott.ssa Dingi è una fotografia reale. Il film dell’apertura e le immagini d’atmosfera (il portico, la stanza, le foglie, il cielo) sono generati con strumenti di intelligenza artificiale: non ritraggono lo studio né persone o luoghi reali, e dove serve portano la dicitura «Immagine illustrativa».',
           'La fotografia di paesaggio nella pagina Terapie è di Nikola Tomašić, pubblicata su Unsplash con licenza Unsplash. Le copertine degli articoli e la mappa dello studio sono disegni realizzati per questo sito; la mappa usa dati © OpenStreetMap contributors.',
         ],
       },
@@ -324,7 +324,7 @@ const en = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         title: 'Text and images',
         html: [
           'The text and the design of the website belong to the owner. Short passages may be quoted with the source and a link to the page; any other use requires written permission.',
-          'The portrait of Dott.ssa Dingi is a real photograph. The opening film and the atmospheric images (the portico, the room, the leaves, the bark, the sky) are generated with artificial intelligence tools: they do not show the practice or any real person or place, and where it matters they carry the caption “Illustrative image”.',
+          'The portrait of Dott.ssa Dingi is a real photograph. The opening film and the atmospheric images (the portico, the room, the leaves, the sky) are generated with artificial intelligence tools: they do not show the practice or any real person or place, and where it matters they carry the caption “Illustrative image”.',
           'The landscape photograph on the Therapies page is by Nikola Tomašić, published on Unsplash under the Unsplash License. The article covers and the map of the practice are drawings made for this website; the map uses data © OpenStreetMap contributors.',
         ],
       },
