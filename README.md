@@ -26,7 +26,7 @@ the real domain is indexed.
 |---|---|
 | `src/data/site.ts` | Name, address, phone, coordinates, and two switches: `blogPublished` and `articlesReviewed`. |
 | `src/i18n/it.ts`, `src/i18n/en.ts` | Every piece of interface and page copy, per language. Same keys in both. |
-| `src/data/aree*.ts`, `terapie*.ts`, `percorso*.ts` | Areas of the bubble explorer, therapy paths, education and career. `.en.ts` are the English versions. |
+| `src/data/aree*.ts`, `terapie*.ts`, `percorso*.ts` | Areas of the areas menu, therapy paths, education and career. `.en.ts` are the English versions. |
 | `src/content/blog/it/`, `src/content/blog/en/` | The articles, one Markdown file per language. The file name is the URL. |
 | `src/data/categories.ts` | The article categories (name, address, description, which articles). Each has its own page. |
 | `src/data/appointment.ts` | The first-session request: steps, options and the message it composes, in both languages. |
@@ -38,9 +38,9 @@ the real domain is indexed.
 | `src/i18n/more.ts` | Copy for the article categories, the contact page, the footer and the "continue from here" band. |
 | `src/views/` | One template per page (home, about, therapies, contact, article hub, category, article, information page), used by both languages. |
 | `src/pages/` | The routes. Italian at the root, English under `/en/`. Also `sitemap.xml`, `robots.txt`, `llms.txt`, a `.md` copy of every article, and `covers/` (one generated SVG cover per article, a branch of the hero tree). |
-| `src/components/` | Header, footer, contact, portrait, bubble explorer, tree, background field, icons, article card, category filter, "continue from here" band. |
+| `src/components/` | Header, footer, phone action bar, the opening film (`HeroFilm`), the areas menu (`BubbleExplorer`), the shared page opening (`PageHero`), the invitation (`Invite`), first-session request, studio map, credentials timeline, contact, portrait, arch image, icons, article card, category filter, "continue from here" band. |
 | `src/lib/seo.ts` | Structured data (schema.org JSON-LD). |
-| `src/lib/tree.ts` | The generated tree. Change `TREE_SEED` to draw a different one. |
+| `src/lib/tree.ts` | The drawn branches used only for the article covers. Change `TREE_SEED` to draw different ones. |
 | `src/styles/global.css`, `src/styles/riparo.css` | Design system: colours, type, buttons, spacing; `riparo.css` adds terracotta, evening green, arches and the motion rules. `fonts.css` declares Newsreader. |
 | `docs/il-riparo.md` | The design and build rules of the redesign: read it before adding anything. |
 | `docs/linee-guida-contenuti.md` | The content rules (SEO, AEO, GEO) every article and page follows. |
@@ -61,10 +61,11 @@ The full rules are in [docs/il-riparo.md](docs/il-riparo.md). In short:
   `--terra-300` on evening green.
 - **Type:** Newsreader for headings (regular weight only, optical sizes kept) and Source Sans 3.
 - **Opening:** a film that starts on a whole tree in dawn mist and glides under its crown as the page
-  scrolls. On wide screens it stays in place for one screen of scrolling; on phones it sits under an
-  arch. Press and hold and leaves fall (photographs of real leaves, at three depths) and settle on the
-  next section. Without JavaScript, with "reduce motion" or with the
-  movement stopped it is a still photograph and the frames are never downloaded.
+  scrolls. On wide screens it stays in place for one screen of scrolling; on phones it opens the page under
+  an arch, before the headline, and plays on the first scroll. At rest the picture drifts very slowly.
+  Press and hold and leaves fall (photographs of real leaves, at three depths) and settle on the next
+  section. Without JavaScript, with "reduce motion" or with the movement stopped it is a still
+  photograph and the frames are never downloaded.
 - **Always one tap away:** call, WhatsApp, first-session request and the studio map: in the header,
   and in a bottom bar on phones.
 - **First-session request:** six calm, skippable steps in a dialog on every page (and at
@@ -72,8 +73,11 @@ The full rules are in [docs/il-riparo.md](docs/il-riparo.md). In short:
   message and opens it in the visitor's own WhatsApp or email app.
 - **Areas menu:** seven round medallions, each with its own picture; pick one and zoom in one level
   at a time. Without JavaScript every level is a normal section of the page.
-- **Inner pages:** one shared opening (`src/components/PageHero.astro`): text on the left, a picture under a portico
-  arch on the right.
+- **Inner pages:** one shared opening (`src/components/PageHero.astro`): text on the left, a picture
+  under a portico arch on the right, standing on a hairline. One shared invitation (`Invite.astro`).
+- **Blog:** switched off for now (`blogPublished: false` in `src/data/site.ts`). The ten articles stay
+  in the repository; no blog page is built and nothing links to one. Before switching it back on, move
+  the three article views (hub, category, article) to `PageHero`.
 - **Motion:** entrances, arches that open, a timeline that draws, a map pin that settles. One "Ferma
   il movimento" control stops everything on every page; "reduce motion" is respected.
 - **Privacy by design:** no cookies, no analytics, no third-party requests; fonts, film and map are

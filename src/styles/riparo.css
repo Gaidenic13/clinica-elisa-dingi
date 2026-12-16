@@ -290,6 +290,8 @@ html.motion-off [data-reveal] {
   transition: none !important;
 }
 
+/* (anche la pagina stessa: lo scorrimento dolce verso un'ancora è un movimento) */
+html.motion-off,
 html.motion-off *,
 html.motion-off *::before,
 html.motion-off *::after {
