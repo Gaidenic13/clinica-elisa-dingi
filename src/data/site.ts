@@ -40,6 +40,28 @@ export const site = {
   // quando esistono: finiscono nei dati strutturati come "sameAs".
   profiles: [] as string[],
 
+  // ----- Dati ancora da fornire ("Il riparo", dicembre 2026) -----------------
+  // Finché una voce è vuota, nel sito compare al suo posto [DA COMPLETARE: …]
+  // (solo se showPlaceholders è true). Nessuno di questi dati va inventato.
+  alboNumber: '', // numero di iscrizione all'Albo degli Psicologi dell'Emilia-Romagna
+  hours: '', // giorni e orari di ricevimento, es. "lunedì–venerdì, 9–19"
+  days: [] as string[], // giorni in cui riceve, es. ['lun', 'mar', 'mer', 'gio', 'ven']
+  sessionMinutes: '', // durata di una seduta, in minuti
+  firstSessionMinutes: '', // durata del primo colloquio, in minuti
+  fee: '', // onorario di una seduta
+  firstSessionFee: '', // costo del primo colloquio
+  online: '', // "sì" / "no" / condizioni delle sedute online
+  languages: '', // lingue in cui riceve
+  entrance: '', // nome sul campanello, piano, scala, ascensore
+  access: '', // gradini, ascensore, accessibilità dell'ingresso
+  transport: '', // linee bus, fermata, minuti a piedi
+  parking: '', // parcheggio e ZTL
+  entrancePhoto: '', // file in public/images/ con la foto dell'ingresso o del portico
+
+  // true: i dati mancanti compaiono come [DA COMPLETARE: …]. Va messo a false
+  // (o i dati vanno compilati) prima di pubblicare sul dominio.
+  showPlaceholders: true,
+
   // Il blog compare nel sito solo quando questo valore è true.
   blogPublished: true,
 

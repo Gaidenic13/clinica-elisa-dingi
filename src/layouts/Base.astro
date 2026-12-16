@@ -3,9 +3,13 @@ import '@fontsource-variable/newsreader/opsz.css';
 import '@fontsource-variable/newsreader/opsz-italic.css';
 import '@fontsource-variable/source-sans-3';
 import '../styles/global.css';
+import '../styles/riparo.css';
 
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import ActionBar from '../components/ActionBar.astro';
+import AppointmentDialog from '../components/AppointmentDialog.astro';
+import Motion from '../components/Motion.astro';
 import { site } from '../data/site';
 import { getContent } from '../i18n/content';
 import { htmlLang, ogLocale, other, type Lang } from '../i18n';
@@ -59,6 +63,9 @@ const blocks = [practiceSchema(lang), personSchema(lang), websiteSchema(lang), .
     <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
     <script is:inline>
       document.documentElement.classList.add('js');
+      try {
+        if (sessionStorage.getItem('movimento') === 'fermo') document.documentElement.classList.add('motion-off');
+      } catch (error) {}
     </script>
     {blocks.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
   </head>
@@ -69,5 +76,8 @@ const blocks = [practiceSchema(lang), personSchema(lang), websiteSchema(lang), .
       <slot />
     </main>
     <Footer lang={lang} />
+    <ActionBar lang={lang} />
+    <AppointmentDialog lang={lang} />
+    <Motion />
   </body>
 </html>

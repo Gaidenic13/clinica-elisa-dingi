@@ -1,0 +1,296 @@
+/* ==========================================================================
+   "Il riparo": the extension of the design system (December 2026).
+   Loaded after global.css. Adds, never replaces.
+
+   - Portico terracotta: the ONLY highlight colour. Three steps, because the
+     brief's #b5654a reaches 3.76:1 on paper (fine for marks, not for small text):
+       --terra-500  marks, pins, lines, large numerals on light      (>= 3:1)
+       --terra-700  small text and filled controls on light surfaces (>= 4.5:1)
+       --terra-300  text on evening green and on the dark neutral    (>= 4.5:1)
+     One terracotta element per viewport.
+   - Evening green: the "deep" sections (credentials, quote, footer).
+   - Arches: the portico, as image masks and section openings.
+   - Motion tokens and the reveal system. Everything that moves stops when
+     <html> has .motion-off (the "Ferma il movimento" control) or when the
+     device asks for reduced motion.
+   ========================================================================== */
+
+:root {
+  --terra-300: #dd9274;
+  --terra-500: #b5654a;
+  --terra-700: #96492f;
+
+  --evening: #1f3319;
+  --evening-soft: #273f20;
+  --on-evening: #f6f0e4;
+  --on-evening-soft: rgb(246 240 228 / 0.78);
+  --evening-line: rgb(246 240 228 / 0.2);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --reveal: 800ms;
+  --stagger: 80ms;
+  --rise: 12px;
+
+  /* The portico arch */
+  --arch: 50% 50% 0 0 / 34% 34% 0 0;
+
+  /* Height of the phone action bar; 0 where the bar is not shown. */
+  --bar-h: 0px;
+}
+
+/* ---------- Type: more editorial ---------- */
+
+h1 {
+  font-size: clamp(2.6rem, 5.8vw, 4.6rem);
+}
+
+h2 {
+  font-size: clamp(2rem, 3.8vw, 3rem);
+}
+
+/* An emotional phrase: Newsreader italic. */
+.voice {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* Years, degrees, measures: lining tabular figures, small caps for letters. */
+.figure {
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: 'tnum' 1, 'lnum' 1;
+  letter-spacing: 0.01em;
+}
+
+.smallcaps {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- Deep sections (evening green) ---------- */
+
+.section--evening {
+  background: var(--evening);
+  color: var(--on-evening-soft);
+}
+
+.section--evening h1,
+.section--evening h2,
+.section--evening h3 {
+  color: var(--on-evening);
+}
+
+.section--evening .label {
+  color: var(--green-300);
+}
+
+.section--evening a {
+  color: var(--on-evening);
+  text-decoration-color: rgb(246 240 228 / 0.45);
+}
+
+.section--evening a:hover {
+  color: var(--on-evening);
+  text-decoration-color: currentColor;
+}
+
+.section--evening :focus-visible {
+  outline-color: var(--green-200);
+}
+
+.section--evening .ruled,
+.section--evening .ruled > * {
+  border-color: var(--evening-line);
+}
+
+/* ---------- Buttons: primary, outline, quiet ---------- */
+
+.btn--quiet {
+  min-height: 2.75rem;
+  padding-inline: 0.25rem;
+  background: transparent;
+  color: var(--ink);
+  border-color: transparent;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: var(--line-strong);
+}
+
+.btn--quiet:hover {
+  color: var(--green-deep);
+  text-decoration-color: currentColor;
+}
+
+.section--evening .btn--primary {
+  background: var(--on-evening);
+  color: var(--evening);
+}
+
+.section--evening .btn--primary:hover {
+  background: var(--green-200);
+  color: var(--evening);
+}
+
+.section--evening .btn--outline {
+  color: var(--on-evening);
+  border-color: rgb(246 240 228 / 0.5);
+}
+
+.section--evening .btn--outline:hover {
+  border-color: var(--on-evening);
+  color: var(--on-evening);
+}
+
+.btn svg.icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* The one-line reassurance that sits by every call to action. */
+.reassure {
+  margin-top: 0.9rem;
+  color: var(--ink-soft);
+  font-size: 0.97rem;
+}
+
+.section--evening .reassure {
+  color: var(--on-evening-soft);
+}
+
+/* ---------- Terracotta: the one highlight ---------- */
+
+.terra {
+  color: var(--terra-700);
+}
+
+.section--evening .terra {
+  color: var(--terra-300);
+}
+
+/* ---------- Placeholders for data still to be supplied ---------- */
+
+.todo {
+  display: inline-block;
+  padding: 0.05em 0.45em;
+  border: 1px dashed var(--terra-700);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--terra-700);
+  font-family: var(--font-body);
+  font-size: 0.86em;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.section--evening .todo {
+  background: transparent;
+  border-color: var(--terra-300);
+  color: var(--terra-300);
+}
+
+/* ---------- Arches ---------- */
+
+/* An image under a portico arch. */
+.arch {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--arch);
+}
+
+.arch img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- Reveal on scroll ----------
+   The hidden start state exists only when scripting works AND the observer
+   has started (html.reveal-ready), the device does not ask for reduced
+   motion, and the visitor has not stopped the movement. Otherwise the
+   content is simply there. */
+
+@media (prefers-reduced-motion: no-preference) {
+  html.reveal-ready:not(.motion-off) [data-reveal] {
+    opacity: 0;
+    translate: 0 var(--rise);
+    transition:
+      opacity var(--reveal) var(--ease-out),
+      translate var(--reveal) var(--ease-out);
+    transition-delay: calc(var(--i, 0) * var(--stagger));
+  }
+
+  html.reveal-ready:not(.motion-off) [data-reveal].is-in {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  /* A portico arch that opens as it enters the screen. */
+  html.reveal-ready:not(.motion-off) [data-reveal='arch'] {
+    opacity: 1;
+    translate: 0 0;
+    clip-path: inset(22% 12% 0 12% round 50% 50% 0 0 / 34% 34% 0 0);
+    transition: clip-path 1100ms var(--ease-out);
+  }
+
+  html.reveal-ready:not(.motion-off) [data-reveal='arch'].is-in {
+    clip-path: inset(0 0 0 0 round 50% 50% 0 0 / 34% 34% 0 0);
+  }
+
+  /* A line that draws itself (timeline, route). Needs pathLength="1". */
+  html.reveal-ready:not(.motion-off) [data-reveal='draw'] {
+    opacity: 1;
+    translate: 0 0;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1600ms var(--ease-out);
+  }
+
+  html.reveal-ready:not(.motion-off) [data-reveal='draw'].is-in {
+    stroke-dashoffset: 0;
+  }
+
+  /* Links whose underline draws in on hover. */
+  .arrow-link,
+  .btn--quiet {
+    transition:
+      color var(--fast) var(--ease),
+      text-decoration-color var(--fast) var(--ease);
+  }
+}
+
+/* Reduced motion: movement becomes a short fade. */
+@media (prefers-reduced-motion: reduce) {
+  html.reveal-ready [data-reveal] {
+    opacity: 0;
+    transition: opacity 300ms linear;
+  }
+
+  html.reveal-ready [data-reveal].is-in {
+    opacity: 1;
+  }
+}
+
+/* When the visitor stops the movement, nothing animates or loops. */
+html.motion-off *,
+html.motion-off *::before,
+html.motion-off *::after {
+  animation-play-state: paused !important;
+  scroll-behavior: auto !important;
+}
+
+/* ---------- Room for the phone action bar ---------- */
+
+@media (max-width: 760px) {
+  :root {
+    --bar-h: calc(3.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  body {
+    padding-bottom: var(--bar-h);
+  }
+}

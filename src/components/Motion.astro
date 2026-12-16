@@ -1,0 +1,130 @@
+---
+// Il movimento del sito, in un solo posto.
+//
+// 1. "Ferma il movimento": ogni pulsante [data-motion-global] ferma o riavvia
+//    tutto ciò che si muove, in tutte le pagine. La scelta resta fino alla
+//    chiusura della scheda (sessionStorage: un dato tecnico, nessun dato
+//    personale; è dichiarato nella pagina Cookie).
+// 2. Entrate allo scorrere: gli elementi con data-reveal compaiono quando
+//    entrano nello schermo. Lo stato nascosto esiste solo se questo script è
+//    partito (html.reveal-ready): se qualcosa va storto, il contenuto si vede.
+// 3. Numeri che contano (data-count) e pulsanti con una leggera attrazione
+//    verso il puntatore (data-magnet), solo con mouse e movimento attivo.
+//
+// Gli altri componenti ascoltano l'evento "ambient-motion" ({ paused }).
+---
+
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var off = false;
+    try {
+      off = sessionStorage.getItem('movimento') === 'fermo';
+    } catch (error) {}
+
+    function paint() {
+      root.classList.toggle('motion-off', off);
+      document.querySelectorAll('[data-motion-global]').forEach(function (button) {
+        button.setAttribute('aria-pressed', String(off));
+      });
+    }
+
+    function set(next) {
+      off = next;
+      try {
+        if (off) sessionStorage.setItem('movimento', 'fermo');
+        else sessionStorage.removeItem('movimento');
+      } catch (error) {}
+      paint();
+      document.dispatchEvent(new CustomEvent('ambient-motion', { detail: { paused: off } }));
+    }
+
+    // Per gli altri script: window.movimento.fermo() dice se il movimento è fermo.
+    window.movimento = {
+      fermo: function () {
+        return off || reduce.matches;
+      },
+      set: set,
+    };
+
+    paint();
+
+    document.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-motion-global]');
+      if (button) set(!off);
+    });
+
+    // ---- Entrate allo scorrere ----
+    if ('IntersectionObserver' in window) {
+      var seen = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-in');
+            seen.unobserve(entry.target);
+            if (entry.target.hasAttribute('data-count')) count(entry.target);
+          });
+        },
+        { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
+      );
+
+      var start = function () {
+        document.querySelectorAll('[data-reveal], [data-count]').forEach(function (element) {
+          seen.observe(element);
+        });
+        root.classList.add('reveal-ready');
+        paint();
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+      else start();
+    }
+
+    // ---- Numeri che contano fino al loro valore ----
+    function count(element) {
+      var target = parseInt(element.getAttribute('data-count'), 10);
+      if (!isFinite(target) || window.movimento.fermo()) return;
+      var from = parseInt(element.getAttribute('data-count-from') || String(target - 12), 10);
+      var began = performance.now();
+      var duration = 900;
+      (function step(now) {
+        var k = Math.min(1, (now - began) / duration);
+        var eased = 1 - Math.pow(1 - k, 3);
+        element.textContent = String(Math.round(from + (target - from) * eased));
+        if (k < 1 && !window.movimento.fermo()) requestAnimationFrame(step);
+        else element.textContent = String(target);
+      })(began);
+    }
+
+    // ---- Una leggera attrazione verso il puntatore (solo mouse) ----
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      document.addEventListener('pointermove', function (event) {
+        var magnet = event.target.closest && event.target.closest('[data-magnet]');
+        document.querySelectorAll('[data-magnet].is-pulled').forEach(function (other) {
+          if (other !== magnet) {
+            other.style.translate = '';
+            other.classList.remove('is-pulled');
+          }
+        });
+        if (!magnet || window.movimento.fermo()) return;
+        var box = magnet.getBoundingClientRect();
+        var dx = (event.clientX - (box.left + box.width / 2)) / box.width;
+        var dy = (event.clientY - (box.top + box.height / 2)) / box.height;
+        magnet.style.translate = (dx * 6).toFixed(1) + 'px ' + (dy * 4).toFixed(1) + 'px';
+        magnet.classList.add('is-pulled');
+      });
+      document.addEventListener('pointerleave', function () {
+        document.querySelectorAll('[data-magnet].is-pulled').forEach(function (magnet) {
+          magnet.style.translate = '';
+          magnet.classList.remove('is-pulled');
+        });
+      });
+    }
+  })();
+</script>
+
+<style is:global>
+  [data-magnet] {
+    transition: translate 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+</style>

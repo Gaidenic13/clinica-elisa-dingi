@@ -1,0 +1,116 @@
+---
+// La barra in fondo allo schermo sui telefoni: chiama, WhatsApp, primo
+// colloquio, studio. Sempre a un tocco, in ogni pagina. Su schermi larghi le
+// stesse azioni sono nell'intestazione.
+import { site } from '../data/site';
+import { appointmentHref, path, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const u = ui(lang);
+---
+
+<nav class="action-bar" aria-label={u.barLabel} data-action-bar>
+  <a href={site.phoneHref} aria-label={`${u.callAria}: ${site.phone}`}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 4h3.5l1.6 4.2-2 1.5a12 12 0 0 0 6.2 6.2l1.5-2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.400 3.500 5.600A1.500 1.500 0 0 1 5 4Z"></path>
+    </svg>
+    <span>{u.call}</span>
+  </a>
+  <a href={site.whatsappHref} rel="noopener" aria-label={u.whatsappAria}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 20l1.300-4.200A8 8 0 1 1 8.400 19L4 20Z"></path>
+      <path d="M9.200 9.200c0 3 2.600 5.600 5.600 5.600"></path>
+    </svg>
+    <span>{u.whatsapp}</span>
+  </a>
+  <a class="main" href={appointmentHref(lang)} data-appointment>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 6.500h14v13H5zM5 10.500h14M9 4v4M15 4v4"></path>
+    </svg>
+    <span>{u.requestShort}</span>
+  </a>
+  <a href={`${path('contact', lang)}#studio`} aria-label={u.studioAria}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 21s6.500-5.700 6.500-10.500a6.500 6.500 0 0 0-13 0C5.500 15.300 12 21 12 21Z"></path>
+      <circle cx="12" cy="10.500" r="2.300"></circle>
+    </svg>
+    <span>{u.studio}</span>
+  </a>
+</nav>
+
+<style>
+  .action-bar {
+    display: none;
+  }
+
+  @media (max-width: 760px) {
+    .action-bar {
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 60;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--paper);
+      border-top: 1px solid var(--line-strong);
+    }
+
+    a {
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 0.2rem;
+      min-height: 3.75rem;
+      padding: 0.4rem 0.25rem;
+      color: var(--ink);
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1.1;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    a + a {
+      border-left: 1px solid var(--line);
+    }
+
+    a.main {
+      background: var(--green);
+      color: var(--white);
+    }
+
+    svg {
+      width: 1.35rem;
+      height: 1.35rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    a:focus-visible {
+      outline-offset: -3px;
+    }
+
+    a.main:focus-visible {
+      outline-color: var(--white);
+    }
+
+    /* Mentre la richiesta di colloquio è aperta, la barra lascia lo spazio al modulo. */
+    :global(html.dialog-open) .action-bar {
+      display: none;
+    }
+  }
+
+  @media print {
+    .action-bar {
+      display: none;
+    }
+  }
+</style>

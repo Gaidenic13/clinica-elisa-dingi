@@ -1,0 +1,13 @@
+---
+// La richiesta di primo colloquio in una finestra, apribile da qualsiasi
+// pagina con un collegamento [data-appointment]. (Segnaposto: il contenuto
+// arriva con il componente AppointmentRequest.)
+import type { Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+void lang;
+---

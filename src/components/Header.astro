@@ -1,7 +1,8 @@
 ---
 import { site } from '../data/site';
 import { getContent } from '../i18n/content';
-import { other, path, type Lang } from '../i18n';
+import { appointmentHref, other, path, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -12,6 +13,7 @@ interface Props {
 const { lang, otherPath } = Astro.props;
 const { t } = getContent(lang);
 const otherLang = other(lang);
+const u = ui(lang);
 
 const items = [
   { href: path('home', lang), label: t.nav.home },
@@ -37,6 +39,17 @@ const isCurrent = (href: string) => {
       <span class="brand-role">{t.role}</span>
     </a>
 
+    <!-- Tra telefono e schermo largo il menu è chiuso: chiamata e primo colloquio restano a un tocco. -->
+    <div class="bar-actions">
+      <a class="call call--icon" href={site.phoneHref} aria-label={`${u.callAria}: ${site.phone}`}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M5 4h3.5l1.6 4.2-2 1.5a12 12 0 0 0 6.2 6.2l1.5-2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4Z" />
+        </svg>
+        <span>{u.call}</span>
+      </a>
+      <a class="btn btn--primary menu-cta" href={appointmentHref(lang)} data-appointment>{u.requestShort}</a>
+    </div>
+
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
       <span>{t.nav.menu}</span>
       <span class="menu-toggle-icon" aria-hidden="true"><i></i><i></i></span>
@@ -59,7 +72,16 @@ const isCurrent = (href: string) => {
           </a>
         </li>
       </ul>
-      <a class="btn btn--primary menu-cta" href={path('contact', lang)}>{t.nav.cta}</a>
+      <a class="call" href={site.phoneHref} aria-label={`${u.callAria}: ${site.phone}`}>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d="M5 4h3.5l1.6 4.2-2 1.5a12 12 0 0 0 6.2 6.2l1.5-2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4Z" />
+        </svg>
+        {u.call}
+      </a>
+      <a class="btn btn--primary menu-cta" href={appointmentHref(lang)} data-appointment data-magnet>
+        <span class="cta-full">{u.request}</span>
+        <span class="cta-short">{u.requestShort}</span>
+      </a>
     </nav>
   </div>
 </header>
@@ -94,6 +116,72 @@ const isCurrent = (href: string) => {
 </script>
 
 <style>
+  .call {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.97rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .call:hover {
+    color: var(--green);
+  }
+
+  .call svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  .cta-short,
+  .bar-actions {
+    display: none;
+  }
+
+  /* Tablet and small laptop: actions beside the menu button. Phones use the bottom bar. */
+  @media (min-width: 761px) and (max-width: 1200px) {
+    .bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .menu .call,
+    .menu .menu-cta {
+      display: none;
+    }
+  }
+
+  @media (max-width: 1200px) {
+    .menu .cta-full {
+      display: inline;
+    }
+
+    .menu .cta-short {
+      display: none;
+    }
+
+    .menu .call {
+      min-height: 3rem;
+    }
+  }
+
+  @media (min-width: 1201px) and (max-width: 1340px) {
+    .cta-full {
+      display: none;
+    }
+
+    .cta-short {
+      display: inline;
+    }
+  }
+
   .site-header {
     position: sticky;
     top: 0;
@@ -191,7 +279,7 @@ const isCurrent = (href: string) => {
     display: none;
   }
 
-  @media (max-width: 1040px) {
+  @media (max-width: 1200px) {
     .bar {
       flex-wrap: wrap;
       gap: 0.5rem 1rem;
