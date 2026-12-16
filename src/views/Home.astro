@@ -531,14 +531,26 @@ const firstSessionArticle = slugFor('primo-colloquio');
     margin-top: 1.75rem;
   }
 
+  /* Tablet: il ritratto resta accanto al testo, più piccolo. */
   @media (max-width: 860px) {
+    .spotlight-grid {
+      grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .spotlight-photo {
+      justify-self: start;
+    }
+  }
+
+  @media (max-width: 620px) {
     .spotlight-grid {
       grid-template-columns: 1fr;
     }
 
     .spotlight-photo {
       max-width: 17rem;
-      justify-self: start;
     }
   }
 
