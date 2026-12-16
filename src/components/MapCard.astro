@@ -1,0 +1,971 @@
+---
+// La mappa dello studio: un disegno NOSTRO, fatto con i dati di OpenStreetMap
+// e servito dal sito. Niente riquadri scaricati da altri, nessuna richiesta a
+// terzi quando la si guarda, nessun cookie. I dati stanno in
+// src/data/studio-map.ts (generato da scripts/build-studio-map.mjs).
+//
+// - Il disegno è decorativo per chi usa uno screen reader (aria-hidden):
+//   l'indirizzo è sempre scritto accanto, e il gruppo lo dice nell'etichetta.
+// - Movimento: il segnaposto si posa, un'onda sola si allarga, poi il percorso
+//   da Porta Saragozza si disegna. Tutto dipende da data-reveal (Motion.astro):
+//   con il movimento fermo, o senza JavaScript, si vede lo stato finale.
+// - Si ingrandisce con i pulsanti, con la tastiera (+ − 0, frecce) e con la
+//   rotellina solo se la mappa ha il fuoco o con ctrl/⌘: scorrendo la pagina
+//   non ci si resta mai impigliati.
+// - Il segnaposto è l'unico elemento in terracotta.
+// - I collegamenti sotto la mappa aprono il servizio di mappe scelto da chi
+//   naviga, con il solo indirizzo pubblico dello studio (o le sue coordinate)
+//   e senza dire da quale sito si arriva (rel="noreferrer").
+import { studioMap, type Line } from '../data/studio-map';
+import { mapLinks, studio, walkDistance, walkMinutes, walks } from '../data/studio';
+import { site } from '../data/site';
+import type { Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  /** Versione breve per la home: mappa, indirizzo e i quattro collegamenti. */
+  compact?: boolean;
+  /**
+   * L'indirizzo scritto sotto la mappa. Si toglie (false) solo dove è già
+   * scritto per esteso lì accanto, come in StudioSection: l'indirizzo deve
+   * sempre esserci, come testo, vicino al disegno.
+   */
+  address?: boolean;
+  /** Prefisso degli id, se nella stessa pagina ci sono due mappe. */
+  id?: string;
+}
+
+const { lang, compact = false, address = true, id = 'mappa' } = Astro.props;
+const s = studio(lang);
+const m = s.map;
+const { frame, pin, gate, labels } = studioMap;
+
+// ---- Dai numeri al tracciato SVG: comandi relativi, un decimale, senza spazi inutili ----
+const q = (n: number) => Math.round(n * 10) / 10;
+function num(n: number) {
+  const text = String(q(n));
+  return text.replace(/^(-?)0\./, '$1.');
+}
+function toD(line: Line, close = false) {
+  let out = `M${num(line[0])}${line[1] < 0 ? '' : ' '}${num(line[1])}l`;
+  let previous = '';
+  let first = true;
+  for (let i = 2; i < line.length; i += 2) {
+    for (const delta of [q(line[i]) - q(line[i - 2]), q(line[i + 1]) - q(line[i - 1])]) {
+      const token = num(delta);
+      const glue = first || token[0] === '-' || (token[0] === '.' && previous.includes('.')) ? '' : ' ';
+      out += glue + token;
+      previous = token;
+      first = false;
+    }
+  }
+  return out + (close ? 'z' : '');
+}
+const d = (lines: Line[], close = false) => lines.map((line) => toD(line, close)).join('');
+
+const route = walks.gate?.line;
+const px = q(((pin.x - frame.x) / frame.width) * 100);
+const py = q(((pin.y - frame.y) / frame.height) * 100);
+const scaleMetres = 200;
+
+const walkText = walks.gate
+  ? `: ${s.how.about} ${walkDistance(walks.gate.distanceM, lang)}` +
+    (walks.gate.durationS ? `, ${s.how.about} ${walkMinutes(walks.gate.durationS)} ${s.how.minutes}` : '')
+  : '';
+
+const links = [
+  { href: mapLinks.walk, label: m.walk },
+  { href: mapLinks.google, label: m.google },
+  { href: mapLinks.apple, label: m.apple },
+  { href: mapLinks.waze, label: m.waze },
+  ...(compact ? [] : [{ href: mapLinks.osm, label: m.osm }]),
+];
+---
+
+<figure class="map-card">
+  <div
+    class="map"
+    role="group"
+    aria-label={m.region}
+    tabindex="0"
+    data-map
+    data-frame={`${frame.x} ${frame.y} ${frame.width} ${frame.height}`}
+    data-pin={`${pin.x} ${pin.y}`}
+    data-hint={`${id}-tasti`}
+  >
+    <div class="view" style={`aspect-ratio:${frame.width}/${frame.height};--px:${px};--py:${py}`}>
+      <!-- Il segnaposto e il suo cartellino stanno sopra il disegno, sempre della stessa misura. -->
+      <span class="pin" aria-hidden="true" data-reveal>
+        <svg viewBox="0 0 26 34" width="26" height="34" focusable="false">
+          <path d="M13 33S2 20.6 2 12.6a11 11 0 0 1 22 0C24 20.6 13 33 13 33Z"></path>
+          <circle cx="13" cy="12.6" r="4"></circle>
+        </svg>
+      </span>
+      <span class="ripple" aria-hidden="true"></span>
+      <span class="tag" aria-hidden="true" data-reveal style="--i:5">{site.address.street}</span>
+
+      <svg
+        class="sheet"
+        viewBox={`${frame.x} ${frame.y} ${frame.width} ${frame.height}`}
+        preserveAspectRatio="xMidYMid meet"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path class="green" d={d(studioMap.green, true)}></path>
+        <path class="built" d={d(studioMap.buildings, true)}></path>
+        <path class="minor" d={d(studioMap.minor)}></path>
+        <path class="main" d={d(studioMap.main)}></path>
+        {route && <path class="route" d={toD(route)} pathLength="1" data-reveal="draw" />}
+        {
+          labels.map((label) => (
+            <g class={`t${label.tier}`} transform={`translate(${label.x} ${label.y}) rotate(${label.angle})`}>
+              <text class:list={['name', label.main && 'name--main']} y={label.side > 0 ? -4.5 : 13.5}>
+                {label.name}
+              </text>
+            </g>
+          ))
+        }
+        <g transform={`translate(${gate.x} ${gate.y})`}>
+          <g class="k">
+            <path class="gate" d="M-5.5 6.5V-1a5.5 5.5 0 0 1 11 0v7.5"></path>
+            <text class="gate-name" x="13" y="24">{m.gate}</text>
+          </g>
+        </g>
+      </svg>
+
+      <span class="scale" aria-hidden="true" data-map-scale>
+        <b>{scaleMetres} m</b>
+        <i style={`width:${q((scaleMetres / frame.width) * 100)}%`}></i>
+      </span>
+
+      <p class="hint" id={`${id}-tasti`}>{m.hint}</p>
+
+      <a class="osm" href={studioMap.attributionHref} rel="noopener noreferrer license">
+        <span>{studioMap.attribution}</span>
+      </a>
+    </div>
+
+    <div class="tools">
+      <button type="button" data-map-zoom="in" aria-label={m.zoomIn} title={m.zoomIn}>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+          <path d="M8 2.5v11M2.5 8h11"></path>
+        </svg>
+      </button>
+      <button type="button" data-map-zoom="out" aria-label={m.zoomOut} title={m.zoomOut}>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+          <path d="M2.5 8h11"></path>
+        </svg>
+      </button>
+      <button type="button" data-map-zoom="reset" aria-label={m.reset} title={m.reset}>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+          <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  {
+    (address || !compact) && (
+      <figcaption class="caption">
+        {address && <p class="where">{s.addressShort}</p>}
+        {!compact && (
+          <p class="legend">
+            {m.legendPin} {route && `${m.legendRoute}${walkText}.`}
+          </p>
+        )}
+      </figcaption>
+    )
+  }
+
+  <ul class="links" aria-label={m.linksLabel}>
+    {
+      links.map((link) => (
+        <li>
+          <a class="arrow-link" href={link.href} rel="noopener noreferrer">
+            {link.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  {!compact && <p class="own">{m.own}</p>}
+</figure>
+
+<script is:inline>
+  (function () {
+    var MAX = 6; // ingrandimento massimo rispetto alla mappa intera
+    var STEP = 1.6; // un passo dei pulsanti e dei tasti + e −
+
+    document.querySelectorAll('[data-map]').forEach(function (map) {
+      if (map.dataset.ready) return;
+      map.dataset.ready = '1';
+
+      var box = map.querySelector('.view');
+      var svg = map.querySelector('svg.sheet');
+      var numbers = map.dataset.frame.split(' ').map(Number);
+      var frame = { x: numbers[0], y: numbers[1], w: numbers[2], h: numbers[3] };
+      var pin = map.dataset.pin.split(' ').map(Number);
+      var ratio = frame.h / frame.w;
+      var view = { x: frame.x, y: frame.y, w: frame.w };
+      var running = 0;
+      var scale = map.querySelector('[data-map-scale]');
+      var buttons = {
+        in: map.querySelector('[data-map-zoom="in"]'),
+        out: map.querySelector('[data-map-zoom="out"]'),
+        reset: map.querySelector('[data-map-zoom="reset"]'),
+      };
+
+      // Con JavaScript i tasti funzionano: solo allora la mappa li descrive.
+      map.setAttribute('aria-describedby', map.dataset.hint);
+
+      // Il movimento del sito (Motion.astro) si legge solo quando serve, mai
+      // al caricamento: se manca, la mappa si sposta senza passaggi.
+      function fermo() {
+        return !(window.movimento && typeof window.movimento.fermo === 'function') || window.movimento.fermo();
+      }
+
+      function clamp(v) {
+        v.w = Math.min(frame.w, Math.max(frame.w / MAX, v.w));
+        v.x = Math.min(frame.x + frame.w - v.w, Math.max(frame.x, v.x));
+        v.y = Math.min(frame.y + frame.h - v.w * ratio, Math.max(frame.y, v.y));
+        return v;
+      }
+
+      function paint() {
+        var h = view.w * ratio;
+        var width = box.clientWidth || 1;
+        var u = view.w / width; // metri per pixel
+        svg.setAttribute('viewBox', [view.x, view.y, view.w, h].map(function (n) { return n.toFixed(2); }).join(' '));
+        svg.style.setProperty('--u', u.toFixed(4));
+        box.style.setProperty('--px', (((pin[0] - view.x) / view.w) * 100).toFixed(3));
+        box.style.setProperty('--py', (((pin[1] - view.y) / h) * 100).toFixed(3));
+        // Quanti nomi mostrare: dipende da quanti pixel occupa un metro.
+        map.dataset.lod = 1 / u >= 0.8 ? '2' : 1 / u >= 0.4 ? '1' : '0';
+        var zoomed = view.w < frame.w - 0.5;
+        box.classList.toggle('is-zoomed', zoomed);
+        buttons.in.setAttribute('aria-disabled', String(view.w <= frame.w / MAX + 0.5));
+        buttons.out.setAttribute('aria-disabled', String(!zoomed));
+        buttons.reset.setAttribute('aria-disabled', String(!zoomed));
+        // La scala: una misura tonda che resti fra 36 e 110 pixel.
+        var metres = [1000, 500, 200, 100, 50, 20, 10].filter(function (n) { return n / u <= 110; })[0] || 10;
+        scale.querySelector('i').style.width = ((metres / view.w) * 100).toFixed(3) + '%';
+        scale.querySelector('b').textContent = metres + ' m';
+      }
+
+      // Va alla vista richiesta: con un passaggio breve, o subito se il movimento è fermo.
+      function go(target, instant) {
+        clamp(target);
+        running += 1;
+        var ticket = running;
+        if (instant || fermo()) {
+          view = target;
+          paint();
+          return;
+        }
+        var from = { x: view.x, y: view.y, w: view.w };
+        var began = performance.now();
+        (function frameStep(now) {
+          if (ticket !== running) return;
+          var k = Math.min(1, (now - began) / 260);
+          if (fermo()) k = 1;
+          var e = 1 - Math.pow(1 - k, 3);
+          view = {
+            x: from.x + (target.x - from.x) * e,
+            y: from.y + (target.y - from.y) * e,
+            w: from.w + (target.w - from.w) * e,
+          };
+          paint();
+          if (k < 1) requestAnimationFrame(frameStep);
+        })(began);
+      }
+
+      // Ingrandisce o riduce tenendo fermo un punto della mappa (in metri).
+      function zoomAt(factor, fx, fy, instant) {
+        var w = Math.min(frame.w, Math.max(frame.w / MAX, view.w * factor));
+        var rx = (fx - view.x) / view.w;
+        var ry = (fy - view.y) / (view.w * ratio);
+        go({ x: fx - rx * w, y: fy - ry * w * ratio, w: w }, instant);
+      }
+
+      // Il punto verso cui vanno i pulsanti: lo studio, se si vede; altrimenti il centro.
+      function focusPoint() {
+        var h = view.w * ratio;
+        var inside = pin[0] >= view.x && pin[0] <= view.x + view.w && pin[1] >= view.y && pin[1] <= view.y + h;
+        return inside ? pin : [view.x + view.w / 2, view.y + h / 2];
+      }
+
+      function zoomStep(factor) {
+        var p = focusPoint();
+        zoomAt(factor, p[0], p[1]);
+      }
+
+      function reset() {
+        go({ x: frame.x, y: frame.y, w: frame.w });
+      }
+
+      function toMetres(clientX, clientY) {
+        var rect = box.getBoundingClientRect();
+        return [
+          view.x + ((clientX - rect.left) / rect.width) * view.w,
+          view.y + ((clientY - rect.top) / rect.height) * view.w * ratio,
+        ];
+      }
+
+      // ---- Pulsanti ----
+      map.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-map-zoom]');
+        if (!button || button.getAttribute('aria-disabled') === 'true') return;
+        var kind = button.getAttribute('data-map-zoom');
+        if (kind === 'in') zoomStep(1 / STEP);
+        else if (kind === 'out') zoomStep(STEP);
+        else reset();
+      });
+
+      box.addEventListener('dblclick', function (event) {
+        if (event.target.closest('button, a')) return;
+        var p = toMetres(event.clientX, event.clientY);
+        zoomAt(1 / STEP, p[0], p[1]);
+      });
+
+      // ---- Tastiera: frecce, + − 0 ----
+      map.addEventListener('keydown', function (event) {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        var step = view.w * 0.16;
+        var before = view.x + ' ' + view.y;
+        var moved = null;
+        if (event.key === 'ArrowLeft') moved = [-step, 0];
+        else if (event.key === 'ArrowRight') moved = [step, 0];
+        else if (event.key === 'ArrowUp') moved = [0, -step * ratio];
+        else if (event.key === 'ArrowDown') moved = [0, step * ratio];
+        if (moved) {
+          var target = clamp({ x: view.x + moved[0], y: view.y + moved[1], w: view.w });
+          // Se la mappa non può più spostarsi, la freccia torna alla pagina.
+          if (target.x + ' ' + target.y === before) return;
+          event.preventDefault();
+          go(target);
+          return;
+        }
+        if (event.key === '+' || event.key === '=') zoomStep(1 / STEP);
+        else if (event.key === '-' || event.key === '_') zoomStep(STEP);
+        else if (event.key === '0') reset();
+        else return;
+        event.preventDefault();
+      });
+
+      // ---- Rotellina: solo con il fuoco sulla mappa, oppure con ctrl/⌘ ----
+      box.addEventListener(
+        'wheel',
+        function (event) {
+          var forced = event.ctrlKey || event.metaKey;
+          if (!forced && !map.contains(document.activeElement)) return;
+          var out = event.deltaY > 0;
+          var atBase = view.w >= frame.w - 0.5;
+          var atMax = view.w <= frame.w / MAX + 0.5;
+          // Arrivati al limite, la rotellina torna a far scorrere la pagina.
+          if (!forced && ((out && atBase) || (!out && atMax))) return;
+          event.preventDefault();
+          var p = toMetres(event.clientX, event.clientY);
+          var delta = Math.max(-80, Math.min(80, event.deltaY));
+          zoomAt(Math.exp(delta * 0.004), p[0], p[1], true);
+        },
+        { passive: false }
+      );
+
+      // ---- Puntatore: si trascina per spostare, con due dita si ingrandisce ----
+      var pointers = new Map();
+      var spread = 0;
+
+      box.addEventListener('pointerdown', function (event) {
+        if (event.target.closest('button, a')) return;
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        pointers.set(event.pointerId, [event.clientX, event.clientY]);
+        spread = 0;
+        if (view.w < frame.w - 0.5 || pointers.size > 1) {
+          try {
+            box.setPointerCapture(event.pointerId);
+          } catch (error) {}
+          box.classList.add('is-dragging');
+        }
+      });
+
+      box.addEventListener('pointermove', function (event) {
+        var point = pointers.get(event.pointerId);
+        if (!point) return;
+        var rect = box.getBoundingClientRect();
+        if (pointers.size === 1) {
+          var dx = ((event.clientX - point[0]) / rect.width) * view.w;
+          var dy = ((event.clientY - point[1]) / rect.height) * view.w * ratio;
+          point[0] = event.clientX;
+          point[1] = event.clientY;
+          if (view.w >= frame.w - 0.5) return;
+          go({ x: view.x - dx, y: view.y - dy, w: view.w }, true);
+          return;
+        }
+        point[0] = event.clientX;
+        point[1] = event.clientY;
+        var both = Array.from(pointers.values());
+        var distance = Math.hypot(both[0][0] - both[1][0], both[0][1] - both[1][1]);
+        if (spread && distance) {
+          var centre = toMetres((both[0][0] + both[1][0]) / 2, (both[0][1] + both[1][1]) / 2);
+          zoomAt(spread / distance, centre[0], centre[1], true);
+        }
+        spread = distance;
+      });
+
+      function release(event) {
+        pointers.delete(event.pointerId);
+        spread = 0;
+        if (!pointers.size) box.classList.remove('is-dragging');
+      }
+      box.addEventListener('pointerup', release);
+      box.addEventListener('pointercancel', release);
+
+      // ---- Misura e movimento ----
+      if ('ResizeObserver' in window) new ResizeObserver(paint).observe(box);
+      else window.addEventListener('resize', paint);
+      paint();
+    });
+  })();
+</script>
+
+<style>
+  .map-card {
+    margin: 0;
+  }
+
+  /* ---------- Il foglio ---------- */
+
+  .map {
+    position: relative;
+    container: studio-map / inline-size;
+    border-radius: var(--radius-l);
+  }
+
+  .view {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    /* A mappa intera il dito fa scorrere la pagina; da vicino sposta la mappa. */
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .view.is-zoomed {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .view.is-dragging {
+    cursor: grabbing;
+  }
+
+  .sheet {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    /* Metri per pixel: serve a tenere nomi e percorso della stessa misura
+       sullo schermo. Senza JavaScript vale il gradino più vicino (sotto);
+       con JavaScript è esatto. */
+    --u: 4.9;
+  }
+
+  @container studio-map (min-width: 350px) {
+    .sheet {
+      --u: 4.3;
+    }
+  }
+  @container studio-map (min-width: 400px) {
+    .sheet {
+      --u: 3.75;
+    }
+  }
+  @container studio-map (min-width: 460px) {
+    .sheet {
+      --u: 3.25;
+    }
+  }
+  @container studio-map (min-width: 530px) {
+    .sheet {
+      --u: 2.8;
+    }
+  }
+  @container studio-map (min-width: 610px) {
+    .sheet {
+      --u: 2.45;
+    }
+  }
+  @container studio-map (min-width: 700px) {
+    .sheet {
+      --u: 2.1;
+    }
+  }
+  @container studio-map (min-width: 820px) {
+    .sheet {
+      --u: 1.8;
+    }
+  }
+  @container studio-map (min-width: 960px) {
+    .sheet {
+      --u: 1.55;
+    }
+  }
+
+  .green {
+    fill: var(--green-100);
+  }
+
+  /* Gli edifici attorno allo studio: solo da vicino, per riconoscere l'isolato. */
+  .built {
+    display: none;
+    fill: var(--paper-deep);
+  }
+
+  .map[data-lod='2'] .built {
+    display: inline;
+  }
+
+  .minor,
+  .main,
+  .route {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .minor,
+  .main {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .minor {
+    stroke: var(--line-strong);
+    stroke-width: 1px;
+  }
+
+  .main {
+    stroke: var(--line-control);
+    stroke-width: 1.9px;
+  }
+
+  /* Il percorso a piedi: sempre dello stesso spessore sullo schermo. */
+  .route {
+    stroke: var(--green);
+    stroke-width: calc(var(--u) * 2.6px);
+  }
+
+  /* ---------- Nomi ---------- */
+
+  .name,
+  .gate-name {
+    /* scala intorno al punto di ancoraggio: il testo resta di 11,5 pixel */
+    transform: scale(var(--u));
+    transform-origin: 0 0;
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 3.2px;
+    stroke-linejoin: round;
+  }
+
+  .name {
+    font-family: var(--font-body);
+    font-size: 11.5px;
+    letter-spacing: 0.01em;
+    text-anchor: middle;
+    fill: var(--ink-soft);
+  }
+
+  .name--main {
+    font-weight: 600;
+  }
+
+  .k {
+    transform: scale(var(--u));
+    transform-origin: 0 0;
+  }
+
+  .k .gate-name {
+    transform: none;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 13.5px;
+    text-anchor: end;
+    fill: var(--ink);
+  }
+
+  .gate {
+    fill: var(--surface);
+    stroke: var(--ink);
+    stroke-width: 1.6px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Quanti nomi si vedono: pochi a mappa intera, di più con più spazio. */
+  .t1,
+  .t2 {
+    display: none;
+  }
+
+  @container studio-map (min-width: 640px) {
+    .t1 {
+      display: inline;
+    }
+  }
+
+  .map[data-lod='1'] .t1,
+  .map[data-lod='2'] .t1,
+  .map[data-lod='2'] .t2 {
+    display: inline;
+  }
+
+  /* ---------- Il segnaposto: l'unico elemento in terracotta ---------- */
+
+  .pin,
+  .ripple,
+  .tag {
+    position: absolute;
+    left: calc(var(--px) * 1%);
+    top: calc(var(--py) * 1%);
+    pointer-events: none;
+  }
+
+  .pin {
+    z-index: 3;
+    width: 26px;
+    height: 34px;
+    margin: -33px 0 0 -13px;
+    /* si posa dall'alto: 8 pixel */
+    --rise: -8px;
+  }
+
+  .pin path {
+    fill: var(--terra-500);
+    stroke: var(--surface);
+    stroke-width: 1.5px;
+  }
+
+  .pin circle {
+    fill: var(--surface);
+  }
+
+  .ripple {
+    z-index: 2;
+    width: 56px;
+    height: 56px;
+    margin: -28px 0 0 -28px;
+    border: 1.5px solid var(--terra-500);
+    border-radius: 50%;
+    opacity: 0;
+  }
+
+  /* Il cartellino con l'indirizzo sta sopra il segnaposto: così non copre
+     l'ultimo tratto del percorso, che arriva da est. */
+  .tag {
+    z-index: 3;
+    margin-top: -39px;
+    transform: translate(-50%, -100%);
+    padding: 0.3rem 0.5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-s);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  /* Un'onda sola: si allarga rallentando e intanto si spegne. */
+  @keyframes studio-map-ripple {
+    from {
+      scale: 0.14;
+    }
+    to {
+      scale: 1;
+    }
+  }
+
+  @keyframes studio-map-ripple-fade {
+    0% {
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.6;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* Il movimento: solo con lo script del sito partito, il movimento attivo e
+     nessuna richiesta di ridurlo. Altrimenti si vede lo stato finale. */
+  @media (prefers-reduced-motion: no-preference) {
+    /* Lo stato di partenza si prende senza passaggi: al caricamento nulla deve
+       "cancellarsi" lentamente. Così chi arriva dritto qui (…#studio) trova
+       il segnaposto ancora da posare e il percorso ancora da disegnare. */
+    :global(html.reveal-ready:not(.motion-off)) .pin[data-reveal]:not(.is-in),
+    :global(html.reveal-ready:not(.motion-off)) .tag[data-reveal]:not(.is-in),
+    :global(html.reveal-ready:not(.motion-off)) .map .sheet .route[data-reveal='draw'] {
+      transition: none;
+    }
+
+    :global(html.reveal-ready:not(.motion-off)) .pin.is-in + .ripple {
+      animation:
+        studio-map-ripple 1500ms cubic-bezier(0.2, 0.6, 0.35, 1) 600ms 1 both,
+        studio-map-ripple-fade 1500ms linear 600ms 1 both;
+    }
+
+    /* Il percorso parte quando il segnaposto si è posato. Lo fa partire il
+       segnaposto stesso (o il percorso, dove il browser osserva anche gli
+       elementi SVG): basta uno dei due. */
+    :global(html.reveal-ready:not(.motion-off)) .map .sheet .route[data-reveal='draw'].is-in,
+    :global(html.reveal-ready:not(.motion-off)) .pin.is-in ~ .sheet .route[data-reveal='draw'] {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1600ms var(--ease-out) 900ms;
+    }
+  }
+
+  /* Movimento ridotto: il percorso compare insieme al segnaposto, senza disegnarsi. */
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.reveal-ready) .pin.is-in ~ .sheet .route[data-reveal] {
+      opacity: 1;
+    }
+  }
+
+  /* ---------- Scala, comandi, attribuzione ---------- */
+
+  .scale {
+    position: absolute;
+    left: 0;
+    bottom: 0.6rem;
+    width: 100%;
+    display: grid;
+    gap: 0.15rem;
+    justify-items: start;
+    padding-left: 0.75rem;
+    pointer-events: none;
+    color: var(--ink-soft);
+    font-size: 0.6875rem;
+    line-height: 1;
+  }
+
+  .scale b {
+    margin-left: -0.2rem;
+    padding: 0.1rem 0.2rem;
+    background: var(--surface);
+    font-weight: 400;
+  }
+
+  .scale i {
+    display: block;
+    height: 5px;
+    border: 1px solid var(--ink-soft);
+    border-top: 0;
+  }
+
+  /* I pulsanti: sotto la mappa dove è stretta, sopra il disegno dove c'è spazio. */
+  .tools {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.5rem;
+  }
+
+  @container studio-map (min-width: 480px) {
+    .tools {
+      position: absolute;
+      top: 0.6rem;
+      right: 0.6rem;
+      z-index: 4;
+      display: grid;
+      margin-top: 0;
+    }
+  }
+
+  /* Senza JavaScript i pulsanti non farebbero nulla: non si mostrano. */
+  :global(html:not(.js)) .tools,
+  :global(html:not(.js)) .hint {
+    display: none;
+  }
+
+  .tools button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--line-control);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      background-color var(--fast) var(--ease),
+      border-color var(--fast) var(--ease);
+  }
+
+  .tools button + button {
+    margin-left: -1px;
+  }
+
+  .tools button:first-child {
+    border-radius: var(--radius-m) 0 0 var(--radius-m);
+  }
+
+  .tools button:last-child {
+    border-radius: 0 var(--radius-m) var(--radius-m) 0;
+  }
+
+  @container studio-map (min-width: 480px) {
+    .tools button + button {
+      margin: -1px 0 0;
+    }
+
+    .tools button:first-child {
+      border-radius: var(--radius-m) var(--radius-m) 0 0;
+    }
+
+    .tools button:last-child {
+      border-radius: 0 0 var(--radius-m) var(--radius-m);
+    }
+  }
+
+  .tools button:hover {
+    background: var(--paper);
+    border-color: var(--ink);
+    position: relative;
+  }
+
+  .tools button:focus-visible {
+    position: relative;
+    outline-offset: 2px;
+  }
+
+  .tools button[aria-disabled='true'] {
+    color: var(--line-control);
+    cursor: default;
+    background: var(--surface);
+    border-color: var(--line-control);
+  }
+
+  .tools svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* I tasti: compaiono quando la mappa riceve il fuoco dalla tastiera, in
+     basso, dove non coprono il segnaposto. */
+  .hint {
+    position: absolute;
+    bottom: 2.4rem;
+    left: 0.6rem;
+    z-index: 4;
+    max-width: min(21rem, calc(100% - 1.2rem));
+    margin: 0;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-s);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .map:focus-visible .hint,
+  .map:has(.tools :focus-visible) .hint {
+    visibility: visible;
+  }
+
+  .osm {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    display: inline-flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    color: var(--ink-soft);
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    text-decoration-color: var(--line-strong);
+  }
+
+  .osm span {
+    padding: 0.25rem 0.5rem;
+    border-top-left-radius: var(--radius-s);
+    background: var(--surface);
+  }
+
+  .osm:hover {
+    color: var(--ink);
+  }
+
+  .osm:focus-visible {
+    outline-offset: -3px;
+  }
+
+  /* ---------- Sotto la mappa ---------- */
+
+  .caption {
+    margin-top: 0.9rem;
+  }
+
+  .where {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 1.8vw, 1.45rem);
+    line-height: 1.25;
+  }
+
+  .legend,
+  .own {
+    max-width: 38rem;
+    color: var(--ink-soft);
+    font-size: 0.97rem;
+    line-height: 1.5;
+  }
+
+  .where + .legend {
+    margin-top: 0.35rem;
+  }
+
+  /* Le indicazioni a piedi su una riga loro; sotto, le app di mappe. */
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .links li:first-child {
+    flex-basis: 100%;
+  }
+
+  .own {
+    margin-top: 0.5rem;
+    font-size: 0.88rem;
+  }
+
+  @media print {
+    .map-card {
+      break-inside: avoid;
+    }
+
+    .tools,
+    .hint {
+      display: none;
+    }
+  }
+</style>

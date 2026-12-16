@@ -1,13 +1,16 @@
 ---
-// La pagina Contatti: recapiti e modulo, tre cose da sapere prima di
-// scrivere, dove si trova lo studio.
+// La pagina Contatti: le tre azioni dirette in apertura (primo colloquio,
+// telefono, WhatsApp), recapiti e modulo, tre cose da sapere prima di
+// scrivere, lo studio con la mappa e come arrivare.
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
 import NextSteps from '../components/NextSteps.astro';
+import StudioSection from '../components/StudioSection.astro';
 import { site } from '../data/site';
 import { getContent } from '../i18n/content';
-import { path, routes, type Lang } from '../i18n';
+import { appointmentHref, path, routes, type Lang } from '../i18n';
 import { more } from '../i18n/more';
+import { ui } from '../i18n/ui';
 import { breadcrumbSchema, absoluteUrl, PRACTICE_ID } from '../lib/seo';
 
 interface Props {
@@ -17,6 +20,7 @@ interface Props {
 const { lang } = Astro.props;
 const { t } = getContent(lang);
 const c = more(lang).contactPage;
+const u = ui(lang);
 
 const schema = [
   breadcrumbSchema([
@@ -41,6 +45,18 @@ const schema = [
       <p class="label">{c.label}</p>
       <h1>{c.h1}</h1>
       <p class="lead">{c.lead}</p>
+
+      <div class="btn-row actions">
+        <a class="btn btn--primary" href={appointmentHref(lang)} data-appointment data-magnet>{u.request}</a>
+        <a class="btn btn--outline" href={site.phoneHref}>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M5 4h3.5l1.6 4.2-2 1.5a12 12 0 0 0 6.2 6.2l1.5-2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4Z"></path>
+          </svg>
+          <span>{u.call} <span class="figure">{site.phone}</span></span>
+        </a>
+        <a class="btn btn--outline" href={site.whatsappHref} rel="noopener" aria-label={u.whatsappAria}>{u.whatsapp}</a>
+      </div>
+      <p class="reassure">{u.reassure}</p>
     </div>
   </section>
 
@@ -65,15 +81,7 @@ const schema = [
     </div>
   </section>
 
-  <section class="section section--ruled" aria-labelledby="dove-title">
-    <div class="wrap cols">
-      <h2 id="dove-title">{c.whereTitle}</h2>
-      <div class="where">
-        <p>{c.whereText}</p>
-        <a class="arrow-link" href={site.address.mapHref} rel="noopener">{t.contact.map}</a>
-      </div>
-    </div>
-  </section>
+  <StudioSection lang={lang} />
 
   <NextSteps lang={lang} steps={['therapies', 'about', 'blog']} deep />
 </Base>
@@ -106,19 +114,33 @@ const schema = [
     margin-top: 1rem;
   }
 
-  .where p {
-    max-width: 34rem;
-    font-size: clamp(1.125rem, 1.5vw, 1.25rem);
-    color: var(--ink-soft);
+  .actions {
+    margin-top: 1.9rem;
   }
 
-  .where .arrow-link {
-    margin-top: 0.75rem;
+  .actions .icon {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   @media (max-width: 700px) {
     .notes > div {
       grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<style is:global>
+  /* Sul telefono la barra delle azioni è fissa in fondo allo schermo: ciò che
+     riceve il fuoco dalla tastiera non deve finirci sotto. Questa regola vale
+     per tutto il sito: il suo posto è in src/styles/riparo.css, accanto a
+     --bar-h; sta qui finché non viene spostata là. */
+  @media (max-width: 760px) {
+    html {
+      scroll-padding-bottom: calc(var(--bar-h) + 0.5rem);
     }
   }
 </style>
