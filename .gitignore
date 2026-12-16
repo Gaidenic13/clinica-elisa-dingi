@@ -10,8 +10,6 @@ build/
 .vercel/
 .netlify/
 .claude/settings.local.json
-
-# Il riparo: cache di build e schermate di verifica
-.cache-astro/
-.cache-vite/
-.shots/
+.cache-astro
+.cache-vite
+.shots
