@@ -18,21 +18,28 @@ const { t } = getContent(lang);
 
 const candidates = ['elisa-dingi.webp', 'elisa-dingi.jpg', 'elisa-dingi.jpeg', 'elisa-dingi.png'];
 const found = candidates.find((file) => existsSync(join(process.cwd(), 'public', 'images', file)));
+// Versioni leggere del ritratto (create con sharp a partire da elisa-dingi.jpg): se ci sono, si usano.
+const light = existsSync(join(process.cwd(), 'public', 'images', 'elisa-dingi-560.webp'));
+const sizes = '(max-width: 620px) 70vw, 26rem';
 ---
 
 <figure class="portrait">
   <div class="frame" style={`aspect-ratio:${ratio}`}>
     {
       found ? (
-        <img
-          src={`/images/${found}`}
-          alt={t.portrait.alt}
-          width="1100"
-          height="1104"
-          loading={eager ? 'eager' : 'lazy'}
-          fetchpriority={eager ? 'high' : undefined}
-          decoding="async"
-        />
+        <picture>
+          {light && <source type="image/avif" srcset="/images/elisa-dingi-560.avif 560w, /images/elisa-dingi-900.avif 900w" sizes={sizes} />}
+          {light && <source type="image/webp" srcset="/images/elisa-dingi-560.webp 560w, /images/elisa-dingi-900.webp 900w" sizes={sizes} />}
+          <img
+            src={`/images/${found}`}
+            alt={t.portrait.alt}
+            width="1100"
+            height="1104"
+            loading={eager ? 'eager' : 'lazy'}
+            fetchpriority={eager ? 'high' : undefined}
+            decoding="async"
+          />
+        </picture>
       ) : (
         <div class="placeholder" role="img" aria-label={t.portrait.alt} />
       )
@@ -50,6 +57,12 @@ const found = candidates.find((file) => existsSync(join(process.cwd(), 'public',
     overflow: hidden;
     border-radius: var(--radius-m);
     background: var(--paper-deep);
+  }
+
+  picture {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
   img {

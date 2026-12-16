@@ -26,8 +26,6 @@ const { lang } = Astro.props;
 const { t, terapie } = getContent(lang);
 const h = t.home;
 
-// Fotografia per la fascia della citazione: se in public/images/ c'è un file
-// "natura-nebbia" (.webp o .jpg) viene usato come sfondo.
 
 const articles = await getArticles(lang);
 // Quattro schede in home: una per categoria, più il primo colloquio.
