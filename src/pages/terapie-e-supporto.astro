@@ -1,7 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { terapie } from '../data/terapie';
+
+// Fotografia sotto l'apertura: compare se in public/images/ c'è "natura-colline".
+const photo = ['natura-colline.webp', 'natura-colline.jpg'].find((file) =>
+  existsSync(join(process.cwd(), 'public', 'images', file))
+);
 ---
 
 <Base
@@ -30,6 +37,22 @@ import { terapie } from '../data/terapie';
       </nav>
     </div>
   </section>
+
+  {
+    photo && (
+      <figure class="band">
+        <img
+          src={`/images/${photo}`}
+          alt="Colline nella nebbia del mattino, con un campanile che spunta tra gli alberi."
+          width="2000"
+          height="1333"
+          loading="lazy"
+          decoding="async"
+        />
+        <figcaption class="wrap">Foto: Nikola Tomašić / Unsplash</figcaption>
+      </figure>
+    )
+  }
 
   {
     terapie.map((t) => (
@@ -87,6 +110,24 @@ import { terapie } from '../data/terapie';
     display: inline-block;
     padding-block: 0.6rem;
     color: var(--ink);
+  }
+
+  .band {
+    margin: 0;
+  }
+
+  .band img {
+    width: 100%;
+    height: clamp(14rem, 34vw, 27rem);
+    object-fit: cover;
+    object-position: 50% 52%;
+  }
+
+  .band figcaption {
+    padding-block: 0.6rem 0;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    text-align: right;
   }
 
   .therapy {

@@ -30,7 +30,7 @@ The site is fully static (Astro): `dist/` can be hosted anywhere (Netlify, Verce
 | `src/components/Tree.astro`, `src/lib/tree.ts` | The hero tree: press and hold and its leaves fall, release and they grow back. Change `TREE_SEED` to draw a different tree. |
 | `src/components/` | Header, footer, contact section, portrait, icons. |
 | `src/styles/global.css` | Design system: colours, type, buttons, spacing. |
-| `public/images/` | Photos. The portrait is `elisa-dingi.jpg` (from the previous site); replace the file to change it everywhere. |
+| `public/images/` | Photos. The portrait is `elisa-dingi.jpg` (from the previous site); replace the file to change it everywhere. `natura-nebbia.jpg` (behind the quote, by Jonny Gios) and `natura-colline.jpg` (Terapie page, by Nikola Tomašić) are from Unsplash, free under the Unsplash License. Remove a file and its band falls back to plain colour or disappears. |
 
 ## Design
 
@@ -48,4 +48,3 @@ The site is fully static (Astro): `dist/` can be hosted anywhere (Netlify, Verce
 - [ ] Dott.ssa Dingi reviews the new draft texts: the deeper levels of the explorer (`intro`, `segnali`, `insieme` in `src/data/aree.ts`) and the two therapy texts marked `bozza: true` in `src/data/terapie.ts` (parenting consultation, adolescents).
 - [ ] Review of `src/pages/privacy.astro` (draft), including the hosting provider.
 - [ ] Point the domain to Vercel in the Wix DNS panel (the domain is already added to the Vercel project): A record for `psicologadingi.com` → `216.198.79.1` (remove the three Wix A records), CNAME for `www` → `cname.vercel-dns.com`. Leave the MX record (`mail.register.it`) and the nameservers as they are, or email stops working.
-- [ ] Optional: a nature photograph behind the quote. Save it as `public/images/natura-nebbia.jpg` and the band switches to the photo version on the next build.
