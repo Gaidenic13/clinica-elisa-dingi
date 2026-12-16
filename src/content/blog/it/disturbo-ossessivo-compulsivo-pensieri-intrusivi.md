@@ -113,7 +113,7 @@ Chiedi aiuto quando i pensieri o i rituali tornano di continuo e incidono sulla 
 
 Puoi cominciare dal medico di famiglia o da uno psicologo. Se non sai a chi rivolgerti, trovi le differenze tra le figure nella pagina su [psicologo, psicoterapeuta e psichiatra](/blog/psicologo-psicoterapeuta-psichiatra-differenze/). Il NIMH nota che chi ha il DOC ha spesso anche un disturbo d'ansia o dell'umore: se questo ti riguarda, leggi [ansia: quando chiedere aiuto](/blog/ansia-quando-chiedere-aiuto/).
 
-Se qualcuno è in pericolo immediato o stai pensando di farti del male, chiama il 112, il numero unico di emergenza, oppure vai al pronto soccorso più vicino (fonte: Regione Emilia-Romagna).
+Se qualcuno è in pericolo immediato o stai pensando di farti del male, chiama il 112, il numero unico di emergenza, oppure vai al pronto soccorso più vicino. Il 112 è attivo su tutto il territorio dell'Emilia-Romagna, come indica la Regione.
 
 ## Parlarne è già un passo
 

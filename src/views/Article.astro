@@ -213,8 +213,8 @@ const schema = [
             {related.map((entry) => (
               <li>
                 <a href={articlePath(slugOf(entry), lang)}>
-                  <span class="related-title">{entry.data.title}</span>
-                  <span class="related-desc">{entry.data.description}</span>
+                  <span class="related-title">{typo(entry.data.title)}</span>
+                  <span class="related-desc">{typo(entry.data.description)}</span>
                 </a>
               </li>
             ))}

@@ -13,6 +13,7 @@ import { getContent } from '../i18n/content';
 import { articlePath, path, routes, type Lang } from '../i18n';
 import { getArticles, slugOf } from '../lib/blog';
 import { faqSchema } from '../lib/seo';
+import { typo } from '../lib/typo';
 
 interface Props {
   lang: Lang;
@@ -192,8 +193,8 @@ const firstSessionArticle = slugFor('primo-colloquio');
               {featured.map((article) => (
                 <li>
                   <a href={articlePath(slugOf(article), lang)}>
-                    <span class="path-title">{article.data.title}</span>
-                    <span class="path-text">{article.data.description}</span>
+                    <span class="path-title">{typo(article.data.title)}</span>
+                    <span class="path-text">{typo(article.data.description)}</span>
                     <svg class="path-arrow" viewBox="0 0 12 10" width="12" height="10" aria-hidden="true">
                       <path d="M0 5h11M7 1l4 4-4 4" />
                     </svg>

@@ -10,12 +10,12 @@ summary:
   - "As of 16.12.2026 it is not compulsory: article 473-bis.10 of the Italian code of civil procedure says the judge may inform the parties and invite them to see a mediator, but whether to take part is your choice."
   - "The mediator does not decide anything and is not a judge, a lawyer or a therapist: the mediator cannot impose an agreement or pressure you into accepting one."
   - "The law forbids starting mediation when one party has been convicted, even at first instance, of family abuse or violence, or when such conduct is alleged or emerges during the case."
-  - "No official source sets a number of meetings: it depends on the issues to be discussed and on how the work goes."
+  - "The rules cited here do not set a number of meetings: it depends on the issues to be discussed and on how the work goes."
 faq:
   - q: "What is family mediation?"
-    a: "Family mediation is a process in which a mediator, a neutral and impartial professional with specific training, helps two people who are separating, or have separated, to reorganise their relationship and, where possible, to reach an agreement that protects family ties and the relationship with their children. This is how article 2 of Ministerial Decree no. 151 of 27 October 2023 defines the profession."
+    a: "Family mediation is a process in which a mediator, a neutral and impartial professional with specific training, helps two people who are separating, or have separated, to reorganise their relationship and, where possible, to reach an agreement that protects family ties and the relationship with their children. This is how article 2 of Ministerial Decree no. 151 of 27 October 2023 describes the family mediator."
   - q: "How does family mediation work and how many meetings are needed?"
-    a: "It starts with an information meeting about the aims, methods and course of mediation. If you both decide to continue, you then meet the mediator to work through the issues that concern you. No official source says how many meetings are needed: the number varies with the topics and with both parents' availability, and you should clarify it with the mediator."
+    a: "It starts with an information meeting about the aims, methods and course of mediation. If you both decide to continue, you then meet the mediator to work through the issues that concern you. The rules cited here do not say how many meetings are needed: the number varies with the topics and with both parents' availability, and you should clarify it with the mediator."
   - q: "Is family mediation compulsory when you separate?"
     a: "No. Under article 473-bis.10 of the code of civil procedure, the judge may inform the parties of the possibility of family mediation and invite them to see a mediator to find out about it and decide whether to start. An invitation is not an obligation to begin. If you do go ahead, it is a shared choice, and postponing the temporary court orders requires the consent of both."
   - q: "What is the difference between family mediation and couples therapy?"
@@ -40,15 +40,15 @@ sources:
   - title: "Decreto legislativo 31 ottobre 2024, n. 164, supplementary and corrective provisions to the Cartabia reform (Gazzetta Ufficiale no. 264 of 11.11.2024)"
     publisher: "Gazzetta Ufficiale della Repubblica Italiana"
     url: "https://www.gazzettaufficiale.it/eli/gu/2024/11/11/264/sg/pdf"
-  - title: "1522 - Numero di pubblica utilità contro la violenza e lo stalking"
+  - title: "1522 - Numero Anti Violenza e Stalking"
     publisher: "Presidenza del Consiglio dei Ministri, Dipartimento per le Pari Opportunità"
     url: "https://www.1522.eu"
-  - title: "Emergenze, numero unico europeo 112: la campagna «Chiama 1-1-2. Un solo numero per tutte le emergenze»"
+  - title: "Emergenze. Numero Unico Europeo 112, a quasi tre mesi dalla prima attivazione in Emilia-Romagna"
     publisher: "Regione Emilia-Romagna"
-    url: "https://notizie.regione.emilia-romagna.it/comunicati/2025/emergenze-numero-unico-europeo-112-a-quasi-tre-mesi-dalla-prima-attivazione-in-emilia-romagna-oltre-380mila-telefonate-ricevute-4-5-secondi-il-tempo-medio-di-risposta-al-via-la-campagna-di-comunicazione-della-regione-201cchiama-1-1-2-un-solo-numero-per/materiali-conferenza-stampa-nue-112/allegato_nue112_dati_scheda_080425.pdf"
+    url: "https://notizie.regione.emilia-romagna.it/comunicati/2025/emergenze-numero-unico-europeo-112-a-quasi-tre-mesi-dalla-prima-attivazione-in-emilia-romagna-oltre-380mila-telefonate-ricevute-4-5-secondi-il-tempo-medio-di-risposta-al-via-la-campagna-di-comunicazione-della-regione-201cchiama-1-1-2-un-solo-numero-per"
 ---
 
-Family mediation in Italy (mediazione familiare) is a process in which a neutral professional, the mediator, helps two people who are separating to talk and to reach their own agreements, above all about their children. It is not a court case and it is not therapy, and the mediator does not decide for you. As of 16.12.2026 it is not compulsory: a judge may suggest it, but whether to take part is up to you.
+Family mediation in Italy (mediazione familiare) is a process in which a neutral professional, the mediator, helps two people who are separating to talk and to reach their own agreements, above all about their children. It is not a court case and it is not therapy, and the mediator does not decide for you. As of 16.12.2026 it is not compulsory: a judge may invite you to see a mediator for information, but it is for you to assess whether to start (article 473-bis.10 of the code of civil procedure).
 
 This article explains what Italian law says, how a mediation usually runs and when it cannot be done. It is general information, not legal advice: for your own situation, speak to a lawyer.
 
@@ -62,7 +62,7 @@ The aim, in the same article, is to help the people involved reorganise their re
 
 The Cartabia reform (Legislative Decree no. 149 of 10 October 2022) gave family mediation a clear place in the code of civil procedure. Article 473-bis.10 says the judge may, at any time, inform the parties that family mediation is available and invite them to contact a mediator they choose from the list kept at the court, to receive information on the process and to assess whether to start ([Decree 149/2022, Gazzetta Ufficiale no. 243 of 17.10.2022](https://www.gazzettaufficiale.it/eli/gu/2022/10/17/243/so/38/sg/pdf)). The Gazzetta Ufficiale is Italy's official journal of laws.
 
-Every tribunale (court of first instance) keeps a list of family mediators (article 12-bis of the implementing provisions of the code). The profession itself is regulated by Decree 151/2023, in force since 15 November 2023 ([Normattiva](https://www.normattiva.it/eli/stato/DECRETO/2023/10/27/151/CONSOLIDATED), the official database of Italian legislation). Agreements between parents carry weight: article 337-ter of the civil code says the judge takes note of them, if they are not contrary to the children's interests, in particular when they come out of a family mediation.
+The law sets up a list of family mediators at every tribunale, the court of first instance (article 12-bis of the implementing provisions of the code). The profession itself is regulated by Decree 151/2023, in force since 15 November 2023 ([Normattiva](https://www.normattiva.it/eli/stato/DECRETO/2023/10/27/151/CONSOLIDATED), the official database of Italian legislation). Agreements between parents carry weight: article 337-ter of the civil code says the judge takes note of them, if they are not contrary to the children's interests, in particular when they come out of a family mediation.
 
 The corrective Legislative Decree no. 164 of 31 October 2024 does not change articles 473-bis.10, 473-bis.42 or 473-bis.43, and it added to article 12-bis that the list is kept electronically ([Gazzetta Ufficiale no. 264 of 11.11.2024](https://www.gazzettaufficiale.it/eli/gu/2024/11/11/264/sg/pdf)). To check for later changes, consult [Normattiva](https://www.normattiva.it).
 
@@ -70,7 +70,7 @@ The corrective Legislative Decree no. 164 of 31 October 2024 does not change art
 
 No. The law says the judge "may" inform the parties and invite them to see a mediator, not that they must (article 473-bis.10 of the code of civil procedure). The decree setting the first hearing only informs the parties "of the possibility of using family mediation" (article 473-bis.14).
 
-One step does involve formal consent: the judge may postpone the temporary and urgent orders so that the spouses can try mediation, but only after hearing the parties and obtaining their consent. If either of you declines, the case simply goes on.
+One step does involve formal consent: the judge may postpone the temporary and urgent orders so that the spouses can try mediation, but only after hearing the parties and obtaining their consent (article 473-bis.10, second paragraph). Without that consent the law does not provide for the postponement.
 
 ## How a family mediation works
 
@@ -96,11 +96,11 @@ To read more about the first, see [couples therapy: when it helps](/en/blog/coup
 
 ## When family mediation is not suitable
 
-The law rules mediation out where there is family abuse or violence. Article 473-bis.43 of the code of civil procedure forbids starting it when one party has been convicted, or had a sentence applied on a plea, even at first instance, or has a criminal case pending at an advanced stage (after the notice of the end of the investigation, article 415-bis of the code of criminal procedure) for domestic or gender-based violence or family abuse. The ban also applies when such conduct is alleged or emerges during the case.
+The law rules mediation out where there is family abuse or violence. Article 473-bis.43 of the code of civil procedure forbids starting it when one party has been convicted, or had a sentence applied on a plea, even at first instance, or has a criminal case pending at an advanced stage (after the time limits of article 415-bis of the code of criminal procedure) for domestic or gender-based violence or family abuse. The ban also applies when such conduct is alleged or emerges during the case.
 
 If news of abuse or violence emerges once mediation has begun, the mediator stops it immediately (same article). Where a party has a conviction, a precautionary measure (civil or criminal) or an advanced criminal case for abuse or violence, the decree setting the hearing does not contain an invitation to see a mediator (article 473-bis.42). The mediator also stops if the conditions to continue are no longer there, or if neutrality and impartiality can no longer be guaranteed (Decree 151/2023, article 6, paragraph 11).
 
-If you are afraid of the other person, tell your lawyer and the judge: mediation needs both of you to be able to speak freely. If you are in immediate danger, call 112, the single number for all emergencies ([Regione Emilia-Romagna](https://notizie.regione.emilia-romagna.it/comunicati/2025/emergenze-numero-unico-europeo-112-a-quasi-tre-mesi-dalla-prima-attivazione-in-emilia-romagna-oltre-380mila-telefonate-ricevute-4-5-secondi-il-tempo-medio-di-risposta-al-via-la-campagna-di-comunicazione-della-regione-201cchiama-1-1-2-un-solo-numero-per/materiali-conferenza-stampa-nue-112/allegato_nue112_dati_scheda_080425.pdf)), or go to the nearest emergency department. The [1522](https://www.1522.eu) line against violence and stalking is free and open 24 hours a day.
+If you are afraid of the other person, tell your lawyer and the judge: mediation needs both of you to be able to speak freely. If you are in immediate danger, call 112, the single emergency number, or go to the nearest emergency department (pronto soccorso). The [Emilia-Romagna Region](https://notizie.regione.emilia-romagna.it/comunicati/2025/emergenze-numero-unico-europeo-112-a-quasi-tre-mesi-dalla-prima-attivazione-in-emilia-romagna-oltre-380mila-telefonate-ricevute-4-5-secondi-il-tempo-medio-di-risposta-al-via-la-campagna-di-comunicazione-della-regione-201cchiama-1-1-2-un-solo-numero-per) confirms that 112 is active across the whole region. The [1522](https://www.1522.eu) line against violence and stalking is free and open 24 hours a day.
 
 ## An agreement that stays yours
 

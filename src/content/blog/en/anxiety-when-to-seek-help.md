@@ -102,7 +102,7 @@ Ask for help when anxiety has lasted weeks or months, feels out of control, make
 
 If anxiety comes in sudden waves with intense fear, read about [panic attacks](/en/blog/panic-attacks/). If the problem is thoughts that keep returning and rituals, see [obsessive-compulsive disorder and intrusive thoughts](/en/blog/ocd-and-intrusive-thoughts/).
 
-If someone is in immediate danger or is thinking of harming themselves, call 112, the single emergency number, or go to the nearest emergency department (pronto soccorso) ([Regione Emilia-Romagna, NUE 112](https://www.nue112er.it)).
+If someone is in immediate danger or is thinking of harming themselves, call 112, the single emergency number, or go to the nearest emergency department (pronto soccorso). The [Emilia-Romagna Region](https://www.nue112er.it) confirms that 112 is active across the whole region.
 
 ### How the practice works on anxiety and relaxation
 

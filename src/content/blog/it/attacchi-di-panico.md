@@ -9,7 +9,7 @@ summary:
   - "Un attacco di panico è un episodio improvviso di paura molto intensa con sintomi fisici come palpitazioni, sudorazione e mancanza d'aria."
   - "Secondo l'Istituto Superiore di Sanità la maggior parte degli attacchi dura da cinque a 20 minuti, con casi segnalati fino a un'ora."
   - "Un solo attacco non è un disturbo: si parla di disturbo di panico quando gli attacchi sono ricorrenti, inaspettati e seguiti da almeno un mese di preoccupazione continua."
-  - "Un dolore al petto o altri sintomi fisici vanno prima valutati da un medico; se sono intensi o diversi dal solito si chiamano i soccorsi, in Emilia-Romagna con il 112."
+  - "Un dolore al petto o altri sintomi fisici vanno prima valutati da un medico; per un dolore al petto che stringe o una forte difficoltà a respirare si chiama il 112, il numero unico di emergenza in Emilia-Romagna."
   - "Per il disturbo di panico le linee guida NICE raccomandano la terapia cognitivo-comportamentale; i farmaci li prescrive solo un medico."
 faq:
   - q: "Che cos'è un attacco di panico?"
@@ -17,7 +17,7 @@ faq:
   - q: "Quanto dura un attacco di panico?"
     a: "Secondo l'Istituto Superiore di Sanità la maggior parte degli attacchi di panico dura da cinque a 20 minuti, anche se sono segnalati episodi prolungati fino a un'ora. Il servizio sanitario britannico (NHS) riporta gli stessi tempi. L'ISS spiega che nei casi più lunghi può essersi verificato un secondo attacco subito dopo il primo, oppure che l'ansia è rimasta alta."
   - q: "Cosa fare durante un attacco di panico?"
-    a: "Resta dove sei, se puoi, e respira lentamente e a fondo. Ricordati che l'episodio passerà e che non mette in pericolo la vita: sono le indicazioni del servizio sanitario britannico (NHS). Se è la prima volta, se i sintomi sono diversi dal solito o se hai dolore al petto intenso, chiama i soccorsi: in Emilia-Romagna il numero è il 112."
+    a: "Resta dove sei, se puoi, e respira lentamente e a fondo. Ricordati che l'episodio passerà e che non mette in pericolo la vita: sono le indicazioni del servizio sanitario britannico (NHS). Se il sintomo è nuovo o hai dubbi, fatti valutare da un medico; per un dolore al petto che stringe o una forte difficoltà a respirare chiama il 112, il numero unico di emergenza in Emilia-Romagna."
   - q: "Come distinguere un attacco di panico da un problema al cuore?"
     a: "Dall'esterno non è sempre possibile: palpitazioni, dolore al petto e mancanza di respiro compaiono in entrambi i casi. Per questo, se è un sintomo nuovo o se hai dubbi, serve una valutazione medica. Il servizio sanitario britannico (NHS) indica di chiamare i soccorsi per un dolore al petto che stringe o si irradia a braccia, collo o mandibola."
   - q: "Come si cura il disturbo di panico?"
@@ -38,7 +38,7 @@ sources:
   - title: "Heart attack: symptoms"
     publisher: "NHS"
     url: "https://www.nhs.uk/conditions/heart-attack/symptoms/"
-  - title: "Panic Disorder: When Fear Overwhelms"
+  - title: "Panic Disorder: What You Need to Know"
     publisher: "National Institute of Mental Health (NIMH)"
     url: "https://www.nimh.nih.gov/health/publications/panic-disorder-when-fear-overwhelms"
   - title: "Emergenze. Numero Unico Europeo 112, a quasi tre mesi dalla prima attivazione in Emilia-Romagna"
@@ -74,7 +74,7 @@ Palpitazioni, dolore al petto e mancanza di respiro possono comparire sia in un 
 
 Per questo il dolore al petto, o qualunque sintomo fisico nuovo, va prima fatto valutare da un medico, che può escludere cause mediche. Anche le linee guida NICE prevedono che chi arriva in pronto soccorso con un attacco di panico faccia gli accertamenti minimi necessari per escludere problemi fisici acuti.
 
-I soccorsi si chiamano senza aspettare nei casi più gravi. Il NHS indica di chiamare l'emergenza per un dolore al petto che stringe o schiaccia, per un dolore che si estende a braccia, collo o mandibola, per una forte difficoltà a respirare, per pelle o labbra pallide, bluastre o grigie e per una persona svenuta che non risponde normalmente. In Emilia-Romagna il numero unico di emergenza 112 permette di richiedere, tra l'altro, il soccorso sanitario, come riporta la Regione Emilia-Romagna.
+I soccorsi si chiamano senza aspettare nei casi più gravi. Il NHS indica di chiamare l'emergenza per un dolore al petto che stringe o comprime, per un dolore che si estende a braccia, collo o mandibola, per una forte difficoltà a respirare, per pelle o labbra pallide, bluastre o grigie e per una persona svenuta che non risponde normalmente. In Emilia-Romagna il numero unico di emergenza 112 permette di richiedere, tra l'altro, il soccorso sanitario, come riporta la Regione Emilia-Romagna.
 
 ## Cosa fare durante un attacco di panico
 
@@ -104,7 +104,7 @@ Le linee guida NICE (CG113, ultimo aggiornamento 2020) citano la terapia cogniti
 
 Sui farmaci il NICE dice che gli antidepressivi sono l'unico trattamento farmacologico da usare nel lungo periodo, e che le benzodiazepine non dovrebbero essere prescritte per il disturbo di panico perché associate a un esito peggiore nel lungo termine. Solo un medico prescrive i farmaci, e l'ISS ricorda di non sospendere un antidepressivo senza il suo consiglio.
 
-La dott.ssa Elisa Dingi, psicologa e psicoterapeuta a Bologna, lavora con approccio psicodinamico: accompagna la gestione dei sintomi d'ansia e dei periodi di panico con tecniche di rilassamento e un approccio accogliente, dentro un lavoro più ampio sulle risorse personali. Puoi leggere di più nella pagina su [ansia e panico](/#ansia-e-panico) e sulla [terapia individuale](/terapie-e-supporto/#terapia-individuale). Se ti chiedi come funziona un primo incontro, trovi la risposta in [come si svolge il primo colloquio con uno psicologo](/blog/primo-colloquio-psicologo/).
+La dott.ssa Elisa Dingi, psicologa e psicoterapeuta a Bologna, lavora con approccio psicodinamico: accanto al lavoro sui sintomi d'ansia e sui periodi di panico propone un lavoro più ampio sulle risorse personali. Puoi leggere di più nella pagina su [ansia e panico](/#ansia-e-panico) e sulla [terapia individuale](/terapie-e-supporto/#terapia-individuale). Se ti chiedi come funziona un primo incontro, trovi la risposta in [come si svolge il primo colloquio con uno psicologo](/blog/primo-colloquio-psicologo/).
 
 ## Quando chiedere aiuto
 
@@ -112,7 +112,7 @@ Chiedi aiuto quando gli attacchi tornano, quando temi il prossimo o quando inizi
 
 Se l'ansia ti accompagna anche fuori dagli attacchi, può esserti utile leggere [ansia: quando chiedere aiuto](/blog/ansia-quando-chiedere-aiuto/). Se non sai a quale figura rivolgerti, la differenza è spiegata in [psicologo, psicoterapeuta e psichiatra: le differenze](/blog/psicologo-psicoterapeuta-psichiatra-differenze/).
 
-Se qualcuno è in pericolo immediato o pensa di farsi del male, chiama il numero di emergenza 112 o vai al pronto soccorso più vicino.
+Se qualcuno è in pericolo immediato o pensa di farsi del male, chiama il 112, il numero unico di emergenza, oppure vai al pronto soccorso più vicino.
 
 ## Una cosa da tenere a mente
 

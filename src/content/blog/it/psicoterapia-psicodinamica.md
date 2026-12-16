@@ -19,7 +19,7 @@ faq:
   - q: "In cosa la psicoterapia psicodinamica è diversa da quella cognitivo-comportamentale?"
     a: "La terapia cognitivo-comportamentale è in genere più strutturata, si concentra sul rapporto tra pensieri, emozioni e comportamenti attuali e prevede esercizi tra una seduta e l'altra. La psicodinamica lascia più spazio alla libera espressione e guarda anche ai modelli ricorrenti e alla relazione terapeutica. Nessuna delle due è migliore in assoluto."
   - q: "La psicoterapia psicodinamica funziona? Cosa dice la ricerca?"
-    a: "Una revisione Cochrane del 2014 su 33 studi con 2.173 adulti ha trovato che le persone trattate con la forma breve sono migliorate più di quelle in lista d'attesa o con cure usuali, ma con prove di qualità variabile e risultati molto diversi tra gli studi. Per la depressione, la linea guida NICE la include tra i trattamenti di prima scelta, dopo altre opzioni."
+    a: "Una revisione Cochrane del 2014 su 33 studi con 2.173 adulti ha trovato che le persone trattate con la forma breve sono migliorate più di quelle in lista d'attesa o con cure usuali, ma con prove di qualità variabile e risultati molto diversi tra gli studi. Per la depressione, la linea guida NICE la include tra i trattamenti utilizzabili per primi, elencandola dopo altre opzioni."
   - q: "Quanto dura la psicoterapia psicodinamica?"
     a: "Non esiste una durata uguale per tutti. Dipende dalle difficoltà, dagli obiettivi e dal ritmo della persona, e si concorda con lo psicoterapeuta, rivedendola nel tempo. La revisione Cochrane ha considerato forme brevi fino a 40 ore in totale; un lavoro più ampio sulla persona può richiedere più tempo."
 sources:
@@ -82,7 +82,7 @@ Non è una gara: la scelta dipende dalla persona, dalla difficoltà e da cosa ti
 
 La psicoterapia psicodinamica può essere un'opzione per chi vuole capire meglio perché certe difficoltà, relazioni o stati d'animo si ripetono, oltre a lavorare sul sintomo. Per il lavoro individuale c'è la pagina sulla [terapia individuale](/terapie-e-supporto/#terapia-individuale).
 
-Non c'è un profilo unico, e non è detto che sia la scelta giusta per tutti. Se hai sintomi fisici come dolore al petto, palpitazioni o problemi di sonno, è bene che un medico escluda prima cause mediche. I farmaci li prescrive solo un medico. Nel primo colloquio si valuta insieme se questo approccio fa al caso tuo; lo stesso approccio è descritto nella sezione [approccio](/#approccio) del sito.
+Non c'è un profilo unico, e non è detto che sia la scelta giusta per tutti. Se hai sintomi fisici come dolore al petto, palpitazioni o problemi di sonno, è bene che un medico escluda prima cause mediche. I farmaci li prescrive solo un medico. Nel primo colloquio si valuta insieme se questo approccio fa al caso tuo.
 
 ## Cosa dice la ricerca
 
@@ -96,7 +96,7 @@ Le prove sono incoraggianti ma non uniformi, e vale la pena conoscerne i limiti.
 
 ## Quanto dura
 
-Non esiste una durata uguale per tutti: dipende da ciò che porti, dagli obiettivi e dal ritmo di ciascuno, e si concorda con lo psicoterapeuta, rivedendola nel tempo. Le forme brevi studiate nei trial coprono fino a 40 ore in totale (Cochrane); un lavoro più ampio sull'insieme della persona richiede di norma più tempo.
+Non esiste una durata uguale per tutti: dipende da ciò che porti, dagli obiettivi e dal ritmo di ciascuno, e si concorda con lo psicoterapeuta, rivedendola nel tempo. Le forme brevi studiate nei trial coprono fino a 40 ore in totale (Cochrane); un lavoro più ampio sull'insieme della persona può richiedere più tempo.
 
 Non ti si chiede di decidere tutto in anticipo. Puoi iniziare con qualche incontro e verificare se ti senti a tuo agio con il terapeuta e con il modo di lavorare. È normale farsi domande sulla durata fin dall'inizio.
 

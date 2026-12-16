@@ -1,6 +1,6 @@
 ---
 title: "Primo colloquio dallo psicologo: come si svolge"
-description: "Come si svolge il primo colloquio psicologo: cosa succede, cosa dire, come prepararsi, cosa copre il segreto professionale e cosa fare se non ti trovi bene."
+description: "Come si svolge il primo colloquio dallo psicologo: cosa succede, cosa dire, come prepararsi, il segreto professionale e cosa fare se non ti trovi bene."
 lang: it
 key: primo-colloquio
 date: 2026-12-16
@@ -42,7 +42,7 @@ La prima seduta dallo psicologo è, di solito, una conversazione guidata. Lo psi
 
 Può chiederti anche di alcuni aspetti della tua storia: famiglia, lavoro, relazioni, eventuali percorsi precedenti. Non c'è un questionario da superare e puoi dire che di qualcosa preferisci non parlare ancora.
 
-Verso la fine si parla di come proseguire. Il Codice Deontologico prevede che lo psicologo, nella fase iniziale, ti dia informazioni adeguate e comprensibili sulle sue prestazioni, sulle finalità e le modalità e sul grado e i limiti della riservatezza (art. 24), e che si pattuisca il compenso (art. 23). In pratica, esci con un'idea chiara di cosa può essere il lavoro insieme e hai potuto fare le tue domande.
+Verso la fine si parla di come proseguire. Il [Codice Deontologico degli psicologi italiani](https://www.psy.it/la-professione-psicologica/codice-deontologico-degli-psicologi-italiani/codice-deontologico-vigente/) prevede che lo psicologo, nella fase iniziale, ti dia informazioni adeguate e comprensibili sulle sue prestazioni, sulle finalità e le modalità e sul grado e i limiti della riservatezza (art. 24), e che si pattuisca il compenso (art. 23). In pratica, esci con un'idea chiara di cosa può essere il lavoro insieme e hai potuto fare le tue domande.
 
 ## Cosa dire allo psicologo la prima volta
 
@@ -62,7 +62,7 @@ Se hai sintomi fisici (per esempio palpitazioni o problemi di sonno), è utile c
 
 ## Il segreto professionale: cosa resta riservato
 
-Quello che dici allo psicologo resta riservato: l'art. 11 del Codice Deontologico degli psicologi italiani stabilisce che lo psicologo è strettamente tenuto al segreto professionale. Non rivela notizie, fatti o informazioni apprese in ragione del rapporto professionale, né informa sulle prestazioni effettuate o programmate. Questo vale anche per il fatto stesso che tu sia in cura.
+Quello che dici allo psicologo resta riservato: l'art. 11 del Codice Deontologico degli psicologi italiani stabilisce che lo psicologo è strettamente tenuto al segreto professionale. Non rivela notizie, fatti o informazioni apprese in ragione del rapporto professionale, né informa sulle prestazioni effettuate o programmate.
 
 Il Codice indica però le eccezioni. La prima sei tu: lo psicologo può derogare al segreto solo in presenza di un valido e dimostrabile consenso del destinatario della prestazione, e anche allora valuta l'opportunità di usarlo, considerando preminente la tutela psicologica della persona (art. 12). Lo stesso articolo prevede che lo psicologo si astenga dal testimoniare su ciò che ha appreso in ragione del rapporto professionale.
 
@@ -74,7 +74,7 @@ Il consenso informato significa che accetti di iniziare il lavoro sapendo di cos
 
 Il consenso non è un atto una tantum da subire: puoi fare domande finché non ti è chiaro. Se qualcosa di quanto ti viene spiegato non ti convince, è il momento di dirlo.
 
-Una nota sul riferimento normativo: il Codice Deontologico è in fase di revisione da parte del CNOP, che il 2 novembre 2026 ha avviato la discussione sulle proposte di modifica, preliminare a un nuovo referendum di approvazione. Gli articoli citati in questa pagina sono quelli del testo vigente pubblicato dal CNOP al 16.12.2026; la numerazione potrebbe cambiare quando la revisione sarà approvata.
+Una nota sul riferimento normativo: il Codice Deontologico è in fase di revisione da parte del CNOP, che il 2 novembre 2026 ha annunciato l'avvio della discussione sulle proposte di modifica, preliminare al referendum di approvazione. Gli articoli citati in questa pagina sono quelli del testo vigente pubblicato dal CNOP al 16.12.2026; la numerazione potrebbe cambiare quando la revisione sarà approvata.
 
 ## Un minorenne può andare dallo psicologo da solo?
 
@@ -92,11 +92,11 @@ Per questo può essere naturale che un solo incontro non basti a decidere. Può 
 
 Se qualcosa non va, puoi dirlo allo psicologo: parlarne fa parte del lavoro. Se poi decidi di cambiare, non devi giustificarti. Per orientarti nella scelta, trovi qualche criterio in [come scegliere uno psicologo a Bologna](/blog/come-scegliere-uno-psicologo-a-bologna/); per capire le differenze tra le figure, in [psicologo, psicoterapeuta e psichiatra: le differenze](/blog/psicologo-psicoterapeuta-psichiatra-differenze/).
 
-## Come funziona il primo contatto con la Dott.ssa Dingi
+## Il primo contatto con la Dott.ssa Dingi
 
 Per un primo contatto puoi scrivere o telefonare alla Dott.ssa Elisa Dingi, psicologa e psicoterapeuta a Bologna: al telefono (+39 347 312 6647), su WhatsApp o per email. Dopo il primo contatto si fissa un primo colloquio nello studio di Via Valdossola 20, a Bologna.
 
-Il suo approccio è psicodinamico: se vuoi sapere cosa significa, lo spieghiamo in [cos'è la psicoterapia psicodinamica](/blog/psicoterapia-psicodinamica/). Le sedute sono in genere settimanali. Puoi leggere come si comincia nella sezione [come si comincia](/#come-si-comincia) o trovare tutti i recapiti nella sezione [contatti](/#contatti).
+Il suo approccio è psicodinamico: se vuoi sapere cosa significa, lo spieghiamo in [cos'è la psicoterapia psicodinamica](/blog/psicoterapia-psicodinamica/). Le sedute sono in genere settimanali. Puoi leggere il suo percorso nella pagina [mi presento](/mi-presento/) e come lavora nella pagina sulla [terapia individuale](/terapie-e-supporto/#terapia-individuale).
 
 ## Fare il primo passo
 

@@ -23,7 +23,7 @@ faq:
   - q: "Serve il consenso di entrambi i genitori per lo psicologo di un minorenne?"
     a: "L'art. 31 del Codice Deontologico degli Psicologi Italiani subordina in generale le prestazioni a un minorenne al consenso di chi esercita la potestà genitoriale o la tutela. Il testo non specifica se serva uno o entrambi i genitori: è un aspetto da chiarire con lo psicologo prima di iniziare, soprattutto se i genitori sono separati."
   - q: "E se mio figlio non vuole andare dallo psicologo?"
-    a: "Ripeti che sei preoccupato e che ci sei, e incoraggialo a parlare con un'altra persona di fiducia, come suggerisce l'NHS. Nel frattempo puoi muoverti tu, per esempio con una consulenza sulla genitorialità. Ragazze e ragazzi dai 14 ai 19 anni possono anche rivolgersi da soli allo Spazio Giovani dell'AUSL di Bologna, servizio gratuito e riservato."
+    a: "Ripeti che sei preoccupato e che ci sei, e incoraggialo a parlare con un'altra persona di fiducia, come suggerisce l'NHS. Nel frattempo puoi muoverti tu, per esempio con una consulenza sulla genitorialità. Ragazze e ragazzi dai 14 ai 19 anni possono anche rivolgersi allo Spazio Giovani dell'AUSL di Bologna, servizio gratuito e riservato: per un colloquio informativo non è richiesto il consenso dei genitori."
 sources:
   - title: "Adolescent mental health"
     publisher: "Organizzazione Mondiale della Sanità (WHO)"
@@ -75,15 +75,15 @@ Se tuo figlio non si apre, secondo l'NHS puoi comunque fargli sapere che sei pre
 
 È il momento di chiedere un parere professionale quando il disagio dura nel tempo, pesa su scuola, amicizie o famiglia, oppure quando sei preoccupato e non riesci a capire cosa succeda. L'NHS indica, se pensi che un ragazzo possa essere depresso o ti preoccupa il suo benessere, di consultare un medico, che può indirizzarlo ai servizi specialistici. Non serve aspettare che le cose peggiorino.
 
-Alcuni segnali richiedono più prontezza. L'NHS elenca, tra i segnali di possibile autolesionismo, tagli o lividi inspiegabili e il tenere il corpo sempre coperto, anche col caldo; tra quelli di un possibile disturbo alimentare, la segretezza sul cibo e il disagio quando gli si chiede di mangiare. Pensieri di suicidio o di autolesionismo, scrive l'NHS, richiedono attenzione urgente.
+Alcuni segnali richiedono più prontezza. L'NHS elenca, tra i segnali di possibile autolesionismo, tagli o lividi inspiegabili e il tenere il corpo sempre coperto, anche col caldo; tra quelli di un possibile disturbo alimentare, la segretezza sul cibo e il disagio quando gli si chiede di mangiare. Tra i segnali della depressione l'NHS elenca anche i pensieri di suicidio o di autolesionismo, e per le crisi rimanda ai servizi di aiuto urgente.
 
-Se qualcuno è in pericolo immediato o pensa di farsi del male, chiama il 112, numero unico di emergenza in tutta l'Emilia-Romagna secondo la Regione, oppure vai al pronto soccorso più vicino.
+Se qualcuno è in pericolo immediato o pensa di farsi del male, chiama il 112, il numero unico di emergenza, oppure vai al pronto soccorso più vicino. Il 112 è attivo su tutto il territorio dell'Emilia-Romagna, come indica la Regione.
 
 ## Serve il consenso dei genitori?
 
-Per le prestazioni psicologiche a un minorenne, l'art. 31 del Codice Deontologico degli Psicologi Italiani prevede in generale il consenso di chi esercita la potestà genitoriale o la tutela. Questo è il testo vigente pubblicato dal CNOP, il Consiglio Nazionale dell'Ordine degli Psicologi, al 16.12.2026. Una revisione del Codice, in vigore dal 1° dicembre 2023, risulta abrogata con sentenza del Consiglio di Stato del 5 dicembre 2024, come indica lo stesso CNOP.
+Per le prestazioni psicologiche a un minorenne, l'art. 31 del Codice Deontologico degli Psicologi Italiani prevede in generale il consenso di chi esercita la potestà genitoriale o la tutela. Questo è il testo vigente pubblicato dal CNOP, il Consiglio Nazionale dell'Ordine degli Psicologi, al 16.12.2026. Una revisione del Codice, approvata dal Consiglio Nazionale nel 2023 e sottoposta a referendum, risulta abrogata con sentenza del Consiglio di Stato del 5 dicembre 2024, come indica lo stesso CNOP.
 
-Lo stesso articolo prevede un caso particolare: se il consenso manca ma lo psicologo ritiene necessario l'intervento, deve informare l'Autorità Tutoria, cioè l'autorità che tutela i minori. Il consenso non è richiesto quando la prestazione avviene su ordine dell'autorità legalmente competente o in strutture previste dalla legge.
+Lo stesso articolo prevede un caso particolare: se il consenso manca ma lo psicologo giudica necessari l'intervento e la sua assoluta riservatezza, è tenuto a informare l'Autorità Tutoria (è il termine usato dal Codice) dell'avvio della relazione professionale. Il Codice fa salvi i casi in cui la prestazione avviene su ordine dell'autorità legalmente competente o in strutture previste dalla legge.
 
 Il testo dell'articolo non dice se serva la firma di uno o di entrambi i genitori. È una domanda da fare allo psicologo all'inizio, soprattutto se i genitori sono separati. Come si svolge l'avvio di un percorso lo trovi in [come funziona il primo colloquio con uno psicologo](/blog/primo-colloquio-psicologo/).
 
@@ -91,13 +91,13 @@ Il testo dell'articolo non dice se serva la firma di uno o di entrambi i genitor
 
 Se tuo figlio rifiuta, ripeti che sei preoccupato e che ci sei, come suggerisce l'NHS, e lascia aperta la possibilità che parli con un'altra persona di fiducia. Non deve per forza essere uno psicologo il primo interlocutore.
 
-Nel frattempo puoi muoverti tu. Una [consulenza sulla genitorialità](/terapie-e-supporto/#consulenza-sulla-genitorialita) permette ai genitori di confrontarsi su cosa sta succedendo e su come stare vicini al figlio. Il ragazzo, se ha tra i 14 e i 19 anni, può inoltre rivolgersi da solo allo Spazio Giovani, descritto qui sotto.
+Nel frattempo puoi muoverti tu. Una [consulenza sulla genitorialità](/terapie-e-supporto/#consulenza-sulla-genitorialita) permette ai genitori di confrontarsi su cosa sta succedendo e su come stare vicini al figlio. Il ragazzo, se ha tra i 14 e i 19 anni, può inoltre rivolgersi allo Spazio Giovani, descritto qui sotto.
 
 ## Lo Spazio Giovani dell'AUSL di Bologna
 
 A Bologna lo Spazio Giovani è il servizio pubblico dell'AUSL, nel Dipartimento Cure Primarie, per ragazze e ragazzi dai 14 ai 19 anni. Secondo la pagina ufficiale ci si può rivolgere per sessualità, vita affettiva e relazionale, contraccezione gratuita, interruzione volontaria di gravidanza e disagio psicologico. Il servizio è gratuito e riservato.
 
-La pagina precisa che per un colloquio informativo e per la contraccezione non è richiesto ai minorenni il consenso dei genitori. Anche gli adulti, come genitori, educatori e allenatori, possono chiedere informazioni e consulenze. Sedi, giorni e orari cambiano da sede a sede: li trovi sulla pagina ufficiale dell'AUSL di Bologna.
+La pagina precisa che per un colloquio informativo e per la contraccezione non è richiesto ai minorenni il consenso dei genitori. Anche gli adulti, come genitori, educatori e allenatori, possono chiedere informazioni e consulenze. Orari, indirizzi e telefoni delle sedi sono sulla pagina ufficiale dell'AUSL di Bologna.
 
 ## Il percorso con gli adolescenti nello studio
 

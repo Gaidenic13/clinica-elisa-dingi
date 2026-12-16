@@ -1,6 +1,6 @@
 ---
 title: "Panic attacks: symptoms, how long they last, what to do"
-description: "Panic attacks symptoms and what to do: what an attack is, how long it lasts, when to see a doctor in Italy and when a psychologist in Bologna can help."
+description: "Panic attack symptoms and what to do: what an attack is, how long it lasts, when to see a doctor in Italy and when a psychologist in Bologna can help."
 lang: en
 key: attacchi-di-panico
 date: 2026-12-16
@@ -9,7 +9,7 @@ summary:
   - "A panic attack is a sudden episode of intense fear with physical symptoms such as a racing heart, sweating and shortness of breath."
   - "According to Italy's Istituto Superiore di Sanità (ISS), most attacks last between five and 20 minutes, with some reported to last up to an hour."
   - "A single attack is not a disorder: panic disorder means repeated, unexpected attacks followed by at least a month of continuing worry about having more."
-  - "Chest pain or other physical symptoms should be assessed by a doctor first; if they are severe or unusual, call emergency services, which in Emilia-Romagna means 112."
+  - "Chest pain or other physical symptoms should be assessed by a doctor first; for tight chest pain or severe difficulty breathing, call 112, the single emergency number in Emilia-Romagna."
   - "For panic disorder, the NICE guideline recommends cognitive behavioural therapy (CBT); medication is prescribed only by a doctor."
 faq:
   - q: "What is a panic attack?"
@@ -17,7 +17,7 @@ faq:
   - q: "How long does a panic attack last?"
     a: "According to Italy's Istituto Superiore di Sanità, most panic attacks last between five and 20 minutes, although some prolonged attacks of up to an hour have been reported. The UK's NHS gives the same range. The ISS explains that in longer cases a second attack may have followed the first, or anxiety may have stayed high."
   - q: "What should I do during a panic attack?"
-    a: "Stay where you are if you can and breathe slowly and deeply. Remind yourself that the episode will pass and that it is not life-threatening: this is the NHS advice. If it is your first time, if the symptoms feel different from usual or if you have strong chest pain, call emergency services. In Emilia-Romagna the number is 112."
+    a: "Stay where you are if you can and breathe slowly and deeply. Remind yourself that the episode will pass and that it is not life-threatening: this is the NHS advice. If the symptom is new or you are unsure, have a doctor assess it; for tight chest pain or severe difficulty breathing, call 112, the single emergency number in Emilia-Romagna."
   - q: "How can I tell a panic attack from a heart problem?"
     a: "From the outside it is not always possible: a racing heart, chest pain and shortness of breath appear in both. If a symptom is new or you are unsure, you need a medical assessment. The NHS says to call emergency services for chest pain that feels tight or squeezing, or that spreads to the arms, neck or jaw."
   - q: "How is panic disorder treated?"
@@ -38,7 +38,7 @@ sources:
   - title: "Heart attack: symptoms"
     publisher: "NHS"
     url: "https://www.nhs.uk/conditions/heart-attack/symptoms/"
-  - title: "Panic Disorder: When Fear Overwhelms"
+  - title: "Panic Disorder: What You Need to Know"
     publisher: "National Institute of Mental Health (NIMH)"
     url: "https://www.nimh.nih.gov/health/publications/panic-disorder-when-fear-overwhelms"
   - title: "Emergenze. Numero Unico Europeo 112, a quasi tre mesi dalla prima attivazione in Emilia-Romagna (Emergencies: the single European number 112)"
@@ -74,7 +74,7 @@ A racing heart, chest pain and shortness of breath can appear in a panic attack 
 
 For this reason chest pain, or any new physical symptom, should first be assessed by a doctor, who can rule out medical causes. The NICE guideline likewise says that someone who arrives at an emergency department with a panic attack should have the minimum investigations needed to exclude acute physical problems.
 
-Do not wait to call for help in the more serious cases. The NHS says to call emergency services for chest pain that feels tight or crushing, pain that spreads to the arms, neck or jaw, severe difficulty breathing, pale, blue or grey lips or skin, and a person who has passed out and is not responding normally. In Emilia-Romagna, the single emergency number 112 lets you request, among other services, medical rescue, as the Regione Emilia-Romagna reports.
+Do not wait to call for help in the more serious cases. The NHS says to call emergency services for chest pain that feels tight or like squeezing, pain that spreads to the arms, neck or jaw, severe difficulty breathing, pale, blue or grey lips or skin, and a person who has passed out and is not responding normally. In Emilia-Romagna, the single emergency number 112 lets you request, among other services, medical rescue, as the Regione Emilia-Romagna reports.
 
 ## What to do during a panic attack
 
@@ -104,7 +104,7 @@ The NICE guideline (CG113, last amended in 2020) names cognitive behavioural the
 
 On medication, NICE says antidepressants are the only drugs to use in longer-term management, and that benzodiazepines should not be prescribed for panic disorder because they are linked to a poorer long-term outcome. Only a doctor prescribes medication, and the ISS reminds readers not to stop an antidepressant without medical advice.
 
-Dott.ssa Elisa Dingi is a psychologist and psychotherapist in Bologna ("psicoterapeuta" is the Italian word for psychotherapist). She works with a psychodynamic approach: she supports the management of anxiety symptoms and periods of panic with relaxation techniques and a welcoming approach, within a wider work on personal resources. You can read more on the page about [anxiety and panic](/en/#ansia-e-panico) and on [individual therapy](/en/therapies/#terapia-individuale). If you are wondering how a first meeting works, see [what happens in a first session with a psychologist](/en/blog/first-session-with-a-psychologist/).
+Dott.ssa Elisa Dingi is a psychologist and psychotherapist in Bologna ("psicoterapeuta" is the Italian word for psychotherapist). She works with a psychodynamic approach: alongside the work on anxiety symptoms and periods of panic, she offers a wider work on personal resources. You can read more on the page about [anxiety and panic](/en/#ansia-e-panico) and on [individual therapy](/en/therapies/#terapia-individuale). If you are wondering how a first meeting works, see [what happens in a first session with a psychologist](/en/blog/first-session-with-a-psychologist/).
 
 ## When to ask for help
 
@@ -112,7 +112,7 @@ Ask for help when the attacks keep coming back, when you fear the next one or wh
 
 If anxiety is with you outside the attacks too, you may find it useful to read [anxiety: when to seek help](/en/blog/anxiety-when-to-seek-help/). If you are not sure which professional to approach, the differences are explained in [psychologist, psychotherapist and psychiatrist in Italy](/en/blog/psychologist-psychotherapist-psychiatrist-in-italy/).
 
-If someone is in immediate danger or is thinking of harming themselves, call the emergency number 112 or go to the nearest emergency department.
+If someone is in immediate danger or is thinking of harming themselves, call 112, the single emergency number, or go to the nearest emergency department (pronto soccorso).
 
 ## One thing to keep in mind
 

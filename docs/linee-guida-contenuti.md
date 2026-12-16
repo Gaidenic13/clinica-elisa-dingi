@@ -98,6 +98,8 @@ These facts come from the practice's own site. Use them exactly; add none.
 - Laurea in Psicologia Clinica e di Comunità, Università di Bologna, 1995. Specializzazione in
   Psicoterapia, Istituto di Analisi Immaginativa di Cremona, 2002. Libera professione dal 2001.
 - Approach: psicodinamico. Alongside work on symptoms, a wider work on personal resources.
+  For anxiety and panic the practice's own text also names relaxation techniques and a welcoming
+  approach ("tecniche di rilassamento e accoglienza").
 - Sessions: in genere settimanali; ogni due settimane per le terapie di coppia.
 - Works with: adults, couples, parents, adolescents. Areas: ansia e panico; umore e personalità;
   fobie e disturbo ossessivo-compulsivo; disturbi alimentari; sessualità e sonno; supporto
@@ -144,9 +146,23 @@ page template.
   `/#disturbi-alimentari`, `/#sessualita-e-sonno`, `/#supporto-familiare`), the related therapy
   (`/terapie-e-supporto/#terapia-individuale`, `#terapia-di-coppia`,
   `#consulenza-sulla-genitorialita`, `#terapia-con-adolescenti`, `#dipendenze`), `/mi-presento/`,
+  the home-page sections `/#esplora`, `/#approccio`, `/#come-si-comincia`, `/#domande`, `/#contatti`,
   and at least 2 other articles of this set. English pages link to `/en/`, `/en/therapies/`,
   `/en/about/` and `/en/blog/<slug>/` with the same anchors.
 - External links only to the sources. At least 3 sources per article.
+
+## 8b. Lessons from the first set (16.12.2026)
+
+- The degree in psychology has been a qualifying degree since Legge 163/2021: do not write that every
+  psychologist "passed the state exam".
+- The Codice Deontologico: cite the text the CNOP site labels "testo vigente" and its article numbers,
+  and say that a revision is under discussion. The 2023 revision was set aside.
+- NICE and ISSalute pages often refuse automatic fetching: open them in a browser before deciding
+  that a fact cannot be verified.
+- Never write "I could not find a source" in an article: leave the point out.
+- The urgent-help sentence is fixed: "chiama il 112, il numero unico di emergenza, oppure vai al pronto
+  soccorso più vicino" / "call 112, the single emergency number, or go to the nearest emergency
+  department (pronto soccorso)".
 
 ## 9. After publication (not part of writing)
 
