@@ -31,6 +31,9 @@ const it = {
     contact: { label: 'Contatti', text: 'Telefono, WhatsApp o email per un primo colloquio.' },
     home: { label: 'Home', text: 'Lo studio, le aree di intervento e le domande frequenti.' },
   },
+  spotlight: {
+    voice: 'Da più di 25 anni accompagno persone, coppie e famiglie in uno spazio di ascolto autentico.',
+  },
   contactPage: {
     title: 'Contatti | Dott.ssa Elisa Dingi, psicologa a Bologna',
     description:
@@ -101,6 +104,9 @@ const en: typeof it = {
     explorer: { label: 'Where would you like to begin?', text: 'Start from what feels closest, one step at a time.' },
     contact: { label: 'Contact', text: 'Phone, WhatsApp or email to arrange a first session.' },
     home: { label: 'Home', text: 'The practice, the areas of help and common questions.' },
+  },
+  spotlight: {
+    voice: 'For more than 25 years I have worked with individuals, couples and families in Bologna.',
   },
   contactPage: {
     title: 'Contact | Dott.ssa Elisa Dingi, psychologist in Bologna',

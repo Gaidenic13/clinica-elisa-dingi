@@ -47,6 +47,48 @@ const firstSessionArticle = slugFor('primo-colloquio');
   <!-- Apertura: il film e il titolo -->
   <HeroFilm lang={lang} />
 
+  <!-- Mi presento: in primo piano, subito dopo l'apertura -->
+  <section class="section spotlight" id="chi-sono" aria-labelledby="chi-sono-title">
+    <div class="wrap spotlight-grid">
+      <div class="spotlight-photo" data-reveal="arch">
+        <Portrait lang={lang} ratio="4 / 5" caption={false} />
+      </div>
+      <div class="spotlight-text">
+        <p class="label" data-reveal>{h.aboutTitle}</p>
+        <h2 id="chi-sono-title" data-reveal style="--i:1">
+          {site.name}
+          <span class="spotlight-role">{t.roleLong}</span>
+        </h2>
+        <p class="voice spotlight-voice" data-reveal style="--i:2">{more(lang).spotlight.voice}</p>
+        <p class="spotlight-body" data-reveal style="--i:3">{h.aboutText}</p>
+        <dl class="ruled facts" data-reveal style="--i:4">
+          {
+            h.facts.map((fact) => (
+              <div>
+                <dt>{fact.k}</dt>
+                <dd>{fact.v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <div class="btn-row" data-reveal style="--i:5">
+          <a class="btn btn--outline" href={path('about', lang)}>{h.aboutLink}</a>
+          <a class="btn btn--quiet" href={appointmentHref(lang)} data-appointment>{u.request}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Esploratore a bolle -->
+  <section class="section section--ruled" id="esplora" aria-labelledby="esplora-title">
+    <div class="wrap">
+      <div class="explore-head">
+        <h2 id="esplora-title" data-reveal>{h.explorerTitle}</h2>
+      </div>
+      <BubbleExplorer lang={lang} />
+    </div>
+  </section>
+
   <!-- Citazione -->
   <section class="quote section--evening" aria-label={h.quoteLabel}>
     <picture>
@@ -66,16 +108,6 @@ const firstSessionArticle = slugFor('primo-colloquio');
       <blockquote data-reveal>
         <p>{h.quote}</p>
       </blockquote>
-    </div>
-  </section>
-
-  <!-- Esploratore a bolle -->
-  <section class="section" id="esplora" aria-labelledby="esplora-title">
-    <div class="wrap">
-      <div class="explore-head">
-        <h2 id="esplora-title" data-reveal>{h.explorerTitle}</h2>
-      </div>
-      <BubbleExplorer lang={lang} />
     </div>
   </section>
 
@@ -130,34 +162,6 @@ const firstSessionArticle = slugFor('primo-colloquio');
         <a class="btn btn--quiet" href={path('therapies', lang)}>{more(lang).next.therapies.label}</a>
       </div>
       <p class="reassure">{u.reassure}</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Mi presento -->
-  <section class="section section--ruled" id="chi-sono" aria-labelledby="chi-sono-title">
-    <div class="wrap cols">
-      <div>
-        <h2 id="chi-sono-title" data-reveal>{h.aboutTitle}</h2>
-        <div class="about-photo">
-          <Portrait lang={lang} />
-        </div>
-      </div>
-      <div>
-        <div class="prose">
-          <p>{h.aboutText}</p>
-        </div>
-        <dl class="ruled facts">
-          {
-            h.facts.map((fact) => (
-              <div>
-                <dt>{fact.k}</dt>
-                <dd>{fact.v}</dd>
-              </div>
-            ))
-          }
-        </dl>
-        <a class="arrow-link" href={path('about', lang)}>{h.aboutLink}</a>
       </div>
     </div>
   </section>
@@ -471,9 +475,71 @@ const firstSessionArticle = slugFor('primo-colloquio');
 
   /* ---------- About ---------- */
 
-  .about-photo {
-    width: min(100%, 17rem);
-    margin-top: 1.5rem;
+  .spotlight {
+    padding-block: clamp(3.5rem, 9vw, 7.5rem);
+  }
+
+  .spotlight-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2rem, 7vw, 6rem);
+    align-items: center;
+  }
+
+  .spotlight-photo {
+    width: 100%;
+    max-width: 26rem;
+    justify-self: center;
+  }
+
+  /* il ritratto sotto un arco di portico */
+  .spotlight-photo :global(.frame) {
+    border: 0;
+    border-radius: var(--arch);
+  }
+
+  .spotlight h2 {
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    line-height: 1.04;
+  }
+
+  .spotlight-role {
+    display: block;
+    margin-top: 0.7rem;
+    font-family: var(--font-body);
+    font-size: 1.125rem;
+    line-height: 1.4;
+    letter-spacing: 0;
+    color: var(--ink-soft);
+  }
+
+  .spotlight-voice {
+    max-width: 31rem;
+    margin-top: 1.75rem;
+    font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+    line-height: 1.25;
+    color: var(--ink);
+  }
+
+  .spotlight-body {
+    max-width: 36rem;
+    margin-top: 1.25rem;
+    color: var(--ink-soft);
+  }
+
+  .spotlight .btn-row {
+    margin-top: 1.75rem;
+  }
+
+  @media (max-width: 860px) {
+    .spotlight-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .spotlight-photo {
+      max-width: 17rem;
+      justify-self: start;
+    }
   }
 
   .facts {
