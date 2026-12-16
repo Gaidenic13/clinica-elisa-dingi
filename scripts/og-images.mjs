@@ -7,7 +7,7 @@
 //   node scripts/og-images.mjs http://localhost:4321
 //
 // Scrive public/og/<nome>.jpg (1200×630). Il nome segue l'indirizzo della
-// pagina: "/" → home, "/en/blog/x/" → en--blog--x (vedi ogName in src/lib/seo.ts).
+// pagina: "/" → home, "/en/blog/x/" → en--blog--x (la stessa regola è in src/layouts/Base.astro).
 // Serve Playwright (non è una dipendenza del sito): il percorso si può
 // indicare con PLAYWRIGHT_DIR, altrimenti si usa la cache locale.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
