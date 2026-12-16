@@ -253,6 +253,7 @@ export const en: Dict = typo({
         html: [
           '<strong>Browsing.</strong> No personal data are required to visit the site. As with any website, the hosting provider may briefly record some technical data (for example IP address, date and time of the request) for the sole purpose of keeping the service running and secure.',
           '<strong>Contact.</strong> The “Write me a few lines” form sends nothing to this site: it prepares the message and opens it in your own email application, where you decide whether to send it. If you choose to write, call or use WhatsApp, the data you share (name, contact details, content of the message) are used only to reply to you and to arrange an appointment.',
+          '<strong>First-session request.</strong> It works the same way: the answers you choose stay in your browser, make up a message and open it in WhatsApp or in your email application. The site does not save or receive them: you decide whether to send the message.',
           'Please do not include very personal information or details about your health in a first message: we can talk about them, if you wish, directly and in confidence.',
         ],
       },

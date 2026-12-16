@@ -98,7 +98,8 @@ const it = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         title: 'Testi e immagini',
         html: [
           'I testi e l’impostazione grafica del sito appartengono alla titolare. È possibile citarne brevi parti indicando la fonte e il collegamento alla pagina; ogni altro utilizzo richiede un’autorizzazione scritta.',
-          'Le due fotografie di paesaggio sono di Jonny Gios e di Nikola Tomašić, pubblicate su Unsplash con licenza Unsplash. Le copertine degli articoli e l’albero della pagina iniziale sono disegni generati per questo sito.',
+          'Il ritratto della Dott.ssa Dingi è una fotografia reale. Il film dell’apertura e le immagini d’atmosfera (il portico, la stanza, le foglie, la corteccia, il cielo) sono generati con strumenti di intelligenza artificiale: non ritraggono lo studio né persone o luoghi reali, e dove serve portano la dicitura «Immagine illustrativa».',
+          'La fotografia di paesaggio nella pagina Terapie è di Nikola Tomašić, pubblicata su Unsplash con licenza Unsplash. Le copertine degli articoli e la mappa dello studio sono disegni realizzati per questo sito; la mappa usa dati © OpenStreetMap contributors.',
         ],
       },
       {
@@ -126,7 +127,7 @@ const it = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
       'Informativa sui cookie del sito della Dott.ssa Elisa Dingi: il sito non installa cookie, non fa statistiche sulle visite e non usa strumenti di tracciamento.',
     label: 'Informativa',
     h1: 'Cookie',
-    lead: 'In breve: questo sito non installa cookie e non usa altri strumenti di tracciamento. Per questo non trovi un banner da accettare.',
+    lead: 'In breve: questo sito non installa cookie e non usa strumenti di tracciamento. Per questo non trovi un banner da accettare.',
     sections: [
       {
         id: 'cosa-sono',
@@ -139,8 +140,9 @@ const it = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         id: 'questo-sito',
         title: 'Che cosa fa questo sito',
         html: [
-          'Questo sito non installa cookie di alcun tipo e non salva dati nel tuo browser. Non usa strumenti di analisi delle visite, pubblicità, pulsanti dei social network, mappe o video incorporati.',
-          'I caratteri tipografici, le immagini e le animazioni sono ospitati sul sito stesso e funzionano nel tuo browser, senza richieste a servizi esterni.',
+          'Questo sito non installa cookie di alcun tipo. Non usa strumenti di analisi delle visite, pubblicità, pulsanti dei social network, né mappe o video di altri servizi.',
+          'I caratteri tipografici, le immagini, il film dell’apertura, la mappa dello studio e le animazioni sono file del sito stesso e funzionano nel tuo browser, senza richieste a servizi esterni.',
+          'L’unica cosa che il sito ricorda è la scelta «Ferma il movimento»: resta nel tuo browser fino alla chiusura della scheda (memoria di sessione), non contiene dati personali e non viene inviata a nessuno.',
           `Secondo le <a href="${GARANTE_COOKIE_URL}" rel="noopener">Linee guida del Garante per la protezione dei dati personali del 10 giugno 2021</a>, il banner per il consenso serve quando un sito usa cookie o strumenti diversi da quelli tecnici. Qui non ce ne sono, quindi il banner non c’è.`,
         ],
       },
@@ -322,7 +324,8 @@ const en = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         title: 'Text and images',
         html: [
           'The text and the design of the website belong to the owner. Short passages may be quoted with the source and a link to the page; any other use requires written permission.',
-          'The two landscape photographs are by Jonny Gios and Nikola Tomašić, published on Unsplash under the Unsplash License. The article covers and the tree on the home page are drawings generated for this website.',
+          'The portrait of Dott.ssa Dingi is a real photograph. The opening film and the atmospheric images (the portico, the room, the leaves, the bark, the sky) are generated with artificial intelligence tools: they do not show the practice or any real person or place, and where it matters they carry the caption “Illustrative image”.',
+          'The landscape photograph on the Therapies page is by Nikola Tomašić, published on Unsplash under the Unsplash License. The article covers and the map of the practice are drawings made for this website; the map uses data © OpenStreetMap contributors.',
         ],
       },
       {
@@ -363,8 +366,9 @@ const en = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         id: 'this-site',
         title: 'What this website does',
         html: [
-          'This website sets no cookies of any kind and saves no data in your browser. It uses no visitor analytics, advertising, social network buttons, embedded maps or embedded videos.',
-          'Fonts, images and animations are hosted on the site itself and run in your browser, with no requests to outside services.',
+          'This website sets no cookies of any kind. It uses no visitor analytics, advertising, social network buttons, and no maps or videos from other services.',
+          'Fonts, images, the opening film, the map of the practice and the animations are files of the site itself and run in your browser, with no requests to outside services.',
+          'The only thing the site remembers is the “Stop the movement” choice: it stays in your browser until you close the tab (session storage), contains no personal data and is sent to no one.',
           `Under the <a href="${GARANTE_COOKIE_URL}" rel="noopener">guidelines of the Italian data protection authority (Garante) of 10 June 2021</a>, a consent banner is needed when a site uses cookies or tools other than technical ones. There are none here, so there is no banner.`,
         ],
       },

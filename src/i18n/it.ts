@@ -254,6 +254,7 @@ export const it = typo({
         html: [
           '<strong>Navigazione.</strong> Per visitare il sito non è richiesto alcun dato personale. Come per ogni sito web, il fornitore del servizio di hosting può registrare per breve tempo alcuni dati tecnici (per esempio indirizzo IP, data e ora della richiesta) al solo scopo di garantire il funzionamento e la sicurezza del servizio.',
           '<strong>Contatti.</strong> Il modulo «Scrivimi due righe» non invia nulla a questo sito: prepara il messaggio e lo apre nella tua applicazione di posta elettronica, da cui decidi tu se inviarlo. Se scegli di scrivere, telefonare o usare WhatsApp, i dati che comunichi (nome, recapiti, contenuto del messaggio) sono utilizzati esclusivamente per risponderti e per concordare un eventuale appuntamento.',
+          '<strong>Richiesta di primo colloquio.</strong> Funziona allo stesso modo: le risposte che scegli restano nel tuo browser, compongono un messaggio e lo aprono in WhatsApp o nella tua applicazione di posta. Il sito non le salva e non le riceve: decidi tu se inviare il messaggio.',
           'Ti invito a non inserire nel primo messaggio informazioni molto personali o dettagli sulla tua salute: ne parleremo, se vorrai, direttamente e in modo riservato.',
         ],
       },
