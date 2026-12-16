@@ -1,0 +1,76 @@
+---
+// Ritratto della dottoressa: public/images/elisa-dingi.(jpg|webp|png).
+// Se il file manca, compare un riquadro neutro con il nome.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { site } from '../data/site';
+
+interface Props {
+  ratio?: string;
+  eager?: boolean;
+  caption?: boolean;
+}
+
+const { ratio = '4 / 5', eager = false, caption = true } = Astro.props;
+
+const candidates = ['elisa-dingi.webp', 'elisa-dingi.jpg', 'elisa-dingi.jpeg', 'elisa-dingi.png'];
+const found = candidates.find((file) => existsSync(join(process.cwd(), 'public', 'images', file)));
+---
+
+<figure class="portrait">
+  <div class="frame" style={`aspect-ratio:${ratio}`}>
+    {
+      found ? (
+        <img
+          src={`/images/${found}`}
+          alt={`Ritratto della ${site.name}`}
+          width="1100"
+          height="1104"
+          loading={eager ? 'eager' : 'lazy'}
+          fetchpriority={eager ? 'high' : undefined}
+          decoding="async"
+        />
+      ) : (
+        <div class="placeholder" role="img" aria-label={`Ritratto della ${site.name} (in arrivo)`} />
+      )
+    }
+  </div>
+  {
+    caption && (
+      <figcaption>
+        {site.name}, {site.role.toLowerCase()}
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .portrait {
+    margin: 0;
+  }
+
+  .frame {
+    overflow: hidden;
+    border-radius: var(--radius-m);
+    background: var(--paper-deep);
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 58% 35%;
+  }
+
+  .placeholder {
+    width: 100%;
+    height: 100%;
+    background: var(--paper-deep);
+  }
+
+  figcaption {
+    margin-top: 0.7rem;
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+  }
+</style>

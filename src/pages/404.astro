@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Pagina non trovata">
+  <section class="page-hero lost">
+    <div class="wrap">
+      <p class="label">Errore 404</p>
+      <h1>Questa pagina non c’è</h1>
+      <p class="lead">Nessun problema: riparti da qui.</p>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="/">Torna alla home</a>
+        <a class="btn btn--outline" href="/#contatti">Contatti</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lost {
+    min-height: 60vh;
+    display: grid;
+    align-items: center;
+  }
+
+  .btn-row {
+    margin-top: 2rem;
+  }
+</style>

@@ -1,0 +1,224 @@
+---
+// Sezione contatti. Il modulo non invia nulla a un server: prepara il
+// messaggio e lo apre nell'app di posta di chi scrive. Così il sito non
+// conserva nessun dato personale.
+import { site } from '../data/site';
+
+interface Props {
+  id?: string;
+}
+
+const { id = 'contatti' } = Astro.props;
+---
+
+<section class="section section--ruled section--deep" id={id} aria-labelledby={`${id}-title`}>
+  <div class="wrap layout">
+    <div>
+      <h2 id={`${id}-title`}>Contatti</h2>
+      <p class="lead">
+        Puoi chiamarmi, scrivermi su WhatsApp o mandarmi un’email. Ti rispondo al più presto e ci
+        accordiamo per un primo colloquio.
+      </p>
+
+      <dl class="ruled ways">
+        <div>
+          <dt>Telefono</dt>
+          <dd><a href={site.phoneHref}>{site.phone}</a></dd>
+        </div>
+        <div>
+          <dt>WhatsApp</dt>
+          <dd><a href={site.whatsappHref} rel="noopener">Invia un messaggio</a></dd>
+        </div>
+        <div>
+          <dt>Email</dt>
+          <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+        </div>
+        <div>
+          <dt>Studio</dt>
+          <dd>
+            {site.address.street}, {site.address.postalCode}
+            {site.address.city}<br />
+            <a href={site.address.mapHref} rel="noopener">Apri la mappa</a>
+          </dd>
+        </div>
+      </dl>
+    </div>
+
+    <form class="form" data-contact-form data-email={site.email} novalidate>
+      <h3>Scrivimi due righe</h3>
+      <p class="form-hint">Bastano poche parole. Non serve spiegare tutto adesso.</p>
+
+      <div class="field">
+        <label for={`${id}-nome`}>Il tuo nome</label>
+        <input id={`${id}-nome`} name="nome" type="text" autocomplete="name" required />
+      </div>
+
+      <div class="field">
+        <label for={`${id}-messaggio`}>Il tuo messaggio</label>
+        <textarea id={`${id}-messaggio`} name="messaggio" rows="5" required></textarea>
+      </div>
+
+      <p class="form-error" data-form-error role="alert" hidden>
+        Scrivi il tuo nome e un breve messaggio, poi riprova.
+      </p>
+
+      <button class="btn btn--primary" type="submit">Prepara l’email</button>
+
+      <p class="form-note">
+        Il messaggio si apre nella tua app di posta, pronto da inviare. Questo sito non salva e
+        non trasmette i tuoi dati. <a href="/privacy/">Privacy</a>
+      </p>
+      <noscript>
+        <p class="form-note">
+          Per usare questo modulo serve JavaScript. In alternativa scrivi a
+          <a href={`mailto:${site.email}`}>{site.email}</a>.
+        </p>
+      </noscript>
+    </form>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    document.querySelectorAll('[data-contact-form]').forEach(function (form) {
+      var error = form.querySelector('[data-form-error]');
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var nome = form.elements.nome.value.trim();
+        var messaggio = form.elements.messaggio.value.trim();
+        if (!nome || !messaggio) {
+          error.hidden = false;
+          (nome ? form.elements.messaggio : form.elements.nome).focus();
+          return;
+        }
+        error.hidden = true;
+        var subject = 'Richiesta di primo colloquio';
+        var body = messaggio + '\n\n' + nome;
+        window.location.href =
+          'mailto:' +
+          form.dataset.email +
+          '?subject=' +
+          encodeURIComponent(subject) +
+          '&body=' +
+          encodeURIComponent(body);
+      });
+    });
+  })();
+</script>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: start;
+  }
+
+  .lead {
+    margin-top: 1rem;
+    max-width: 30rem;
+  }
+
+  .ways {
+    margin-top: 2rem;
+  }
+
+  .ways > div {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 1rem;
+    padding-block: 0.95rem;
+  }
+
+  dt {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    padding-top: 0.2rem;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 1.1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .form {
+    display: grid;
+    gap: 1.2rem;
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+  }
+
+  .form-hint {
+    margin-top: -0.75rem;
+    color: var(--ink-soft);
+  }
+
+  .field {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  label {
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    padding: 0.8rem 0.9rem;
+    border: 1px solid rgb(32 36 31 / 0.5);
+    border-radius: var(--radius-s);
+    background: var(--white);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 8rem;
+  }
+
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 1px;
+    border-color: var(--green);
+  }
+
+  .form .btn {
+    justify-self: start;
+  }
+
+  .form-error {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-s);
+    color: #7a3520;
+    font-weight: 600;
+  }
+
+  .form-note {
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 860px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .ways > div {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+    }
+  }
+</style>
