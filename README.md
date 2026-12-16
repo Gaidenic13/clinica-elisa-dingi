@@ -72,7 +72,7 @@ The full rules are in [docs/il-riparo.md](docs/il-riparo.md). In short:
   message and opens it in the visitor's own WhatsApp or email app.
 - **Areas menu:** seven round medallions, each with its own picture; pick one and zoom in one level
   at a time. Without JavaScript every level is a normal section of the page.
-- **Inner pages:** one shared opening (): text on the left, a picture under a portico
+- **Inner pages:** one shared opening (`src/components/PageHero.astro`): text on the left, a picture under a portico
   arch on the right.
 - **Motion:** entrances, arches that open, a timeline that draws, a map pin that settles. One "Ferma
   il movimento" control stops everything on every page; "reduce motion" is respected.

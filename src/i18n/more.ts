@@ -37,6 +37,10 @@ const it = {
   paths: {
     all: 'Tutti i percorsi, uno per uno',
   },
+  faq: {
+    note: 'Non trovi la tua domanda? Puoi farmela direttamente.',
+    link: 'Scrivimi o chiamami',
+  },
   contactPage: {
     title: 'Contatti | Dott.ssa Elisa Dingi, psicologa a Bologna',
     description:
@@ -111,6 +115,10 @@ const en: typeof it = {
   },
   paths: {
     all: 'All the paths, one by one',
+  },
+  faq: {
+    note: 'Can’t find your question? You can ask me directly.',
+    link: 'Write to me or call',
   },
   contactPage: {
     title: 'Contact | Dott.ssa Elisa Dingi, psychologist in Bologna',

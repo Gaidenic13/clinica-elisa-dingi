@@ -234,17 +234,28 @@ const firstSessionArticle = slugFor('primo-colloquio');
   <!-- Domande frequenti -->
   <section class="section section--ruled" id="domande" aria-labelledby="domande-title">
     <div class="wrap cols">
-      <h2 id="domande-title" data-reveal>{h.faqTitle}</h2>
-      <dl class="ruled faq">
+      <div>
+        <h2 id="domande-title" data-reveal>{h.faqTitle}</h2>
+        <p class="side-note">{more(lang).faq.note}</p>
+        <a class="arrow-link" href={path('contact', lang)}>{more(lang).faq.link}</a>
+      </div>
+      <!-- Ogni domanda si apre e si chiude (elemento nativo: funziona anche senza JavaScript). -->
+      <div class="ruled faq" data-reveal style="--i:1">
         {
-          h.faq.map((item) => (
-            <div>
-              <dt>{item.q}</dt>
-              <dd>{item.a}</dd>
-            </div>
+          h.faq.map((item, index) => (
+            <details open={index === 0}>
+              <summary>
+                <span>{item.q}</span>
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <path class="h" d="M2 8h12" />
+                  <path class="v" d="M8 2v12" />
+                </svg>
+              </summary>
+              <p>{item.a}</p>
+            </details>
           ))
         }
-      </dl>
+      </div>
     </div>
   </section>
 
@@ -593,21 +604,71 @@ const firstSessionArticle = slugFor('primo-colloquio');
 
   /* ---------- FAQ ---------- */
 
-  .faq > div {
-    padding-block: 1.35rem;
-  }
-
-  .faq dt {
+  .faq summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 1.25rem;
     font-family: var(--font-display);
     font-size: clamp(1.25rem, 1.8vw, 1.45rem);
-    font-weight: 400;
     line-height: 1.2;
+    cursor: pointer;
+    list-style: none;
+    transition: color var(--fast) var(--ease);
   }
 
-  .faq dd {
-    margin: 0.5rem 0 0;
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq summary:hover {
+    color: var(--green);
+  }
+
+  .faq summary svg {
+    flex: none;
+    translate: 0 0.1em;
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 1.4;
+  }
+
+  /* il più diventa un meno quando la risposta è aperta */
+  .faq summary .v {
+    transform-origin: 50% 50%;
+    transition: rotate 320ms var(--ease-out);
+  }
+
+  .faq details[open] summary .v {
+    rotate: 90deg;
+  }
+
+  .faq details p {
     max-width: 40rem;
+    padding-bottom: 1.4rem;
     color: var(--ink-soft);
+  }
+
+  /* dove il browser lo consente, la risposta si apre con dolcezza */
+  @supports (interpolate-size: allow-keywords) {
+    @media (prefers-reduced-motion: no-preference) {
+      .faq details {
+        interpolate-size: allow-keywords;
+      }
+
+      .faq details::details-content {
+        height: 0;
+        overflow: clip;
+        transition:
+          height 360ms var(--ease-out),
+          content-visibility 360ms allow-discrete;
+      }
+
+      .faq details[open]::details-content {
+        height: auto;
+      }
+    }
   }
 
   /* ---------- Small screens ---------- */
