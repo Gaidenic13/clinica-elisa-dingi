@@ -137,6 +137,12 @@ export const it = typo({
     rootIntro: 'Non c’è un punto giusto da cui partire.',
     rootText:
       'Entra nella bolla che senti più vicina e avvicinati un passo alla volta. Puoi tornare indietro quando vuoi.',
+    // Accanto al menu: l'etichetta, la piccola legenda (i numeri arrivano dai dati) e la nota sulle immagini.
+    rootLabel: 'Aree di intervento',
+    rootCount: 'punti di partenza',
+    rootSteps: 'passi per ogni area',
+    rootEsc: 'per tornare indietro',
+    rootPictures: 'Immagini illustrative',
     crumbsLabel: 'Dove ti trovi',
     stepsNav: 'I tre passi',
     deeper: 'Approfondisci',
