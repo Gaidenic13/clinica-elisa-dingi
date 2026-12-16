@@ -5,6 +5,8 @@
 // "insieme" sono BOZZE scritte per il nuovo sito: vanno rilette e approvate
 // dalla Dott.ssa Dingi prima della pubblicazione.
 
+import { typo } from '../lib/typo';
+
 export type Tint = 'sage' | 'mist' | 'blush' | 'sand' | 'lichen' | 'sky';
 
 export type IconName = 'onda' | 'luna-sole' | 'spirale' | 'foglia' | 'luna' | 'casa' | 'bussola';
@@ -20,7 +22,7 @@ export interface Area {
   insieme: string;
 }
 
-export const aree: Area[] = [
+export const aree: Area[] = typo([
   {
     id: 'ansia-e-panico',
     title: 'Ansia e Panico',
@@ -129,19 +131,19 @@ export const aree: Area[] = [
     insieme:
       'Lavoriamo sulla comunicazione, perché ciascuno possa sentirsi ascoltato. Attraverso la consulenza e la mediazione familiare cerchiamo modi più sani di stare in relazione, come coppia e come genitori.',
   },
-];
+]);
 
 // La bolla centrale: per chi non sa ancora dare un nome a ciò che sente.
-export const inizio = {
+export const inizio = typo({
   id: 'non-so-da-dove-cominciare',
   title: 'Non so da dove cominciare',
   intro: 'Va bene così. Non serve avere già le parole giuste, né sapere di che cosa si tratta.',
   body: 'Molte persone arrivano con una sensazione confusa: qualcosa non va, ma è difficile dire che cosa. Il primo colloquio serve proprio a questo: capire insieme, con calma, di che cosa hai bisogno.',
-};
+});
 
 // Ultimo livello, uguale per tutte le aree.
-export const primoPasso = {
+export const primoPasso = typo({
   title: 'Il primo passo',
   body: 'Puoi chiamarmi o scrivermi un messaggio: ci accordiamo per un primo colloquio nel mio studio a Bologna. Non devi preparare nulla.',
   note: 'In genere le sedute sono settimanali, oppure ogni due settimane per le terapie di coppia.',
-};
+});

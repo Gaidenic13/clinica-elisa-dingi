@@ -1,13 +1,15 @@
 // Formazione ed esperienza (pagina "Mi presento").
 // Tutti i fatti arrivano dal testo del sito precedente, riorganizzati per anno.
 
+import { typo } from '../lib/typo';
+
 export interface Tappa {
   when: string;
   title: string;
   text?: string;
 }
 
-export const formazione: Tappa[] = [
+export const formazione: Tappa[] = typo([
   {
     when: '1995',
     title: 'Laurea in Psicologia Clinica e di Comunità',
@@ -23,9 +25,9 @@ export const formazione: Tappa[] = [
     title: 'Esperto della Mediazione Familiare',
     text: "Titolo conseguito presso l'Istituto UNIPEGASO. Nello stesso anno, iscrizione all'elenco dei Mediatori della Camera di Mediazione Nazionale.",
   },
-];
+]);
 
-export const esperienza: Tappa[] = [
+export const esperienza: Tappa[] = typo([
   {
     when: 'Gli inizi',
     title: 'Tirocinio e formazione sul campo',
@@ -76,4 +78,4 @@ export const esperienza: Tappa[] = [
     title: 'Giudice Onorario, sezione minorile',
     text: "Presso la Corte d'Appello di Firenze.",
   },
-];
+]);

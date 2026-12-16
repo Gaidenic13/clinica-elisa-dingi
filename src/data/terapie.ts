@@ -4,6 +4,7 @@
 // sul vecchio sito queste sezioni avevano solo il titolo.
 
 import type { Tint } from './aree';
+import { typo } from '../lib/typo';
 
 export interface Terapia {
   id: string;
@@ -15,7 +16,7 @@ export interface Terapia {
   detail?: { title: string; paragraphs: string[] };
 }
 
-export const terapie: Terapia[] = [
+export const terapie: Terapia[] = typo([
   {
     id: 'terapia-individuale',
     title: 'Terapia Individuale',
@@ -79,4 +80,4 @@ export const terapie: Terapia[] = [
       "Tutti questi elementi possono essere indagati attraverso l'analisi della storia personale del paziente, che l'ha portato a sviluppare una o più dipendenze, e degli obiettivi terapeutici che egli si prefigge.",
     ],
   },
-];
+]);
