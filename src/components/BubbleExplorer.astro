@@ -218,21 +218,19 @@ const views: View[] = [
               entries.map((entry, i) => (
                 <li style={`--x:${entry.x}%;--y:${entry.y}%;--k:${i};--i:${i + 1}`} data-reveal>
                   <a class:list={['medal', entry.tint, entry.center && 'medal--center']} href={`#${entry.id}`} data-origin>
-                    <span class="medal-pic">
-                      <picture>
-                        <source type="image/avif" srcset={srcset(entry.id, 'avif')} sizes={sizes.medal} />
-                        <source type="image/webp" srcset={srcset(entry.id, 'webp')} sizes={sizes.medal} />
-                        <img
-                          src={`${IMG}${entry.id}.jpg`}
-                          alt=""
-                          width="800"
-                          height="800"
-                          loading="lazy"
-                          decoding="async"
-                          style={`--focus:${focus[entry.id].medal}`}
-                        />
-                      </picture>
-                    </span>
+                    <picture class="medal-pic">
+                      <source type="image/avif" srcset={srcset(entry.id, 'avif')} sizes={sizes.medal} />
+                      <source type="image/webp" srcset={srcset(entry.id, 'webp')} sizes={sizes.medal} />
+                      <img
+                        src={`${IMG}${entry.id}.jpg`}
+                        alt=""
+                        width="800"
+                        height="800"
+                        loading="lazy"
+                        decoding="async"
+                        style={`--focus:${focus[entry.id].medal}`}
+                      />
+                    </picture>
                     <span class="medal-label">
                       {
                         entry.n && (
@@ -285,21 +283,19 @@ const views: View[] = [
 
             {/* La fotografia dell'area: d'atmosfera, quindi nascosta a chi ascolta la pagina. */}
             <figure class="scene-figure" aria-hidden="true">
-              <span class="arch">
-                <picture>
-                  <source type="image/avif" srcset={srcset(v.pic, 'avif')} sizes={sizes.arch} />
-                  <source type="image/webp" srcset={srcset(v.pic, 'webp')} sizes={sizes.arch} />
-                  <img
-                    src={`${IMG}${v.pic}.jpg`}
-                    alt=""
-                    width="800"
-                    height="800"
-                    loading="lazy"
-                    decoding="async"
-                    style={`--focus:${focus[v.pic].arch}`}
-                  />
-                </picture>
-              </span>
+              <picture class="arch">
+                <source type="image/avif" srcset={srcset(v.pic, 'avif')} sizes={sizes.arch} />
+                <source type="image/webp" srcset={srcset(v.pic, 'webp')} sizes={sizes.arch} />
+                <img
+                  src={`${IMG}${v.pic}.jpg`}
+                  alt=""
+                  width="800"
+                  height="800"
+                  loading="lazy"
+                  decoding="async"
+                  style={`--focus:${focus[v.pic].arch}`}
+                />
+              </picture>
               <figcaption>{u.illustrative}</figcaption>
             </figure>
 
@@ -1243,12 +1239,6 @@ const views: View[] = [
     background: var(--paper-deep);
   }
 
-  .medal-pic picture {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
   .medal-pic img {
     width: 100%;
     height: 100%;
@@ -1475,12 +1465,6 @@ const views: View[] = [
   .scene-figure .arch {
     aspect-ratio: 4 / 5;
     background: var(--paper-deep);
-  }
-
-  .scene-figure picture {
-    display: block;
-    width: 100%;
-    height: 100%;
   }
 
   .scene-figure img {
