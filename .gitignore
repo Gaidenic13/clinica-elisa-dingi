@@ -10,3 +10,6 @@ build/
 .vercel/
 .netlify/
 .claude/settings.local.json
+.cache-astro
+.cache-vite
+.shots
