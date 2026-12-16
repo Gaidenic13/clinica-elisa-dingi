@@ -40,8 +40,8 @@ const items = steps
     <h2 class="label" id="continua-title">{m.title}</h2>
     <ul>
       {
-        items.map((step) => (
-          <li>
+        items.map((step, index) => (
+          <li data-reveal style={`--i:${index}`}>
             <a href={href[step]}>
               <span class="step-title">{m[step].label}</span>
               <span class="step-text">{m[step].text}</span>

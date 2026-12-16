@@ -9,7 +9,8 @@ import Portrait from '../components/Portrait.astro';
 import { categoryOf } from '../data/categories';
 import { site } from '../data/site';
 import { getContent } from '../i18n/content';
-import { articlePath, categoryPath, formatDate, path, type Lang } from '../i18n';
+import { appointmentHref, articlePath, categoryPath, formatDate, path, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
 import { more } from '../i18n/more';
 import { getArticles, getTranslation, readingMinutes, slugOf, type Article } from '../lib/blog';
 import { articleSchema, breadcrumbSchema, faqSchema } from '../lib/seo';
@@ -24,6 +25,18 @@ const lang = article.data.lang as Lang;
 const { t } = getContent(lang);
 const b = t.blog;
 const m = more(lang).blog;
+const u = ui(lang);
+
+// La richiesta di primo colloquio che chiude l'articolo parte già dall'area o dal percorso di cui l'articolo parla.
+const context: Record<string, { area?: string; percorso?: string }> = {
+  ansia: { area: 'ansia-e-panico' },
+  'attacchi-di-panico': { area: 'ansia-e-panico' },
+  'doc-pensieri-intrusivi': { area: 'fobie-e-doc' },
+  'terapia-di-coppia': { percorso: 'terapia-di-coppia' },
+  'mediazione-familiare': { percorso: 'mediazione-familiare' },
+  'adolescenti-disagio': { percorso: 'terapia-con-adolescenti' },
+};
+const requestHref = appointmentHref(lang, context[article.data.key] ?? {});
 const category = categoryOf(article.data.key);
 const categoryUrl = category && categoryPath(category.slug[lang], lang);
 
@@ -199,9 +212,11 @@ const schema = [
           <h2 id="cta-title">{b.ctaTitle}</h2>
           <p>{b.ctaText}</p>
           <div class="btn-row">
-            <a class="btn btn--primary" href={path('contact', lang)}>{b.ctaButton}</a>
-            <a class="arrow-link" href={site.phoneHref}>{site.phone}</a>
+            <a class="btn btn--primary" href={requestHref} data-appointment data-magnet>{u.request}</a>
+            <a class="btn btn--outline" href={site.phoneHref}>{u.call} <span class="figure">{site.phone}</span></a>
+            <a class="btn btn--quiet" href={site.whatsappHref} rel="noopener">{u.whatsapp}</a>
           </div>
+          <p class="reassure">{u.reassure}</p>
         </section>
 
         {

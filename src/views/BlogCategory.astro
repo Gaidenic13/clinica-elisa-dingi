@@ -82,7 +82,7 @@ const schema = [
       <ul class="grid">
         {
           items.map((article, index) => (
-            <li>
+            <li data-reveal style={`--i:${index}`}>
               <ArticleCard article={article} lang={lang} level={2} description category={false} eager={index < 2} />
             </li>
           ))
