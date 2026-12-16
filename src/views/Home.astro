@@ -61,8 +61,10 @@ const firstSessionArticle = slugFor('primo-colloquio');
   <!-- Mi presento: in primo piano, subito dopo l'apertura -->
   <section class="section spotlight" id="chi-sono" aria-labelledby="chi-sono-title">
     <div class="wrap spotlight-grid">
-      <div class="spotlight-photo" data-reveal="arch">
-        <Portrait lang={lang} ratio="4 / 5" caption={false} />
+      <div class="spotlight-figure">
+        <div class="spotlight-photo" data-reveal="arch">
+          <Portrait lang={lang} ratio="4 / 5" caption={false} />
+        </div>
       </div>
       <div class="spotlight-text">
         <p class="label" data-reveal>{h.aboutTitle}</p>
@@ -151,7 +153,10 @@ const firstSessionArticle = slugFor('primo-colloquio');
           terapie.map((item) => (
             <li>
               <a href={`${path('therapies', lang)}#${item.id}`}>
-                <span class="path-title">{item.title}</span>
+                <span class="path-title">
+                  <span class:list={['path-mark', `tint-${item.tint}`]} aria-hidden="true" />
+                  {item.title}
+                </span>
                 <span class="path-text">{item.summary}</span>
                 <svg class="path-arrow" viewBox="0 0 12 10" width="12" height="10" aria-hidden="true">
                   <path d="M0 5h11M7 1l4 4-4 4" />
@@ -460,7 +465,22 @@ const firstSessionArticle = slugFor('primo-colloquio');
     grid-row: 1;
   }
 
+  /* il colore del percorso, lo stesso che ha nella pagina Terapie */
+  .path-mark {
+    width: 1.5rem;
+    height: 0.5rem;
+    translate: 0 -0.22em;
+    background: var(--tint);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-s);
+  }
+
+  /* il segno sta in una colonna sua: un titolo su due righe resta allineato al testo */
   .path-title {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.7rem;
+    align-items: baseline;
     font-family: var(--font-display);
     font-size: clamp(1.35rem, 2vw, 1.6rem);
     font-weight: 400;
@@ -509,10 +529,21 @@ const firstSessionArticle = slugFor('primo-colloquio');
     align-items: center;
   }
 
-  .spotlight-photo {
+  .spotlight-figure {
+    position: relative;
     width: 100%;
     max-width: 26rem;
     justify-self: center;
+  }
+
+  /* un secondo arco, sottile, appena scostato: il portico */
+  .spotlight-figure::before {
+    content: '';
+    position: absolute;
+    inset: -0.8rem 0.8rem 0.8rem -0.8rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--arch);
+    pointer-events: none;
   }
 
   /* il ritratto sotto un arco di portico */
@@ -562,7 +593,7 @@ const firstSessionArticle = slugFor('primo-colloquio');
       align-items: start;
     }
 
-    .spotlight-photo {
+    .spotlight-figure {
       justify-self: start;
     }
   }
@@ -572,8 +603,9 @@ const firstSessionArticle = slugFor('primo-colloquio');
       grid-template-columns: 1fr;
     }
 
-    .spotlight-photo {
+    .spotlight-figure {
       max-width: 17rem;
+      margin-left: 0.8rem;
     }
   }
 
