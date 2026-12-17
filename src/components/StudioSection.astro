@@ -1,8 +1,11 @@
 ---
 // Lo studio: l'indirizzo scritto per esteso, la mappa disegnata dal sito e
-// "Come arrivare". Ogni dato che manca ancora (campanello, piano, autobus,
-// parcheggio, orari, fotografia dell'ingresso) compare come [DA COMPLETARE: …]
-// finché non viene scritto in src/data/site.ts: niente è inventato.
+// "Come arrivare": accessibilità (con le parole dello studio) e percorsi a
+// piedi. Niente è inventato.
+// Il 17.12.2026 lo studio ha chiesto di togliere queste parti, che non vanno
+// rimesse: le righe "Ingresso" (nome sul campanello, piano, scala), "Autobus",
+// "Auto" e "Orari", la fotografia dell'ingresso e la nota sul segnaposto
+// della mappa.
 // Le distanze a piedi sono calcolate (scripts/build-studio-map.mjs) e
 // presentate come stime, con la data del calcolo.
 //
@@ -11,7 +14,7 @@
 import MapCard from './MapCard.astro';
 import Todo from './Todo.astro';
 import { site } from '../data/site';
-import { pinChecked, studio, walkDistance, walkMinutes, walks } from '../data/studio';
+import { studio, walkDistance, walkMinutes, walks } from '../data/studio';
 import { formatDate, path, type Lang } from '../i18n';
 import { ui } from '../i18n/ui';
 
@@ -29,9 +32,6 @@ const s = studio(lang);
 const u = ui(lang);
 const Title = `h${level}`;
 const Sub = `h${level + 1}`;
-
-// Una riga compare se il dato c'è, oppure se i segnaposto sono accesi.
-const show = (value: string) => Boolean(value) || site.showPlaceholders;
 
 const walkLine = (route: NonNullable<typeof walks.gate>) =>
   `${s.how.about} ${walkDistance(route.distanceM, lang)}` +
@@ -62,16 +62,10 @@ const walkDate = walks.gate?.date ?? walks.station?.date;
             <div class="how" data-reveal>
               <Sub class="how-title">{s.how.title}</Sub>
               <dl class="ruled rows">
-                {show(site.entrance) && (
-                  <div>
-                    <dt>{s.how.entrance}</dt>
-                    <dd>{site.entrance || <Todo what="nome sul campanello, piano, scala, ascensore" lang={lang} />}</dd>
-                  </div>
-                )}
-                {show(site.access) && (
+                {site.access[lang] && (
                   <div>
                     <dt>{s.how.access}</dt>
-                    <dd>{site.access || <Todo what="gradini, ascensore, accessibilità dell'ingresso" lang={lang} />}</dd>
+                    <dd>{site.access[lang]}</dd>
                   </div>
                 )}
                 <div>
@@ -97,48 +91,11 @@ const walkDate = walks.gate?.date ?? walks.station?.date;
                     )}
                   </dd>
                 </div>
-                {show(site.transport) && (
-                  <div>
-                    <dt>{s.how.bus}</dt>
-                    <dd>{site.transport || <Todo what="linee bus, fermata, minuti a piedi" lang={lang} />}</dd>
-                  </div>
-                )}
-                {show(site.parking) && (
-                  <div>
-                    <dt>{s.how.car}</dt>
-                    <dd>{site.parking || <Todo what="parcheggio e ZTL" lang={lang} />}</dd>
-                  </div>
-                )}
-                {show(site.hours) && (
-                  <div>
-                    <dt>{s.how.hours}</dt>
-                    <dd>{site.hours || <Todo what="giorni e orari di ricevimento" lang={lang} />}</dd>
-                  </div>
-                )}
               </dl>
             </div>
 
             <div class="aside" data-reveal>
-              {show(site.entrancePhoto) && (
-                <figure class="entrance">
-                  {site.entrancePhoto ? (
-                    <span class="arch photo">
-                      <img src={`/images/${site.entrancePhoto}`} alt={s.photo.alt} loading="lazy" decoding="async" />
-                    </span>
-                  ) : (
-                    <div class="photo photo--empty">
-                      <Todo what="fotografia reale dell'ingresso o del portico" lang={lang} />
-                    </div>
-                  )}
-                  <figcaption>{s.photo.caption}</figcaption>
-                </figure>
-              )}
-
               <div class="reach">
-                <p class="pin-note">
-                  {s.pinNote} {!pinChecked && <Todo what="verificare che il segnaposto sia sull'ingresso" lang={lang} />}
-                </p>
-
                 <p class="reach-lead">{s.reach.lead}</p>
                 <dl class="ruled rows rows--reach">
                   <div>
@@ -255,52 +212,9 @@ const walkDate = walks.gate?.date ?? walks.station?.date;
     line-height: 1.5;
   }
 
-  /* La fotografia dell'ingresso e, accanto, come farsi aiutare. */
+  /* Come farsi aiutare a trovare lo studio: telefono, WhatsApp, email. */
   .aside {
-    display: grid;
-    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
-    gap: clamp(1.5rem, 4vw, 2.75rem);
-    align-items: start;
     margin-top: clamp(2rem, 4vw, 3rem);
-  }
-
-  .aside > :only-child {
-    grid-column: 1 / -1;
-  }
-
-  .entrance {
-    margin: 0;
-  }
-
-  .photo {
-    aspect-ratio: 4 / 5;
-    width: 100%;
-  }
-
-  /* Il posto della fotografia, sotto un arco del portico: vuoto finché non c'è quella vera. */
-  .photo--empty {
-    display: grid;
-    place-items: center;
-    padding: 2.25rem 0.9rem 1rem;
-    border: 1px dashed var(--line-control);
-    border-radius: var(--arch);
-    text-align: center;
-  }
-
-  .entrance figcaption {
-    margin-top: 0.6rem;
-    color: var(--ink-soft);
-    font-size: 0.88rem;
-  }
-
-  .pin-note {
-    color: var(--ink-soft);
-    font-size: 0.97rem;
-    line-height: 1.5;
-  }
-
-  .reach-lead {
-    margin-top: 1.4rem;
   }
 
   .rows--reach {
@@ -319,14 +233,6 @@ const walkDate = walks.gate?.date ?? walks.station?.date;
     .rows > div,
     .rows--reach > div {
       grid-template-columns: 1fr;
-    }
-
-    .aside {
-      grid-template-columns: 1fr;
-    }
-
-    .entrance {
-      max-width: 13rem;
     }
   }
 </style>

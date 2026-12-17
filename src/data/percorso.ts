@@ -1,8 +1,11 @@
 // Formazione ed esperienza (pagina "Mi presento").
 // I fatti arrivano dal testo del sito precedente, riorganizzati per anno, con le
 // correzioni comunicate dallo studio il 17.12.2026 (libera professione, Tribunale
-// dei Minori, CTU, sportello SAP, Ser.D di Modena). Non aggiungere né completare
-// nulla a memoria: ogni data qui è stata indicata dallo studio.
+// dei Minori, CTU, Ser.D e CPS di Cremona, sportello SAP, Ser.D di Modena). Lo
+// stesso giorno lo studio ha chiesto di togliere l'ultima riga del vecchio sito
+// (Giudice Onorario presso la Corte d'Appello di Firenze): non va rimessa.
+// Non aggiungere né completare nulla a memoria: ogni data qui è stata indicata
+// dallo studio.
 
 import { typo } from '../lib/typo';
 
@@ -65,9 +68,9 @@ export const esperienza: Tappa[] = typo([
     text: "Iscritta all'Albo dei CTU del Tribunale di Bologna dall'aprile 2021 al 2024.",
   },
   {
-    when: 'Dal 2022',
+    when: '2022 – 2025',
     title: 'Ser.D e CPS di Cremona',
-    text: 'Attività libero professionale presso il Ser.D da settembre 2022 e presso il CPS di Cremona da settembre 2023.',
+    text: 'Attività libero professionale presso il Ser.D da settembre 2022 e presso il CPS di Cremona da settembre 2023, conclusa nel 2025.',
   },
   {
     when: 'Dal 2022',
@@ -83,10 +86,5 @@ export const esperienza: Tappa[] = typo([
     when: '2025 – 2027',
     title: 'Ser.D di Modena',
     text: "Attività presso il Ser.D dell'Azienda USL di Modena, da maggio 2025 a maggio 2027.",
-  },
-  {
-    when: 'Oggi',
-    title: 'Giudice Onorario, sezione minorile',
-    text: "Presso la Corte d'Appello di Firenze.",
   },
 ]);

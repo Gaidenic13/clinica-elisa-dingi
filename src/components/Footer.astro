@@ -35,10 +35,9 @@ const info = [
     <div class="about">
       <p class="name">{site.name}</p>
       <p class="role">{t.role}</p>
-      <p class="urgent">
-        {f.urgentNote}
-        <a href={path('urgent', lang)}>{f.urgentLink}</a>
-      </p>
+      {/* La frase sull'emergenza (112) che stava qui è stata tolta il 17.12.2026,
+          su richiesta dello studio. Resta il collegamento "Aiuto urgente"
+          nell'elenco delle informazioni, più sotto. */}
     </div>
 
     <div>
@@ -116,15 +115,6 @@ const info = [
     color: var(--green-300);
   }
 
-  .urgent {
-    max-width: 22rem;
-    margin-top: 1.5rem;
-    padding-top: 1.1rem;
-    border-top: 1px solid rgb(246 240 228 / 0.2);
-    font-size: 0.9rem;
-    line-height: 1.5;
-  }
-
   .contacts {
     margin-top: 1rem;
   }
@@ -179,6 +169,12 @@ const info = [
     font-family: var(--font-body);
     font-size: 0.85rem;
     color: rgb(246 240 228 / 0.74);
+  }
+
+  /* Le righe stanno affiancate: lo spazio lo dà il gap, non il margine tra
+     paragrafi del testo corrente, che abbasserebbe la seconda riga. */
+  .legal p {
+    margin: 0;
   }
 
   @media (max-width: 860px) {

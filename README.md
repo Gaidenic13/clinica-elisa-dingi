@@ -141,9 +141,17 @@ What only the practice can do, after the domain points here:
 - `articlesReviewed`: set to `true` only when Dott.ssa Dingi has read and approved the articles. Until
   then they are signed by the practice, not by her, and no "clinical review" line appears.
 - `showPlaceholders`: while `true`, every fact that is still missing shows on the page as
-  `[DA COMPLETARE: …]`. Fill the fields listed just above it in `site.ts` (hours, fees, session
-  length, online sessions, languages, entrance, transport, parking, Albo number) and then set it to
-  `false`. **It must be `false`, or every field filled in, before the domain points to this site.**
+  `[DA COMPLETARE: …]`. **It must be `false` whenever the real domain points to this site.** It is
+  `false` since 18.12.2026, for the launch on the domain: a fact that is still missing (hours,
+  first-session length and cost, VAT number) simply does not appear, and its row comes back when
+  the field in `site.ts` is filled in.
+  On 17.12.2026 the practice supplied several facts (Albo number, language of the sessions, session
+  length, online sessions, the lift) and asked to remove these parts for good, so do not add them
+  back: on the therapies page the row "Onorario" (the fee is not published); on the contact page
+  the rows "Ingresso" (name on the doorbell, floor, staircase), "Autobus", "Auto" and "Orari", the
+  entrance photo and the note about the map pin; in the credentials the row "Altra formazione"; in
+  the footer the sentence about emergencies (the "Aiuto urgente" link in the footer and the
+  urgent-help page stay).
 - `linkPreviewBase`: the address the link preview uses (`og:image`, `og:url`) when someone pastes a
   link into a chat or a social network. While the domain still points to the previous site it is the
   Vercel address, because the preview picture does not exist on the domain yet. **Set it to `''` once
@@ -152,25 +160,31 @@ What only the practice can do, after the domain points here:
 
 ## To do before going live
 
-- [ ] Real professional data in `src/data/site.ts`: `albo` (Ordine degli Psicologi, registration number)
-      and `partitaIva`. The old site showed placeholder values. Italian law (D.Lgs. 70/2003, art. 7)
-      requires both to be easy to find on the site; they appear in the footer and in the legal notice
-      as soon as the two fields are filled in.
+- [ ] The VAT number: `partitaIva` in `src/data/site.ts`. The old site showed a placeholder value.
+      Italian law (D.Lgs. 70/2003, art. 7) requires it, like the professional body and registration
+      number, to be easy to find on the site; it appears in the footer and in the legal notice as
+      soon as the field is filled in.
+- [x] The professional body and registration number (`ALBO_NUMBER` in `src/data/site.ts`): received
+      from the practice on 17.12.2026. It shows in the credentials block, the footer and the legal
+      notice.
 - [ ] The information pages (privacy, cookies, legal notice, accessibility, urgent help) are drafts:
       she or her adviser reads them before they are treated as final.
 - [ ] Dott.ssa Dingi reads and approves: the ten articles (both languages), the deeper levels of the
       explorer, the two therapy texts marked `bozza: true`, the home-page FAQ, the privacy page.
-- [ ] Confirm what the site deliberately does not state: fees, session length, online sessions, and
-      whether sessions are available in English. If they are, the English pages should say so.
-- [ ] Point the domain to Vercel in the Wix DNS panel: A record for `psicologadingi.com` →
-      `216.198.79.1` (remove the three Wix A records), CNAME for `www` → `cname.vercel-dns.com`. Leave
-      the MX record (`mail.register.it`) and the nameservers as they are, or email stops working.
+- [x] Confirmed by the practice on 17.12.2026: a session lasts one hour, online sessions are
+      possible though in person is preferred, sessions are held in Italian, and the fee is not
+      published.
+- [ ] Point the domain to Vercel in the Wix DNS panel (Domains → Domain Actions → Manage DNS
+      Records). Values Vercel asked for on 18.12.2026: A records for `psicologadingi.com` →
+      `216.198.79.1` and `64.29.17.1` (they replace the three Wix A records), CNAME for `www` →
+      `07be11c5f4dd30ef.vercel-dns-017.com` (`cname.vercel-dns.com` also works). Leave the MX record
+      (`mail.register.it`) and the nameservers as they are, or email stops working. Check the current
+      values in the project's Domains page on Vercel before changing anything.
 - [ ] Right after the domain points here: set `linkPreviewBase` to `''` in `src/data/site.ts` and
       publish, so link previews use the domain.
 - [ ] A higher-quality portrait, if available (the current one is a phone photo from the previous site).
-- [ ] Fill the missing facts in `src/data/site.ts` (see `showPlaceholders`), add a real photo of the
-      entrance, and check that the map pin is on the real entrance (`pinChecked` in `src/data/studio.ts`).
-- [ ] Confirm the regional Ordine (the brief says Emilia-Romagna) together with the Albo number.
+- [ ] Fill the facts that are still missing in `src/data/site.ts`: opening hours, length and cost of
+      the first session, and the VAT number (see the first item of this list).
 - [ ] Not tested on real phones, in Safari or Firefox, or with a screen reader.
 
 ## Media

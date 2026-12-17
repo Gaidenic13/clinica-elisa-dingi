@@ -8,9 +8,10 @@
 // sono settimanali. Per le terapie di coppia la frequenza è di solito ogni due
 // settimane".
 //
-// Durata della seduta, sedute online e onorario non sono qui: arrivano da
-// src/data/site.ts (sessionMinutes, online, fee) e, finché sono vuoti, nel
-// sito compaiono come [DA COMPLETARE: …].
+// Durata della seduta e sedute online non sono qui: arrivano da
+// src/data/site.ts (sessionLength, online), con le parole indicate dallo studio
+// il 17.12.2026. La riga "Onorario" è stata tolta lo stesso giorno, su sua
+// richiesta.
 
 import { typo } from '../lib/typo';
 import type { Lang } from '../i18n';
@@ -37,15 +38,12 @@ const it = {
     length: 'Durata della seduta',
     frequency: 'Frequenza',
     where: 'Dove',
-    fee: 'Onorario',
   },
   frequency: {
     weekly: 'In genere settimanale',
     fortnightly: 'Di solito ogni due settimane',
   },
-  minutes: 'minuti',
   inStudio: 'In studio a Bologna',
-  online: 'Online',
   details: {
     'terapia-individuale': {
       who: 'Per chiunque viva situazioni di disagio emotivo o psicologico, anche senza una diagnosi specifica.',
@@ -96,15 +94,12 @@ const en: typeof it = {
     length: 'Session length',
     frequency: 'Frequency',
     where: 'Where',
-    fee: 'Fee',
   },
   frequency: {
     weekly: 'Usually weekly',
     fortnightly: 'Usually every two weeks',
   },
-  minutes: 'minutes',
   inStudio: 'At the practice in Bologna',
-  online: 'Online',
   details: {
     'terapia-individuale': {
       who: 'Anyone living through emotional or psychological distress, even without a specific diagnosis.',
@@ -142,13 +137,6 @@ const en: typeof it = {
 const dict = { it: typo(it), en: typo(en) };
 
 export const therapyDetails = (lang: Lang) => dict[lang];
-
-// Che cosa manca, per <Todo what="…">: resta in italiano in entrambe le lingue.
-export const therapyTodo = {
-  length: 'durata di una seduta, in minuti',
-  online: 'sedute online: sì, no o a quali condizioni',
-  fee: 'onorario di una seduta',
-};
 
 // Agenzia delle Entrate, "Tutte le agevolazioni della dichiarazione 2026 -
 // Spese sanitarie" (ultima modifica del file: 26.06.2026). Aperto e letto il

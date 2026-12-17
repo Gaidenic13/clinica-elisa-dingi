@@ -321,7 +321,7 @@ const en: typeof it = {
     sendWhatsapp: 'Send with WhatsApp',
     sendEmail: 'Send by email',
     privacy: 'Privacy',
-    ownApp: 'The message opens in your own app, where you can still change it: it reaches the practice only when you press “Send” there. On WhatsApp it leaves out the area and the therapy you chose: you can add them yourself, or say them in person. The practice works in Italian: if you need another language, ask in your message.',
+    ownApp: 'The message opens in your own app, where you can still change it: it reaches the practice only when you press “Send” there. On WhatsApp it leaves out the area and the therapy you chose: you can add them yourself, or say them in person. Sessions are held in Italian.',
     sent: {
       whatsapp: 'Your message is ready in WhatsApp: press “Send” there to send it.',
       email: 'Your message is ready in your email app: press “Send” there to send it.',
@@ -388,7 +388,7 @@ const en: typeof it = {
       title: 'If you do not feel comfortable',
       text: 'It can take more than one meeting to decide whether it is a good fit, and it is legitimate to change professional. If something is not working for you, you can say so openly: talking about it is part of the work. If you then decide to change, you do not owe an explanation. The Codice Deontologico asks psychologists to respect, as far as possible, your freedom to choose who you see (art. 18).',
     },
-    // Solo nella pagina inglese: la lingua dei colloqui è un dato ancora da fornire.
+    // Solo nella pagina inglese: la frase sulla lingua delle sedute arriva da site.languages.
     language: { title: 'Language of the sessions' },
     notEmergency: 'The practice is not an emergency service.',
     urgentLink: 'Numbers for urgent help',

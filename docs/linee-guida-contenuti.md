@@ -77,8 +77,9 @@ word-for-word translation (see section 7).
   145/2018, art. 1, comma 525) and the psychologists' code of ethics requires truthful, verifiable
   communication.
 - **No invented practice data**: no testimonials, no patient stories (not even anonymised or
-  "composite"), no success rates, no number of patients, no waiting times, no prices, no session
-  length, no online sessions, no languages spoken, no opening hours. None of these is confirmed.
+  "composite"), no success rates, no number of patients, no waiting times, no prices, no opening
+  hours. None of these is confirmed. Session length, online sessions and the language of the
+  sessions are confirmed since 17.12.2026: use only the wording given in section 5.
 - **Guidelines honestly reported.** If official guidelines recommend a specific treatment (for
   example NICE on OCD), say so plainly, even when it is not the approach of this practice.
 - **Medical causes first.** For physical symptoms (chest pain, palpitations, sleep problems) say
@@ -100,7 +101,10 @@ These facts come from the practice's own site. Use them exactly; add none.
 - Approach: psicodinamico. Alongside work on symptoms, a wider work on personal resources.
   For anxiety and panic the practice's own text also names relaxation techniques and a welcoming
   approach ("tecniche di rilassamento e accoglienza").
-- Sessions: in genere settimanali; ogni due settimane per le terapie di coppia.
+- Sessions: in genere settimanali; ogni due settimane per le terapie di coppia. Una seduta dura
+  1 ora. "È possibile effettuare le sedute online ma è preferibile farle in presenza." "Le sedute
+  si svolgeranno in lingua italiana." (The last three facts are the practice's own words of
+  17.12.2026. The fee is not published: the practice had its row removed.)
 - Works with: adults, couples, parents, adolescents. Areas: ansia e panico; umore e personalità;
   fobie e disturbo ossessivo-compulsivo; disturbi alimentari; sessualità e sonno; supporto
   familiare (mediazione e consulenza per coppie e genitori); dipendenze.
@@ -140,7 +144,8 @@ page template.
   the first time (the Albo, the SSN, AUSL, "psicoterapeuta" as a protected title). Keep Italian names
   of laws with a short English gloss.
 - British or neutral international English, plain, same voice.
-- **Never state or imply that sessions are available in English.** This is not confirmed.
+- **Never state or imply that sessions are available in English.** The practice has confirmed that
+  sessions are held in Italian (17.12.2026).
 - Same facts, same sources, same FAQ questions in the same order.
 
 ## 8. Links

@@ -33,7 +33,7 @@ const article = site.blogPublished
 // Una riga compare se il dato c'è, oppure se i segnaposto sono attivi.
 const showDuration = Boolean(site.firstSessionMinutes) || site.showPlaceholders;
 const showCost = Boolean(site.firstSessionFee) || site.showPlaceholders;
-const showLanguage = Boolean(p.language.title) && (Boolean(site.languages) || site.showPlaceholders);
+const showLanguage = Boolean(p.language.title) && Boolean(site.languages[lang]);
 
 const schema = [
   breadcrumbSchema([
@@ -155,7 +155,7 @@ const schema = [
               <div data-reveal>
                 <dt>{p.language.title}</dt>
                 <dd>
-                  <p>{site.languages ? site.languages : <Todo what="lingue in cui riceve" lang={lang} />}</p>
+                  <p>{site.languages[lang]}.</p>
                 </dd>
               </div>
             )

@@ -3,9 +3,8 @@
 //
 // Le cifre (metri, minuti) NON si scrivono qui: arrivano da
 // src/data/studio-map.ts, generato da scripts/build-studio-map.mjs, e sono
-// sempre presentate come stime. I dati che mancano ancora (campanello, piano,
-// autobus, parcheggio, orari) stanno in src/data/site.ts: finché sono vuoti,
-// nella pagina compare [DA COMPLETARE: …].
+// sempre presentate come stime. Gli altri dati dello studio stanno in
+// src/data/site.ts.
 import { typo } from '../lib/typo';
 import { site } from './site';
 import { studioMap, type WalkRoute } from './studio-map';
@@ -30,13 +29,9 @@ export const mapLinks = {
   osm: `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=18/${latitude}/${longitude}`,
 };
 
-/**
- * Il segnaposto è messo sulle coordinate che OpenStreetMap dà al numero
- * civico. Diventa true quando qualcuno ha controllato sul posto che cada
- * davvero sull'ingresso: fino ad allora, accanto alla nota sul segnaposto,
- * compare [DA COMPLETARE: verificare che il segnaposto sia sull'ingresso].
- */
-export const pinChecked = false;
+// Il segnaposto della mappa è messo sulle coordinate che OpenStreetMap dà al
+// numero civico. (La nota che lo diceva nella pagina è stata tolta il
+// 17.12.2026, su richiesta dello studio.)
 
 const it = {
   label: 'Lo studio',
@@ -62,23 +57,14 @@ const it = {
   },
   how: {
     title: 'Come arrivare',
-    entrance: 'Ingresso',
     access: 'Accessibilità',
     walk: 'A piedi',
-    bus: 'Autobus',
-    car: 'Auto',
-    hours: 'Orari',
     fromGate: 'Da Porta Saragozza',
     fromStation: 'Dalla stazione di Bologna Centrale',
     about: 'circa',
     minutes: 'minuti a piedi',
     estimate: 'Stime calcolate su dati OpenStreetMap il',
   },
-  photo: {
-    caption: 'L’ingresso dello studio',
-    alt: `L’ingresso dello studio in ${street}`,
-  },
-  pinNote: 'Il segnaposto indica l’indirizzo così come è registrato su OpenStreetMap.',
   reach: {
     lead: 'Se non trovi l’ingresso, chiamami o scrivimi.',
     phone: 'Telefono',
@@ -113,23 +99,14 @@ const en: typeof it = {
   },
   how: {
     title: 'How to get there',
-    entrance: 'Entrance',
     access: 'Accessibility',
     walk: 'On foot',
-    bus: 'Bus',
-    car: 'By car',
-    hours: 'Hours',
     fromGate: 'From Porta Saragozza',
     fromStation: 'From Bologna Centrale railway station',
     about: 'about',
     minutes: 'minutes on foot',
     estimate: 'Estimates calculated from OpenStreetMap data on',
   },
-  photo: {
-    caption: 'The entrance to the practice',
-    alt: `The entrance to the practice in ${street}`,
-  },
-  pinNote: 'The pin marks the address as it is recorded on OpenStreetMap.',
   reach: {
     lead: 'If you cannot find the entrance, call me or write to me.',
     phone: 'Phone',

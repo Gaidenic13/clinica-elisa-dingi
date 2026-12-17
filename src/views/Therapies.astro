@@ -6,9 +6,8 @@ import Base from '../layouts/Base.astro';
 import InviteBand from '../components/InviteBand.astro';
 import NextSteps from '../components/NextSteps.astro';
 import PageHero from '../components/PageHero.astro';
-import Todo from '../components/Todo.astro';
 import { site } from '../data/site';
-import { taxSourceUrl, therapyDetails, therapyTodo } from '../data/therapy-details';
+import { taxSourceUrl, therapyDetails } from '../data/therapy-details';
 import { getContent } from '../i18n/content';
 import { appointmentHref, articlePath, path, routes, type Lang } from '../i18n';
 import { ui } from '../i18n/ui';
@@ -31,9 +30,10 @@ const u = ui(lang);
 // Lo capiamo insieme nel primo colloquio.").
 const closing = typo({ it: 'Lo capiamo insieme, nel primo colloquio.', en: 'We work it out together, in the first session.' }[lang]);
 
-// Una riga con un dato dello studio si vede se il dato c'è in site.ts, oppure
-// se i segnaposto [DA COMPLETARE: …] sono attivi. Mai un valore inventato.
-const shown = (value: string) => Boolean(value) || site.showPlaceholders;
+// Durata della seduta e sedute online arrivano da src/data/site.ts, con le
+// parole indicate dallo studio il 17.12.2026, e valgono per tutti i percorsi.
+// La riga "Onorario" è stata tolta lo stesso giorno, su sua richiesta: non va
+// rimessa.
 
 // Per ogni percorso, l'articolo che lo approfondisce (se pubblicato).
 const articles = await getArticles(lang);
@@ -119,18 +119,10 @@ const schema = [
                       <dd>{detail.how}</dd>
                     </div>
                   )}
-                  {shown(site.sessionMinutes) && (
-                    <div>
-                      <dt>{d.labels.length}</dt>
-                      <dd>
-                        {site.sessionMinutes ? (
-                          `${site.sessionMinutes} ${d.minutes}`
-                        ) : (
-                          <Todo what={therapyTodo.length} lang={lang} />
-                        )}
-                      </dd>
-                    </div>
-                  )}
+                  <div>
+                    <dt>{d.labels.length}</dt>
+                    <dd>{site.sessionLength[lang]}</dd>
+                  </div>
                   {detail && (
                     <div>
                       <dt>{d.labels.frequency}</dt>
@@ -141,19 +133,9 @@ const schema = [
                     <dt>{d.labels.where}</dt>
                     <dd>
                       {d.inStudio}.
-                      {shown(site.online) && (
-                        <span class="online">
-                          {d.online}: {site.online || <Todo what={therapyTodo.online} lang={lang} />}
-                        </span>
-                      )}
+                      <span class="online">{site.online[lang]}</span>
                     </dd>
                   </div>
-                  {shown(site.fee) && (
-                    <div>
-                      <dt>{d.labels.fee}</dt>
-                      <dd>{site.fee || <Todo what={therapyTodo.fee} lang={lang} />}</dd>
-                    </div>
-                  )}
                 </dl>
               </div>
 

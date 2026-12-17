@@ -3,6 +3,10 @@
 // modo (sito, Google Business Profile, elenchi): è ciò che permette ai motori di
 // ricerca e agli assistenti AI di riconoscere lo studio come un'unica entità.
 
+// Numero di iscrizione all'Albo degli Psicologi dell'Emilia-Romagna, comunicato
+// dallo studio il 17.12.2026. Lo usano `albo` e `alboNumber` qui sotto.
+const ALBO_NUMBER = '2504';
+
 export const site = {
   url: 'https://psicologadingi.com',
   // Dove il sito risponde davvero oggi. Finché il dominio punta ancora al
@@ -36,9 +40,12 @@ export const site = {
     mapHref: 'https://www.openstreetmap.org/search?query=Via%20Valdossola%2020%2C%2040134%20Bologna',
   },
 
-  // DA COMPLETARE con i dati reali: finché restano vuoti non compaiono nel sito.
+  // Ordine professionale e numero di iscrizione: compaiono nel piè di pagina e
+  // nelle note legali (D.Lgs. 70/2003, art. 7). Il nome dell'Ordine è scritto
+  // come sul suo sito (letto il 17.12.2026); la forma va bene nelle due lingue.
+  albo: `Ordine degli Psicologi dell’Emilia-Romagna, n.\u00a0${ALBO_NUMBER}`,
+  // DA COMPLETARE con il dato reale: finché resta vuota non compare nel sito.
   // (Sul vecchio sito Wix c'erano valori di esempio: "n. 12345" e "01234567890".)
-  albo: '', // es. "Ordine degli Psicologi dell'Emilia-Romagna, iscrizione n. ..."
   partitaIva: '',
 
   // Profili ufficiali dello studio su altri siti (Google Business Profile,
@@ -49,28 +56,49 @@ export const site = {
   // ----- Dati ancora da fornire ("Il riparo", dicembre 2026) -----------------
   // Finché una voce è vuota, nel sito compare al suo posto [DA COMPLETARE: …]
   // (solo se showPlaceholders è true). Nessuno di questi dati va inventato.
-  // Nota: hours, fee, online e languages compaiono così come sono scritti anche
-  // nelle pagine inglesi: quando si compilano, aggiungere la versione inglese
-  // (o scriverli in una forma che vada bene nelle due lingue, es. "80 €").
-  // sessionMinutes e firstSessionMinutes: solo il numero.
-  alboNumber: '', // numero di iscrizione all'Albo degli Psicologi dell'Emilia-Romagna
+  // Nota: hours e firstSessionFee compaiono così come sono scritti anche nelle
+  // pagine inglesi: quando si compilano, scriverli in una forma che vada bene
+  // nelle due lingue (es. "80 €") o aggiungere la versione inglese.
+  // firstSessionMinutes: solo il numero.
+  alboNumber: ALBO_NUMBER, // numero di iscrizione all'Albo degli Psicologi dell'Emilia-Romagna
   hours: '', // giorni e orari di ricevimento, es. "lunedì–venerdì, 9–19"
   days: [] as string[], // giorni in cui riceve, es. ['lun', 'mar', 'mer', 'gio', 'ven']
-  sessionMinutes: '', // durata di una seduta, in minuti
+  // Durata di una seduta: lo studio ha indicato un'ora (17.12.2026).
+  sessionLength: { it: '1 ora', en: '1 hour' },
   firstSessionMinutes: '', // durata del primo colloquio, in minuti
-  fee: '', // onorario di una seduta
+  // (L'onorario di una seduta non si pubblica: lo studio ha chiesto di
+  // togliere la riga "Onorario" il 17.12.2026.)
   firstSessionFee: '', // costo del primo colloquio
-  online: '', // "sì" / "no" / condizioni delle sedute online
-  languages: '', // lingue in cui riceve
-  entrance: '', // nome sul campanello, piano, scala, ascensore
-  access: '', // gradini, ascensore, accessibilità dell'ingresso
-  transport: '', // linee bus, fermata, minuti a piedi
-  parking: '', // parcheggio e ZTL
-  entrancePhoto: '', // file in public/images/ con la foto dell'ingresso o del portico
+  // Sedute online: la frase italiana è quella indicata dallo studio il
+  // 17.12.2026, l'inglese ne è la traduzione.
+  online: {
+    it: 'È possibile effettuare le sedute online ma è preferibile farle in presenza.',
+    en: 'Online sessions are possible, but meeting in person is preferable.',
+  },
+  // Lingua delle sedute: la frase italiana è quella indicata dallo studio il
+  // 17.12.2026, l'inglese ne è la traduzione. Senza punto finale: lo aggiunge
+  // la pagina dove la frase sta in un paragrafo.
+  languages: {
+    it: 'Le sedute si svolgeranno in lingua italiana',
+    en: 'Sessions are held in Italian',
+  },
+  // (Nome sul campanello, piano e scala non si pubblicano: lo studio ha chiesto
+  // di togliere la riga "Ingresso" il 17.12.2026.)
+  // Accessibilità: lo studio ha indicato solo che c'è l'ascensore (17.12.2026).
+  // Di gradini o altro non ha detto nulla: non aggiungere dettagli a memoria.
+  access: {
+    it: 'C’è l’ascensore.',
+    en: 'There is a lift.',
+  },
+  // (Autobus, parcheggio e fotografia dell'ingresso non si pubblicano: lo
+  // studio ha chiesto di togliere quelle parti il 17.12.2026.)
 
-  // true: i dati mancanti compaiono come [DA COMPLETARE: …]. Va messo a false
-  // (o i dati vanno compilati) prima di pubblicare sul dominio.
-  showPlaceholders: true,
+  // true: i dati mancanti compaiono come [DA COMPLETARE: …]. Deve essere false
+  // quando il sito risponde sul dominio vero: lì lo vedono i pazienti.
+  // false dal 18.12.2026, in vista del collegamento del dominio. Mancano ancora
+  // (e finché mancano non compaiono): orari, durata e costo del primo
+  // colloquio, partita IVA.
+  showPlaceholders: false,
 
   // Il blog compare nel sito solo quando questo valore è true. Spento il
   // 17.12.2026: gli articoli restano in src/content/blog e tornano online

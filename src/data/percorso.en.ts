@@ -55,9 +55,9 @@ export const esperienza: Tappa[] = typo([
     text: 'Registered in the list of court-appointed experts (Albo dei CTU) of the Court of Bologna from April 2021 to 2024.',
   },
   {
-    when: 'Since 2022',
+    when: '2022 – 2025',
     title: 'Addiction service and mental health centre, Cremona',
-    text: 'Freelance work at the addiction service (Ser.D) since September 2022 and at the mental health centre (CPS) of Cremona since September 2023.',
+    text: 'Freelance work at the addiction service (Ser.D) from September 2022 and at the mental health centre (CPS) of Cremona from September 2023, which ended in 2025.',
   },
   {
     when: 'Since 2022',
@@ -73,10 +73,5 @@ export const esperienza: Tappa[] = typo([
     when: '2025 – 2027',
     title: 'Addiction service, Modena',
     text: 'Work at the addiction service (Ser.D) of the Modena local health authority (Azienda USL di Modena), from May 2025 to May 2027.',
-  },
-  {
-    when: 'Today',
-    title: 'Honorary judge, juvenile section',
-    text: 'At the Court of Appeal of Florence.',
   },
 ]);

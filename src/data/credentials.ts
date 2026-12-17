@@ -5,9 +5,10 @@
 // fonte per formazione e carriera: qui sono solo ordinati per anno e ridotti
 // all'essenziale. Non aggiungere nulla che non sia scritto lì.
 //
-// Ciò che manca (numero di iscrizione all'Albo, lingue, altra formazione) non
-// si inventa: nel sito compare come [DA COMPLETARE: …] finché in site.ts il
-// dato resta vuoto.
+// Ciò che manca non si inventa: nel sito compare come [DA COMPLETARE: …]
+// finché in site.ts il dato resta vuoto. Numero dell'Albo e lingua delle sedute
+// sono arrivati dallo studio il 17.12.2026; la riga "Altra formazione" è stata
+// tolta lo stesso giorno, su sua richiesta.
 
 import { typo } from '../lib/typo';
 import type { Lang } from '../i18n';
@@ -95,11 +96,8 @@ const it = {
     verifyHint: "si apre il sito dell'Ordine degli Psicologi dell'Emilia-Romagna",
   },
   approach: { label: 'Approccio', value: 'Psicodinamico' },
-  // Le lingue arrivano da site.languages.
+  // La frase sulle lingue arriva da site.languages (italiano e inglese).
   languages: { label: 'Lingue' },
-  // Altra formazione: quando la titolare la indica, va scritta qui (value), in
-  // italiano e in inglese. Finché resta vuota compare il segnaposto.
-  other: { label: 'Altra formazione', value: '' },
 };
 
 const en: typeof it = {
@@ -155,7 +153,6 @@ const en: typeof it = {
   },
   approach: { label: 'Approach', value: 'Psychodynamic' },
   languages: { label: 'Languages' },
-  other: { label: 'Other training', value: '' },
 };
 
 const dict = { it: typo(it), en: typo(en) };
@@ -166,12 +163,10 @@ export const credentials = (lang: Lang) => dict[lang];
 // (è una nota per la titolare).
 export const credentialTodo = {
   albo: "numero di iscrizione all'Albo degli Psicologi dell'Emilia-Romagna",
-  languages: 'lingue in cui riceve',
-  other: 'eventuale altra formazione da indicare',
 };
 
 // La ricerca pubblica degli iscritti sul sito dell'Ordine degli Psicologi
 // dell'Emilia-Romagna ("Ricerca iscritte e iscritti"). Indirizzo aperto e
-// verificato il 16.12.2026. Che l'Ordine di iscrizione sia quello
-// dell'Emilia-Romagna va confermato dalla titolare insieme al numero.
+// verificato il 16.12.2026. Il numero di iscrizione è arrivato dallo studio il
+// 17.12.2026, indicato per la frase che nomina l'Albo dell'Emilia-Romagna.
 export const alboRegisterUrl = 'https://www.ordinepsicologier.it/it/albo';
