@@ -127,8 +127,13 @@ const config = {
                 <span class="ar-text" data-ar-text>
                   {area.title}
                 </span>
+                {/* la stessa fotografia che l'area ha nel menu della home, in piccolo */}
                 <span class="ar-swatch" aria-hidden="true">
-                  <Icon name={area.icon} size={18} />
+                  <picture>
+                    <source type="image/avif" srcset={`/images/riparo/aree/${area.id}-480.avif`} />
+                    <source type="image/webp" srcset={`/images/riparo/aree/${area.id}-480.webp`} />
+                    <img src={`/images/riparo/aree/${area.id}.jpg`} alt="" width="80" height="80" loading="lazy" decoding="async" />
+                  </picture>
                 </span>
               </label>
             ))
@@ -138,8 +143,12 @@ const config = {
             <span class="ar-text" data-ar-text>
               {a.topic.unsure.label}
             </span>
-            <span class="ar-swatch ar-swatch--plain" aria-hidden="true">
-              <Icon name="bussola" size={18} />
+            <span class="ar-swatch" aria-hidden="true">
+              <picture>
+                <source type="image/avif" srcset={`/images/riparo/aree/${'non-so-da-dove-cominciare'}-480.avif`} />
+                <source type="image/webp" srcset={`/images/riparo/aree/${'non-so-da-dove-cominciare'}-480.webp`} />
+                <img src={`/images/riparo/aree/${'non-so-da-dove-cominciare'}.jpg`} alt="" width="80" height="80" loading="lazy" decoding="async" />
+              </picture>
             </span>
           </label>
         </div>
@@ -1043,18 +1052,19 @@ const config = {
   /* La bolla dell'area, con la sua tinta (la stessa dell'esploratore in home). */
   .ar-swatch {
     flex: none;
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    overflow: hidden;
     border: 1px solid var(--line-strong);
     border-radius: 50%;
     background: var(--tint);
-    color: var(--ink);
   }
 
-  .ar-swatch--plain {
-    background: transparent;
+  .ar-swatch :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   /* La fascia oraria scelta: il segno in terracotta. */
