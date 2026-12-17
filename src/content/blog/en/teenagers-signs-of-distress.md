@@ -101,7 +101,7 @@ The page states that minors do not need parental consent for an information inte
 
 ## Therapy with adolescents in the studio
 
-[Therapy with adolescents](/en/therapies/#terapia-con-adolescenti) is one of the paths offered by Dott.ssa Elisa Dingi, psychologist and psychotherapist in Bologna. When useful, the path includes moments with the parents. Elisa Dingi was an Honorary Judge (Giudice Onorario) at the Juvenile Court of Bologna (2013-2016) and chaired the Associazione Includendo (2015-2020), which ran projects on school inclusion and on the prevention of bullying and cyberbullying in Bologna schools. You can read about her background on the [about page](/en/about/).
+[Therapy with adolescents](/en/therapies/#terapia-con-adolescenti) is one of the paths offered by Dott.ssa Elisa Dingi, psychologist and psychotherapist in Bologna. When useful, the path includes moments with the parents. Elisa Dingi is an Honorary Judge (Giudice Onorario) at the Juvenile Court of Bologna (from 2013 to 2016 and again since January 2026) and chaired the Associazione Includendo (2015-2020), which ran projects on school inclusion and on the prevention of bullying and cyberbullying in Bologna schools. You can read about her background on the [about page](/en/about/).
 
 ## One step at a time
 

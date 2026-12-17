@@ -1,5 +1,8 @@
 // Formazione ed esperienza (pagina "Mi presento").
-// Tutti i fatti arrivano dal testo del sito precedente, riorganizzati per anno.
+// I fatti arrivano dal testo del sito precedente, riorganizzati per anno, con le
+// correzioni comunicate dallo studio il 17.12.2026 (libera professione, Tribunale
+// dei Minori, CTU, sportello SAP, Ser.D di Modena). Non aggiungere né completare
+// nulla a memoria: ogni data qui è stata indicata dallo studio.
 
 import { typo } from '../lib/typo';
 
@@ -36,12 +39,15 @@ export const esperienza: Tappa[] = typo([
   {
     when: 'Dal 2001',
     title: 'Libera professione',
-    text: 'Nel mio studio privato e presso il Poliambulatorio Cavour di Sasso Marconi (Bologna).',
+    text: 'Nel mio studio privato.',
   },
   {
-    when: '2013 – 2016',
+    // Due periodi nello stesso ufficio. Gli spazi non separabili tengono
+    // insieme "2013 – 2016" e "e dal 2026": nella colonna stretta delle date
+    // l'etichetta va a capo solo tra i due periodi.
+    when: '2013\u00a0–\u00a02016 e\u00a0dal\u00a02026',
     title: 'Giudice Onorario',
-    text: 'Presso il Tribunale dei Minori di Bologna.',
+    text: 'Presso il Tribunale dei Minori di Bologna, dal 2013 al 2016 e di nuovo da gennaio 2026.',
   },
   {
     when: '2015 – 2020',
@@ -54,9 +60,9 @@ export const esperienza: Tappa[] = typo([
     text: 'Presso la Casa Circondariale di Ferrara.',
   },
   {
-    when: 'Dal 2021',
+    when: '2021 – 2024',
     title: 'Consulente Tecnico d’Ufficio (CTU)',
-    text: "Iscritta all'Albo dei CTU del Tribunale di Bologna dall'aprile 2021.",
+    text: "Iscritta all'Albo dei CTU del Tribunale di Bologna dall'aprile 2021 al 2024.",
   },
   {
     when: 'Dal 2022',
@@ -69,9 +75,14 @@ export const esperienza: Tappa[] = typo([
     text: "Collaborazione come libera professionista con l'ENPAP (Ente Nazionale di Previdenza ed Assistenza per gli Psicologi). Il progetto ha offerto a circa 10.000 cittadini con disturbi di ansia e depressione lieve e moderata un percorso psicologico o psicoterapeutico gratuito, secondo un protocollo strutturato con la consulenza scientifica dell'Università di Padova.",
   },
   {
-    when: 'Dal 2023',
+    when: '2023 – 2027',
     title: 'Università di Bologna, sportello SAP',
-    text: 'Collaborazione come libera professionista da maggio 2023.',
+    text: 'Collaborazione come libera professionista da maggio 2023 a gennaio 2027.',
+  },
+  {
+    when: '2025 – 2027',
+    title: 'Ser.D di Modena',
+    text: "Attività presso il Ser.D dell'Azienda USL di Modena, da maggio 2025 a maggio 2027.",
   },
   {
     when: 'Oggi',

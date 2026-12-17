@@ -106,9 +106,13 @@ These facts come from the practice's own site. Use them exactly; add none.
   familiare (mediazione e consulenza per coppie e genitori); dipendenze.
 - Other roles: Esperto della Mediazione Familiare (UNIPEGASO, 2021), iscritta all'elenco dei
   Mediatori della Camera di Mediazione Nazionale; iscritta all'Albo dei CTU del Tribunale di Bologna
-  dal 2021; già Giudice Onorario presso il Tribunale dei Minori di Bologna (2013-2016); Presidente
+  dall'aprile 2021 al 2024 (not any more: never write it in the present tense); Giudice Onorario
+  presso il Tribunale dei Minori di Bologna dal 2013 al 2016 e di nuovo da gennaio 2026; Presidente
   dell'Associazione Includendo (2015-2020), progetti su inclusione scolastica, bullismo e
-  cyberbullismo nelle scuole bolognesi; sportello SAP dell'Università di Bologna dal 2023.
+  cyberbullismo nelle scuole bolognesi; sportello SAP dell'Università di Bologna da maggio 2023 a
+  gennaio 2027; Ser.D dell'Azienda USL di Modena da maggio 2025 a maggio 2027.
+- She no longer works at the Poliambulatorio Cavour in Sasso Marconi: do not mention it as a place
+  where she receives. (This line and the dates above were corrected by the practice on 17.12.2026.)
 - First contact: telefono +39 347 312 6647, WhatsApp, email. Then a first session in the studio.
 
 In the body, mention the practice at most twice, and only where it helps the reader (for example how

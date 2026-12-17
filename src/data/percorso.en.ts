@@ -30,12 +30,14 @@ export const esperienza: Tappa[] = typo([
   {
     when: 'Since 2001',
     title: 'Private practice',
-    text: 'In my own practice and at the Poliambulatorio Cavour in Sasso Marconi (Bologna).',
+    text: 'In my own practice.',
   },
   {
-    when: '2013 – 2016',
+    // Two periods at the same court. The non-breaking spaces keep each period
+    // together, so the label only wraps between the two.
+    when: '2013\u00a0–\u00a02016, since\u00a02026',
     title: 'Honorary judge',
-    text: 'At the Juvenile Court of Bologna (Tribunale dei Minori).',
+    text: 'At the Juvenile Court of Bologna (Tribunale dei Minori), from 2013 to 2016 and again since January 2026.',
   },
   {
     when: '2015 – 2020',
@@ -48,9 +50,9 @@ export const esperienza: Tappa[] = typo([
     text: 'At the Casa Circondariale (prison) of Ferrara.',
   },
   {
-    when: 'Since 2021',
+    when: '2021 – 2024',
     title: 'Court-appointed expert (CTU)',
-    text: 'Registered in the list of court-appointed experts (Albo dei CTU) of the Court of Bologna since April 2021.',
+    text: 'Registered in the list of court-appointed experts (Albo dei CTU) of the Court of Bologna from April 2021 to 2024.',
   },
   {
     when: 'Since 2022',
@@ -63,9 +65,14 @@ export const esperienza: Tappa[] = typo([
     text: 'Freelance collaboration with ENPAP, the national pension and welfare body for psychologists. The project offered about 10,000 citizens with mild to moderate anxiety and depression a free psychological or psychotherapeutic path, following a structured protocol with the scientific advice of the University of Padua.',
   },
   {
-    when: 'Since 2023',
+    when: '2023 – 2027',
     title: 'University of Bologna, SAP desk',
-    text: 'Freelance collaboration with the university’s psychological support service since May 2023.',
+    text: 'Freelance collaboration with the university’s psychological support service from May 2023 to January 2027.',
+  },
+  {
+    when: '2025 – 2027',
+    title: 'Addiction service, Modena',
+    text: 'Work at the addiction service (Ser.D) of the Modena local health authority (Azienda USL di Modena), from May 2025 to May 2027.',
   },
   {
     when: 'Today',

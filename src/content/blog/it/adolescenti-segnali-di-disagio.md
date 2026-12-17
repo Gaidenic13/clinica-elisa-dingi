@@ -101,7 +101,7 @@ La pagina precisa che per un colloquio informativo e per la contraccezione non �
 
 ## Il percorso con gli adolescenti nello studio
 
-La [terapia con adolescenti](/terapie-e-supporto/#terapia-con-adolescenti) è uno dei percorsi offerti dalla dott.ssa Elisa Dingi, psicologa e psicoterapeuta a Bologna. Quando è utile, il percorso comprende anche momenti con i genitori. Elisa Dingi è stata Giudice Onorario presso il Tribunale dei Minori di Bologna (2013-2016) e ha presieduto l'Associazione Includendo (2015-2020), che ha realizzato progetti su inclusione scolastica, bullismo e cyberbullismo nelle scuole bolognesi: puoi conoscere il suo percorso in [chi sono](/mi-presento/).
+La [terapia con adolescenti](/terapie-e-supporto/#terapia-con-adolescenti) è uno dei percorsi offerti dalla dott.ssa Elisa Dingi, psicologa e psicoterapeuta a Bologna. Quando è utile, il percorso comprende anche momenti con i genitori. Elisa Dingi è Giudice Onorario presso il Tribunale dei Minori di Bologna (dal 2013 al 2016 e di nuovo da gennaio 2026) e ha presieduto l'Associazione Includendo (2015-2020), che ha realizzato progetti su inclusione scolastica, bullismo e cyberbullismo nelle scuole bolognesi: puoi conoscere il suo percorso in [chi sono](/mi-presento/).
 
 ## Un passo alla volta
 
