@@ -47,7 +47,7 @@ const info = [
         {site.address.street}<br />
         {site.address.postalCode} {site.address.city}, {t.footer.country}
       </address>
-      <p><a href={site.address.mapHref} rel="noopener">{t.footer.map}</a></p>
+      <p><a href={`${path('contact', lang)}#studio`}>{t.footer.map}</a></p>
       <ul class="contacts">
         <li><a href={site.phoneHref}>{site.phone}</a></li>
         <li><a href={site.whatsappHref} rel="noopener">WhatsApp</a></li>
@@ -80,7 +80,7 @@ const info = [
 
 <style>
   .site-footer {
-    background: var(--dark);
+    background: var(--evening);
     color: rgb(246 240 228 / 0.84);
     padding-block: clamp(3rem, 6vw, 4.5rem) 2rem;
     font-size: 0.97rem;
@@ -138,7 +138,21 @@ const info = [
     padding: 0;
     list-style: none;
     display: grid;
-    gap: 0.45rem;
+    gap: 0.5rem;
+  }
+
+  /* Al tocco ogni voce è un bersaglio comodo (44px); con il mouse l'elenco resta compatto. */
+  @media (pointer: coarse), (max-width: 760px) {
+    ul {
+      gap: 0;
+    }
+
+    li a,
+    address + p a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+    }
   }
 
   a {

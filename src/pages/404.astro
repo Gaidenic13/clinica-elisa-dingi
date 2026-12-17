@@ -1,6 +1,8 @@
 ---
-// Pagina non trovata: non un vicolo cieco, ma un indice delle pagine principali.
+// Pagina non trovata: non un vicolo cieco, ma un indice delle pagine principali
+// (è lui il "continua da qui" di questa pagina).
 import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
 import { categories } from '../data/categories';
 import { site } from '../data/site';
 import { getContent } from '../i18n/content';
@@ -20,7 +22,7 @@ const pages = [
         { href: path('blog', 'it'), label: t.nav.blog, text: m.next.blog.text },
         ...categories.map((category) => ({
           href: categoryPath(category.slug.it, 'it'),
-          label: category.name.it,
+          label: `${t.nav.blog}: ${category.name.it}`,
           text: category.description.it,
         })),
       ]
@@ -31,22 +33,21 @@ const pages = [
 ---
 
 <Base lang="it" title={`${n.title} | Dott.ssa Elisa Dingi`} description={n.lead} noindex>
-  <section class="page-hero page-hero--branch lost">
-    <div class="wrap">
-      <p class="label">{n.label}</p>
-      <h1>{n.h1}</h1>
-      <p class="lead">{n.lead}</p>
-      <div class="btn-row">
-        <a class="btn btn--primary" href={path('home', 'it')}>{n.home}</a>
-        <a class="btn btn--outline" href={path('contact', 'it')}>{n.contact}</a>
-      </div>
+  <PageHero lang="it" label={n.label} title={n.h1} lead={n.lead} plain>
+    <div slot="actions" class="btn-row">
+      <a class="btn btn--primary" href={path('home', 'it')}>{n.home}</a>
+      <a class="btn btn--outline" href={path('contact', 'it')}>{n.contact}</a>
     </div>
-  </section>
+    <p lang="en">
+      {m.notFound.english}
+      <a href={path('home', 'en')} hreflang="en">{m.notFound.englishLink}</a>
+    </p>
+  </PageHero>
 
-  <section class="section section--ruled" aria-labelledby="pagine-title">
+  <section class="section" aria-labelledby="pagine-title">
     <div class="wrap cols">
-      <h2 id="pagine-title">{m.notFound.pagesTitle}</h2>
-      <div>
+      <h2 id="pagine-title" data-reveal>{m.notFound.pagesTitle}</h2>
+      <div data-reveal style="--i:1">
         <ul class="ruled pages">
           {
             pages.map((page) => (
@@ -54,58 +55,76 @@ const pages = [
                 <a href={page.href}>
                   <span class="page-name">{page.label}</span>
                   <span class="page-text">{page.text}</span>
+                  <svg class="page-arrow" viewBox="0 0 12 10" width="12" height="10" aria-hidden="true">
+                    <path d="M0 5h11M7 1l4 4-4 4" />
+                  </svg>
                 </a>
               </li>
             ))
           }
         </ul>
-        <p class="english" lang="en">
-          {m.notFound.english}
-          <a href={path('home', 'en')} hreflang="en">{m.notFound.englishLink}</a>
-        </p>
       </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .btn-row {
-    margin-top: 2rem;
-  }
-
+  /* L'elenco delle pagine: come l'elenco dei percorsi nella home. */
   .pages a {
     display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-    gap: 0.25rem 2rem;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) auto;
+    gap: 0.5rem 2rem;
     align-items: baseline;
-    padding-block: 1rem;
+    padding-block: 1.3rem;
     color: var(--ink);
     text-decoration: none;
   }
 
   .page-name {
     font-family: var(--font-display);
-    font-size: clamp(1.25rem, 1.8vw, 1.45rem);
-    line-height: 1.2;
+    font-size: clamp(1.35rem, 2vw, 1.6rem);
+    line-height: 1.15;
     transition: color var(--fast) var(--ease);
+  }
+
+  .page-text {
+    color: var(--ink-soft);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .page-arrow {
+    align-self: center;
+    fill: none;
+    stroke: var(--ink-soft);
+    stroke-width: 1.2;
+    transition:
+      translate var(--fast) var(--ease),
+      stroke var(--fast) var(--ease);
   }
 
   .pages a:hover .page-name {
     color: var(--green);
   }
 
-  .page-text {
-    color: var(--ink-soft);
+  .pages a:hover .page-arrow {
+    translate: 4px 0;
+    stroke: var(--green);
   }
 
-  .english {
-    margin-top: 2rem;
-    color: var(--ink-soft);
-  }
-
-  @media (max-width: 700px) {
+  @media (max-width: 860px) {
     .pages a {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .page-text {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .page-arrow {
+      grid-column: 2;
+      grid-row: 1;
     }
   }
 </style>

@@ -1,0 +1,332 @@
+---
+// Lo studio: l'indirizzo scritto per esteso, la mappa disegnata dal sito e
+// "Come arrivare". Ogni dato che manca ancora (campanello, piano, autobus,
+// parcheggio, orari, fotografia dell'ingresso) compare come [DA COMPLETARE: …]
+// finché non viene scritto in src/data/site.ts: niente è inventato.
+// Le distanze a piedi sono calcolate (scripts/build-studio-map.mjs) e
+// presentate come stime, con la data del calcolo.
+//
+// La sezione ha id="studio": è lì che porta il tasto "Studio" della barra
+// del telefono (…/contatti/#studio).
+import MapCard from './MapCard.astro';
+import Todo from './Todo.astro';
+import { site } from '../data/site';
+import { pinChecked, studio, walkDistance, walkMinutes, walks } from '../data/studio';
+import { formatDate, path, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  id?: string;
+  /** Livello del titolo della sezione (2 nella pagina Contatti e nella home). */
+  level?: 2 | 3;
+  /** Versione breve per la home: titolo, indirizzo, mappa e collegamenti. */
+  compact?: boolean;
+}
+
+const { lang, id = 'studio', level = 2, compact = false } = Astro.props;
+const s = studio(lang);
+const u = ui(lang);
+const Title = `h${level}`;
+const Sub = `h${level + 1}`;
+
+// Una riga compare se il dato c'è, oppure se i segnaposto sono accesi.
+const show = (value: string) => Boolean(value) || site.showPlaceholders;
+
+const walkLine = (route: NonNullable<typeof walks.gate>) =>
+  `${s.how.about} ${walkDistance(route.distanceM, lang)}` +
+  (route.durationS ? `, ${s.how.about} ${walkMinutes(route.durationS)} ${s.how.minutes}` : '');
+const walkDate = walks.gate?.date ?? walks.station?.date;
+---
+
+<section class="section section--ruled studio" id={id} aria-labelledby={`${id}-title`}>
+  <div class="wrap cols">
+    <div class="head">
+      <p class="label" data-reveal>{s.label}</p>
+      <Title id={`${id}-title`} data-reveal style="--i:1">{s.title}</Title>
+      <p class="lead address" data-reveal style="--i:2">{s.address}</p>
+    </div>
+
+    <div class="body">
+      <div data-reveal style="--i:1">
+        <MapCard lang={lang} compact={compact} address={false} id={`${id}-mappa`} />
+      </div>
+
+      {
+        compact ? (
+          <a class="arrow-link more" href={`${path('contact', lang)}#${id}`} data-reveal>
+            {s.more}
+          </a>
+        ) : (
+          <Fragment>
+            <div class="how" data-reveal>
+              <Sub class="how-title">{s.how.title}</Sub>
+              <dl class="ruled rows">
+                {show(site.entrance) && (
+                  <div>
+                    <dt>{s.how.entrance}</dt>
+                    <dd>{site.entrance || <Todo what="nome sul campanello, piano, scala, ascensore" lang={lang} />}</dd>
+                  </div>
+                )}
+                {show(site.access) && (
+                  <div>
+                    <dt>{s.how.access}</dt>
+                    <dd>{site.access || <Todo what="gradini, ascensore, accessibilità dell'ingresso" lang={lang} />}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>{s.how.walk}</dt>
+                  <dd>
+                    <ul class="walks">
+                      <li class="figure">
+                        {walks.gate ? `${s.how.fromGate}: ${walkLine(walks.gate)}.` : `${s.how.fromGate}: `}
+                        {!walks.gate && <Todo what="distanza e minuti a piedi da Porta Saragozza" lang={lang} />}
+                        {walks.gate && !walks.gate.durationS && <Todo what="minuti a piedi da Porta Saragozza" lang={lang} />}
+                      </li>
+                      <li class="figure">
+                        {walks.station ? `${s.how.fromStation}: ${walkLine(walks.station)}.` : `${s.how.fromStation}: `}
+                        {!walks.station && (
+                          <Todo what="distanza e minuti a piedi dalla stazione di Bologna Centrale" lang={lang} />
+                        )}
+                      </li>
+                    </ul>
+                    {walkDate && (
+                      <p class="note">
+                        {s.how.estimate} {formatDate(new Date(walkDate), lang)}.
+                      </p>
+                    )}
+                  </dd>
+                </div>
+                {show(site.transport) && (
+                  <div>
+                    <dt>{s.how.bus}</dt>
+                    <dd>{site.transport || <Todo what="linee bus, fermata, minuti a piedi" lang={lang} />}</dd>
+                  </div>
+                )}
+                {show(site.parking) && (
+                  <div>
+                    <dt>{s.how.car}</dt>
+                    <dd>{site.parking || <Todo what="parcheggio e ZTL" lang={lang} />}</dd>
+                  </div>
+                )}
+                {show(site.hours) && (
+                  <div>
+                    <dt>{s.how.hours}</dt>
+                    <dd>{site.hours || <Todo what="giorni e orari di ricevimento" lang={lang} />}</dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+
+            <div class="aside" data-reveal>
+              {show(site.entrancePhoto) && (
+                <figure class="entrance">
+                  {site.entrancePhoto ? (
+                    <span class="arch photo">
+                      <img src={`/images/${site.entrancePhoto}`} alt={s.photo.alt} loading="lazy" decoding="async" />
+                    </span>
+                  ) : (
+                    <div class="photo photo--empty">
+                      <Todo what="fotografia reale dell'ingresso o del portico" lang={lang} />
+                    </div>
+                  )}
+                  <figcaption>{s.photo.caption}</figcaption>
+                </figure>
+              )}
+
+              <div class="reach">
+                <p class="pin-note">
+                  {s.pinNote} {!pinChecked && <Todo what="verificare che il segnaposto sia sull'ingresso" lang={lang} />}
+                </p>
+
+                <p class="reach-lead">{s.reach.lead}</p>
+                <dl class="ruled rows rows--reach">
+                  <div>
+                    <dt>{s.reach.phone}</dt>
+                    <dd>
+                      <a href={site.phoneHref}>{site.phone}</a>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{s.reach.whatsapp}</dt>
+                    <dd>
+                      <a href={site.whatsappHref} rel="noopener">
+                        {s.reach.whatsappText}
+                      </a>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{s.reach.email}</dt>
+                    <dd>
+                      <a href={`mailto:${site.email}`}>{site.email}</a>
+                    </dd>
+                  </div>
+                </dl>
+                <p class="note emergency">{u.emergency}</p>
+              </div>
+            </div>
+          </Fragment>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Chi arriva dal tasto "Studio" della barra del telefono (…#studio) deve
+     trovare il titolo poco sotto l'intestazione fissa, alta 4,5rem. La pagina
+     si ferma già 5,5rem sotto il bordo (scroll-padding-top di html, in
+     global.css) e la sezione ha il suo spazio in alto: qui si toglie la
+     differenza, così il titolo arriva 3rem sotto l'intestazione e la mappa
+     entra subito nello schermo. Dove il valore negativo non è accettato resta
+     la fermata normale, con il titolo più in basso. */
+  .studio {
+    scroll-margin-top: calc(2rem - var(--section));
+  }
+
+  .head .lead {
+    margin-top: 1.1rem;
+    max-width: 24rem;
+  }
+
+  /* Titolo, mappa ed elenchi entrano con il resto della pagina (data-reveal).
+     Lo stato di partenza si prende senza passaggi, così chi arriva dritto a
+     questa sezione (…#studio) non la vede sbiadire e tornare. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.reveal-ready:not(.motion-off)) .studio [data-reveal]:not(.is-in) {
+      transition: none;
+    }
+  }
+
+  .more {
+    margin-top: 0.5rem;
+  }
+
+  .how {
+    margin-top: clamp(2.25rem, 4.5vw, 3.25rem);
+  }
+
+  .rows {
+    margin-top: 1.25rem;
+  }
+
+  .rows > div {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+    padding-block: 0.9rem;
+  }
+
+  .rows dt {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .rows dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .rows dd a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-block: -0.6rem;
+  }
+
+  .walks {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .walks li + li {
+    margin-top: 0.35rem;
+  }
+
+  .note {
+    margin-top: 0.5rem;
+    color: var(--ink-soft);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  /* La fotografia dell'ingresso e, accanto, come farsi aiutare. */
+  .aside {
+    display: grid;
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 2.75rem);
+    align-items: start;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .aside > :only-child {
+    grid-column: 1 / -1;
+  }
+
+  .entrance {
+    margin: 0;
+  }
+
+  .photo {
+    aspect-ratio: 4 / 5;
+    width: 100%;
+  }
+
+  /* Il posto della fotografia, sotto un arco del portico: vuoto finché non c'è quella vera. */
+  .photo--empty {
+    display: grid;
+    place-items: center;
+    padding: 2.25rem 0.9rem 1rem;
+    border: 1px dashed var(--line-control);
+    border-radius: var(--arch);
+    text-align: center;
+  }
+
+  .entrance figcaption {
+    margin-top: 0.6rem;
+    color: var(--ink-soft);
+    font-size: 0.88rem;
+  }
+
+  .pin-note {
+    color: var(--ink-soft);
+    font-size: 0.97rem;
+    line-height: 1.5;
+  }
+
+  .reach-lead {
+    margin-top: 1.4rem;
+  }
+
+  .rows--reach {
+    margin-top: 0.9rem;
+  }
+
+  .rows--reach > div {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+  }
+
+  .emergency {
+    margin-top: 0.9rem;
+  }
+
+  @media (max-width: 560px) {
+    .rows > div,
+    .rows--reach > div {
+      grid-template-columns: 1fr;
+    }
+
+    .aside {
+      grid-template-columns: 1fr;
+    }
+
+    .entrance {
+      max-width: 13rem;
+    }
+  }
+</style>

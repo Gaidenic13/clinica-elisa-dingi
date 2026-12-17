@@ -1,19 +1,31 @@
 ---
+// "Mi presento": chi è la dottoressa, i titoli (linea del tempo), l'esperienza
+// professionale anno per anno e, in fondo al testo, l'invito al primo colloquio.
 import Base from '../layouts/Base.astro';
-import Contact from '../components/Contact.astro';
+import CredentialTimeline from '../components/CredentialTimeline.astro';
+import InviteBand from '../components/InviteBand.astro';
 import NextSteps from '../components/NextSteps.astro';
+import PageHero from '../components/PageHero.astro';
 import Portrait from '../components/Portrait.astro';
 import { getContent } from '../i18n/content';
 import { path, routes, type Lang } from '../i18n';
 import { breadcrumbSchema } from '../lib/seo';
+import { typo } from '../lib/typo';
 
 interface Props {
   lang: Lang;
 }
 
 const { lang } = Astro.props;
-const { t, formazione, esperienza } = getContent(lang);
+const { t, esperienza } = getContent(lang);
 const a = t.about;
+
+// La frase "in voce" che introduce l'invito finale. Non è un testo nuovo: è
+// l'ultima frase dell'apertura della home (home.lead in src/i18n).
+const voice = typo({
+  it: 'Insieme, esploreremo il tuo percorso personale con empatia e professionalità.',
+  en: 'Together we will explore your personal path with empathy and professionalism.',
+})[lang];
 
 const schema = [
   breadcrumbSchema([
@@ -24,49 +36,25 @@ const schema = [
 ---
 
 <Base lang={lang} title={a.title} description={a.description} alternates={routes.about} schema={schema}>
-  <section class="page-hero">
-    <div class="wrap intro">
-      <div>
-        <p class="label">{a.label}</p>
-        <h1>{a.h1}</h1>
-        <p class="lead">{a.lead}</p>
-      </div>
-      <div class="intro-photo">
-        <Portrait lang={lang} eager ratio="1 / 1" />
-      </div>
-    </div>
-  </section>
+  <!-- L'apertura, con il ritratto vero sotto l'arco: è la prima cosa che si carica. -->
+  <PageHero lang={lang} label={a.label} title={a.h1} lead={a.lead} caption={t.portrait.caption}>
+    <Portrait slot="media" lang={lang} eager ratio="4 / 5" caption={false} />
+  </PageHero>
 
-  <section class="section section--ruled" aria-labelledby="formazione-title">
-    <div class="wrap cols">
-      <h2 id="formazione-title">{a.educationTitle}</h2>
-      <dl class="ruled rows">
-        {
-          formazione.map((item) => (
-            <div>
-              <dt>{item.when}</dt>
-              <dd>
-                <strong>{item.title}</strong>
-                <span>{item.text}</span>
-              </dd>
-            </div>
-          ))
-        }
-      </dl>
-    </div>
-  </section>
+  <!-- I titoli formali, per primi: laurea, specializzazione, mediazione, Albo. -->
+  <CredentialTimeline lang={lang} id="formazione" />
 
-  <section class="section section--ruled" aria-labelledby="esperienza-title">
+  <section class="section" aria-labelledby="esperienza-title">
     <div class="wrap cols">
       <div class="sticky">
-        <h2 id="esperienza-title">{a.experienceTitle}</h2>
-        <p class="side-note">{a.experienceNote}</p>
+        <h2 id="esperienza-title" data-reveal>{a.experienceTitle}</h2>
+        <p class="side-note" data-reveal style="--i:1">{a.experienceNote}</p>
       </div>
       <dl class="ruled rows">
         {
-          esperienza.map((item) => (
-            <div>
-              <dt>{item.when}</dt>
+          esperienza.map((item, index) => (
+            <div data-reveal style={`--i:${index % 3}`}>
+              <dt class="figure">{item.when}</dt>
               <dd>
                 <strong>{item.title}</strong>
                 <span>{item.text}</span>
@@ -78,23 +66,14 @@ const schema = [
     </div>
   </section>
 
-  <NextSteps lang={lang} steps={['therapies', 'blog', 'explorer']} />
+  <!-- Il testo finisce con un invito: il primo colloquio, oppure una telefonata. -->
+  <InviteBand lang={lang} voice={voice} />
 
-  <Contact lang={lang} />
+  <NextSteps lang={lang} steps={['therapies', 'blog', 'explorer', 'contact']} deep />
 </Base>
 
 <style>
-  .intro {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-    gap: clamp(2rem, 6vw, 5rem);
-    align-items: center;
-  }
-
-  .intro-photo {
-    width: min(100%, 22rem);
-    justify-self: end;
-  }
+  /* ---------- Esperienza ---------- */
 
   .sticky {
     position: sticky;
@@ -111,7 +90,7 @@ const schema = [
     display: grid;
     grid-template-columns: 8.5rem 1fr;
     gap: 1.25rem;
-    padding-block: 1.3rem;
+    padding-block: 1.35rem;
     align-items: baseline;
   }
 
@@ -126,34 +105,31 @@ const schema = [
 
   .rows dd {
     display: grid;
-    gap: 0.35rem;
+    gap: 0.45rem;
     margin: 0;
   }
 
+  /* il titolo di una riga: la misura di h3, come in tutti gli elenchi */
   .rows strong {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(1.3rem, 2vw, 1.5rem);
-    line-height: 1.2;
+    font-size: clamp(1.35rem, 2vw, 1.6rem);
+    line-height: 1.18;
+    letter-spacing: -0.008em;
   }
 
   .rows span {
-    max-width: 38rem;
+    max-width: 40rem;
     color: var(--ink-soft);
   }
 
+  /* ---------- Invito ---------- */
+
   @media (max-width: 860px) {
-    .intro {
-      grid-template-columns: 1fr;
-    }
-
-    .intro-photo {
-      justify-self: start;
-    }
-
     .sticky {
       position: static;
     }
+
   }
 
   @media (max-width: 520px) {

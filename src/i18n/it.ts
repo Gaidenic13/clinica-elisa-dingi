@@ -49,7 +49,6 @@ export const it = typo({
     note: 'Esperta da più di 25 anni',
     quoteLabel: 'Citazione',
     quote: "Anche nell'ultimo istante della nostra vita abbiamo la possibilità di cambiare il nostro destino.",
-    quoteCredit: 'Foto: Jonny Gios / Unsplash',
 
     explorerTitle: 'Da dove vuoi cominciare?',
 
@@ -136,12 +135,19 @@ export const it = typo({
     rootTitle: 'Tutte le aree',
     rootIntro: 'Non c’è un punto giusto da cui partire.',
     rootText:
-      'Entra nella bolla che senti più vicina e avvicinati un passo alla volta. Puoi tornare indietro quando vuoi.',
+      'Scegli l’area che senti più vicina e avvicinati un passo alla volta. Puoi tornare indietro quando vuoi.',
+    // Accanto al menu: l'etichetta, la piccola legenda (i numeri arrivano dai dati) e la nota sulle immagini.
+    rootLabel: 'Aree di intervento',
+    rootCount: 'punti di partenza',
+    rootSteps: 'passi per ogni area',
+    rootEsc: 'per tornare indietro',
+    rootPictures: 'Immagini illustrative',
     crumbsLabel: 'Dove ti trovi',
     stepsNav: 'I tre passi',
     deeper: 'Approfondisci',
     steps: ['Come può farsi sentire', 'Come lavoriamo insieme', 'Il primo passo'],
     signalsNote: 'Ogni persona è diversa: non serve riconoscersi in tutto, né avere una diagnosi.',
+    medicalNote: 'Se ci sono sintomi fisici, parlane anche con il tuo medico: è importante escludere prima una causa organica.',
     pathsLink: 'Scopri i percorsi di terapia',
     next: 'Continua:',
     call: 'Chiama ora',
@@ -178,7 +184,7 @@ export const it = typo({
   },
 
   about: {
-    title: 'Dott.ssa Elisa Dingi: formazione ed esperienza | Psicologa a Bologna',
+    title: 'Dott.ssa Elisa Dingi, psicologa a Bologna: formazione ed esperienza',
     description:
       "Chi è la Dott.ssa Elisa Dingi, psicologa e psicoterapeuta a Bologna: laurea all'Università di Bologna, specializzazione in psicoterapia, in studio dal 2001.",
     label: 'Mi presento',
@@ -197,9 +203,6 @@ export const it = typo({
     h1: 'I percorsi che propongo',
     lead: 'Ogni persona, ogni coppia e ogni famiglia arriva con una domanda diversa. Se non sai quale sia il tuo percorso, lo capiamo insieme nel primo colloquio.',
     jumpLabel: 'Percorsi in questa pagina',
-    talk: 'Parliamone',
-    photoAlt: 'Colline nella nebbia del mattino, con un campanile che spunta tra gli alberi.',
-    photoCredit: 'Foto: Nikola Tomašić / Unsplash',
     readMore: 'Approfondisci',
   },
 
@@ -208,10 +211,10 @@ export const it = typo({
     description:
       'Articoli chiari e con le fonti su ansia, attacchi di panico, terapia di coppia, adolescenti, mediazione familiare e su come scegliere uno psicologo a Bologna.',
     label: 'Articoli',
-    h1: 'Domande frequenti, risposte chiare',
-    lead: 'Che cosa mi sta succedendo, quando chiedere aiuto, a chi rivolgersi. Ogni articolo risponde a una domanda, indica le fonti e dice quando è stato verificato.',
+    h1: 'Risposte chiare, una domanda alla volta',
+    lead: 'Che cosa mi sta succedendo, quando chiedere aiuto, a chi rivolgersi. Ogni articolo risponde a una domanda, indica le fonti e la data in cui sono state controllate.',
     breadcrumbHome: 'Home',
-    verified: 'Verificato il',
+    verified: 'Fonti controllate il',
     minutes: 'min di lettura',
     summaryTitle: 'In breve',
     tocTitle: 'In questo articolo',
@@ -235,11 +238,11 @@ export const it = typo({
   },
 
   privacy: {
-    title: 'Privacy e cookie | Dott.ssa Elisa Dingi',
-    description: 'Informativa sulla privacy e sui cookie del sito della Dott.ssa Elisa Dingi.',
+    title: 'Privacy | Dott.ssa Elisa Dingi',
+    description: 'Informativa sulla privacy del sito della Dott.ssa Elisa Dingi, psicologa e psicoterapeuta a Bologna.',
     label: 'Informativa',
-    h1: 'Privacy e cookie',
-    lead: 'In breve: questo sito non usa cookie di profilazione, non fa statistiche sui visitatori e non conserva i messaggi che scrivi.',
+    h1: 'Privacy',
+    lead: 'In breve: questo sito non installa cookie, non fa statistiche sui visitatori e non conserva i messaggi che scrivi.',
     sections: [
       {
         id: 'titolare',
@@ -254,6 +257,7 @@ export const it = typo({
         html: [
           '<strong>Navigazione.</strong> Per visitare il sito non è richiesto alcun dato personale. Come per ogni sito web, il fornitore del servizio di hosting può registrare per breve tempo alcuni dati tecnici (per esempio indirizzo IP, data e ora della richiesta) al solo scopo di garantire il funzionamento e la sicurezza del servizio.',
           '<strong>Contatti.</strong> Il modulo «Scrivimi due righe» non invia nulla a questo sito: prepara il messaggio e lo apre nella tua applicazione di posta elettronica, da cui decidi tu se inviarlo. Se scegli di scrivere, telefonare o usare WhatsApp, i dati che comunichi (nome, recapiti, contenuto del messaggio) sono utilizzati esclusivamente per risponderti e per concordare un eventuale appuntamento.',
+          '<strong>Richiesta di primo colloquio.</strong> Funziona allo stesso modo: le risposte che scegli restano nel tuo browser, compongono un messaggio e lo aprono in WhatsApp o nella tua applicazione di posta. Il sito non le salva e non le riceve: decidi tu se inviare il messaggio.',
           'Ti invito a non inserire nel primo messaggio informazioni molto personali o dettagli sulla tua salute: ne parleremo, se vorrai, direttamente e in modo riservato.',
         ],
       },
@@ -261,8 +265,7 @@ export const it = typo({
         id: 'cookie',
         title: 'Cookie',
         html: [
-          'Questo sito non utilizza cookie di profilazione né strumenti di analisi delle visite. I caratteri tipografici e le immagini sono ospitati sul sito stesso, senza richieste a servizi esterni.',
-          'I collegamenti a WhatsApp e alla mappa (OpenStreetMap) aprono servizi di terze parti, che applicano le proprie informative sulla privacy.',
+          'Questo sito non installa cookie di alcun tipo e non usa strumenti di analisi delle visite. I dettagli sono nella pagina <a href="/cookie/">Cookie</a>.',
         ],
       },
       {

@@ -1,9 +1,12 @@
 ---
 // Una pagina informativa (privacy, cookie, note legali, accessibilità, aiuto
-// urgente): indice a sinistra, testo a destra, gli altri documenti e i
-// prossimi passi in fondo.
+// urgente): l'apertura senza immagine, poi indice a sinistra e testo a
+// destra, gli altri documenti e i prossimi passi in fondo.
+// Il testo di queste pagine è lì dal primo istante: nessuna entrata lo
+// nasconde (chi cerca un numero per un aiuto urgente non deve aspettare).
 import Base from '../layouts/Base.astro';
 import NextSteps from '../components/NextSteps.astro';
+import PageHero from '../components/PageHero.astro';
 import { DOCS_UPDATED, type Doc } from '../data/legal';
 import { formatDate, path, routes, type Lang, type RouteKey } from '../i18n';
 import { more } from '../i18n/more';
@@ -26,18 +29,16 @@ const others = [
   { route: 'accessibility' as RouteKey, label: f.accessibility },
   { route: 'urgent' as RouteKey, label: f.urgent },
 ].filter((item) => item.route !== route);
-
 ---
 
 <Base lang={lang} title={doc.title} description={doc.description} alternates={routes[route]}>
-  <section class:list={['page-hero', 'head', !urgent && 'page-hero--branch page-hero--b']}>
-    <div class="wrap">
-      <p class="label">{doc.label}</p>
-      <h1>{doc.h1}</h1>
-      <p class="lead">{doc.lead}</p>
+  <!-- L'apertura: nell'aiuto urgente i numeri da chiamare sono le azioni;
+       sotto il filetto, la data dell'ultimo aggiornamento. -->
+  <PageHero lang={lang} label={doc.label} title={doc.h1} lead={doc.lead} plain>
+    <Fragment slot="actions">
       {
         doc.actions && (
-          <div class="btn-row actions">
+          <div class="btn-row">
             {doc.actions.map((action, index) => (
               <a class:list={['btn', index === 0 ? 'btn--primary' : 'btn--outline']} href={action.href}>
                 {action.label}
@@ -46,55 +47,57 @@ const others = [
           </div>
         )
       }
-      <p class="updated">
-        {f.updated}
-        <time datetime={DOCS_UPDATED.toISOString().slice(0, 10)}>{formatDate(DOCS_UPDATED, lang)}</time>
-      </p>
-    </div>
-  </section>
+    </Fragment>
+    <p>
+      {f.updated}
+      <time datetime={DOCS_UPDATED.toISOString().slice(0, 10)}>{formatDate(DOCS_UPDATED, lang)}</time>
+    </p>
+  </PageHero>
 
-  <div class:list={['wrap', 'layout', urgent && 'layout--urgent']}>
-    <aside class="side">
-      <nav aria-labelledby="indice-title">
-        <p class="label" id="indice-title">{f.onThisPage}</p>
-        <ol>
-          {
-            doc.sections.map((section) => (
-              <li>
-                <a href={`#${section.id}`}>{section.title}</a>
-              </li>
-            ))
-          }
-        </ol>
-      </nav>
-    </aside>
+  <div class="section">
+    <div class:list={['wrap', 'cols', urgent && 'cols--urgent']}>
+      <aside class="side">
+        <nav aria-labelledby="indice-title">
+          <p class="label" id="indice-title">{f.onThisPage}</p>
+          <ol class="ruled">
+            {
+              doc.sections.map((section) => (
+                <li>
+                  <a href={`#${section.id}`}>{section.title}</a>
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+      </aside>
 
-    <div class:list={['main', urgent && 'main--urgent']}>
-      {
-        doc.sections.map((section) => (
-          <section id={section.id} aria-labelledby={`${section.id}-title`}>
-            <h2 id={`${section.id}-title`}>{section.title}</h2>
-            {section.html.map((paragraph) => (
-              <p set:html={paragraph} />
-            ))}
-          </section>
-        ))
-      }
+      <div class:list={['main', urgent && 'main--urgent']}>
+        {
+          doc.sections.map((section) => (
+            <section id={section.id} aria-labelledby={`${section.id}-title`}>
+              <h2 id={`${section.id}-title`}>{section.title}</h2>
+              {section.html.map((paragraph) => (
+                <p set:html={paragraph} />
+              ))}
+            </section>
+          ))
+        }
 
-      <nav class="others" aria-labelledby="altri-documenti-title">
-        <p class="label" id="altri-documenti-title">{f.readAlso}</p>
-        <ul>
-          {
-            others.map((item) => (
-              <li>
-                <a class="arrow-link" href={path(item.route, lang)}>
-                  {item.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
+        <nav class="others" aria-labelledby="altri-documenti-title" data-reveal>
+          <p class="label" id="altri-documenti-title">{f.readAlso}</p>
+          <ul>
+            {
+              others.map((item) => (
+                <li>
+                  <a class="arrow-link" href={path(item.route, lang)}>
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
     </div>
   </div>
 
@@ -102,48 +105,11 @@ const others = [
 </Base>
 
 <style>
-  .head {
-    padding-bottom: clamp(1.75rem, 4vw, 2.75rem);
-    border-bottom: 1px solid var(--line);
-  }
-
-  .actions {
-    margin-top: 1.75rem;
-  }
-
-  .actions .btn {
-    min-height: 3.25rem;
-    font-size: 1.0625rem;
-  }
-
-  .updated {
-    margin-top: 1.5rem;
-    color: var(--ink-soft);
-    font-size: 0.9rem;
-  }
-
-  .layout {
-    display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-    gap: clamp(1.5rem, 6vw, 5rem);
-    align-items: start;
-    padding-block: clamp(2.5rem, 5vw, 4rem) var(--section);
-  }
+  /* ---------- L'indice ---------- */
 
   .side {
     position: sticky;
     top: 6.5rem;
-  }
-
-  .side ol {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--line);
-  }
-
-  .side li {
-    border-bottom: 1px solid var(--line);
   }
 
   .side a {
@@ -158,6 +124,8 @@ const others = [
     color: var(--green);
   }
 
+  /* ---------- Il testo ---------- */
+
   .main {
     max-width: 42rem;
     color: var(--ink-soft);
@@ -165,8 +133,12 @@ const others = [
     line-height: 1.65;
   }
 
-  .main section {
-    scroll-margin-top: 6.5rem;
+  /* Chi arriva da un collegamento dell'indice trova il titolo circa 3rem
+     sotto l'intestazione fissa, come nelle altre pagine: la pagina si ferma
+     già 5,5rem sotto il bordo (scroll-padding-top di html) e le sezioni dopo
+     la prima hanno il loro spazio sopra il titolo. */
+  .main section:first-child {
+    scroll-margin-top: 2rem;
   }
 
   .main section + section {
@@ -175,9 +147,11 @@ const others = [
     border-top: 1px solid var(--line);
   }
 
+  /* i titoli dentro il testo: la misura di h3 */
   .main h2 {
     margin-bottom: 0.9rem;
-    font-size: clamp(1.5rem, 2.6vw, 1.9rem);
+    font-size: clamp(1.35rem, 2vw, 1.6rem);
+    line-height: 1.2;
     color: var(--ink);
   }
 
@@ -186,12 +160,13 @@ const others = [
     font-weight: 600;
   }
 
-  /* Aiuto urgente: la prima indicazione è la più importante della pagina. */
+  /* Aiuto urgente: la prima indicazione è la più importante della pagina.
+     Un riquadro come quelli dei moduli: superficie chiara, filetto, niente ombra. */
   .main--urgent section:first-child {
     padding: 1.5rem 1.6rem 1.6rem;
     background: var(--surface);
     border: 1px solid var(--line-strong);
-    border-radius: var(--radius-m);
+    border-radius: var(--radius-l);
     color: var(--ink);
     font-size: 1.25rem;
   }
@@ -199,7 +174,10 @@ const others = [
   .main--urgent section:first-child + section {
     border-top: 0;
     padding-top: 0;
+    scroll-margin-top: 2rem;
   }
+
+  /* ---------- Gli altri documenti ---------- */
 
   .others {
     margin-top: 3.5rem;
@@ -217,17 +195,13 @@ const others = [
   }
 
   @media (max-width: 860px) {
-    .layout {
-      grid-template-columns: 1fr;
-    }
-
     .side {
       position: static;
       max-width: 42rem;
     }
 
     /* Aiuto urgente: su schermi piccoli prima le indicazioni, senza indice. */
-    .layout--urgent .side {
+    .cols--urgent .side {
       display: none;
     }
   }

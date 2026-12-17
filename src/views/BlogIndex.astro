@@ -6,8 +6,9 @@ import ArticleCard from '../components/ArticleCard.astro';
 import CategoryNav from '../components/CategoryNav.astro';
 import NextSteps from '../components/NextSteps.astro';
 import { categories, categoryOf } from '../data/categories';
+import { excerptOf } from '../data/excerpts';
 import { getContent } from '../i18n/content';
-import { categoryPath, formatDate, path, routes, type Lang } from '../i18n';
+import { categoryPath, path, routes, type Lang } from '../i18n';
 import { more } from '../i18n/more';
 import { getArticles, readingMinutes, urlOf } from '../lib/blog';
 import { breadcrumbSchema, absoluteUrl } from '../lib/seo';
@@ -71,18 +72,17 @@ const schema = [
     featured && (
       <section class="featured" aria-labelledby="in-evidenza-title">
         <div class="wrap">
-          <a class="feature" href={urlOf(featured)}>
+          <a class="feature" href={urlOf(featured)} data-reveal>
             <span class="feature-cover">
               <img src={`/covers/${featured.data.key}.svg`} alt="" width="640" height="400" decoding="async" />
             </span>
             <div class="feature-text">
               <span class="label">{m.featured}</span>
               <h2 id="in-evidenza-title">{typo(featured.data.title)}</h2>
-              <span class="feature-desc">{typo(featured.data.description)}</span>
+              <span class="feature-desc">{excerptOf(featured.data.key, lang, typo(featured.data.description))}</span>
               <span class="feature-meta">
                 {featuredCategory && <>{featuredCategory.name[lang]} · </>}
-                {b.verified}
-                {formatDate(featured.data.date, lang)} · {readingMinutes(featured)}
+                {readingMinutes(featured)}
                 {b.minutes}
               </span>
               <span class="arrow-link">{m.readFeatured}</span>
@@ -98,8 +98,8 @@ const schema = [
       <h2 class="label" id="tutti-title">{m.latest}</h2>
       <ul class="grid">
         {
-          rest.map((article) => (
-            <li>
+          rest.map((article, index) => (
+            <li data-reveal style={`--i:${index % 3}`}>
               <ArticleCard article={article} lang={lang} level={3} description />
             </li>
           ))
@@ -140,9 +140,7 @@ const schema = [
   }
 
   .mast h1 {
-    max-width: 16ch;
-    font-size: clamp(2.6rem, 6.4vw, 5rem);
-    line-height: 1.02;
+    max-width: 18ch;
   }
 
   .mast .lead {
@@ -285,6 +283,11 @@ const schema = [
   @media (max-width: 1000px) {
     .grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Un'ultima scheda rimasta sola occupa tutta la riga (e si dispone in orizzontale). */
+    .grid li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
     }
   }
 

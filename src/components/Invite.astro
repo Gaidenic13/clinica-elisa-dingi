@@ -1,0 +1,69 @@
+---
+// L'invito al primo colloquio, uguale in ogni pagina: il pulsante principale
+// (apre la richiesta), "Chiama" con il numero e la riga di rassicurazione.
+// Il contesto (area, percorso, per chi) viaggia nel frammento dell'indirizzo:
+// nulla raggiunge un server.
+//
+// Uso:
+//   <Invite lang={lang} />                                  in fondo a un testo
+//   <Invite lang={lang} context={{ percorso: item.id }} />  da un percorso
+//   <Invite lang={lang} call="outline" whatsapp />           in un'apertura (Contatti)
+//   <Invite lang={lang} href="#richiesta" />                 nella pagina del primo colloquio
+import { site } from '../data/site';
+import { appointmentHref, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  /** Da dove si arriva: compila già la richiesta. */
+  context?: { area?: string; percorso?: string; per?: string };
+  /** "Chiama" come collegamento sobrio (predefinito) o come pulsante con il bordo. */
+  call?: 'quiet' | 'outline';
+  /** Anche WhatsApp, come pulsante con il bordo. */
+  whatsapp?: boolean;
+  /**
+   * Dove porta il pulsante principale, se non alla pagina della richiesta.
+   * Serve nella pagina del primo colloquio, dove il modulo è già lì: con
+   * "#richiesta" il pulsante lo raggiunge anche senza JavaScript.
+   */
+  href?: string;
+}
+
+const { lang, context = {}, call = 'quiet', whatsapp = false, href } = Astro.props;
+const u = ui(lang);
+const outline = call === 'outline';
+---
+
+<div class="invite-block">
+  <div class="btn-row">
+    <a class="btn btn--primary" href={href ?? appointmentHref(lang, context)} data-appointment data-magnet>{u.request}</a>
+    <a class:list={['btn', outline ? 'btn--outline' : 'btn--quiet']} href={site.phoneHref}>
+      {
+        outline && (
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M5 4h3.5l1.6 4.2-2 1.5a12 12 0 0 0 6.2 6.2l1.5-2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4Z" />
+          </svg>
+        )
+      }
+      <span>{u.call} <span class="figure">{site.phone}</span></span>
+    </a>
+    {
+      whatsapp && (
+        <a class="btn btn--outline" href={site.whatsappHref} rel="noopener" aria-label={u.whatsappAria}>
+          {u.whatsapp}
+        </a>
+      )
+    }
+  </div>
+  <p class="reassure">{u.reassure}</p>
+</div>
+
+<style>
+  .icon {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

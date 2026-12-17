@@ -52,7 +52,8 @@
   --tint-clay: var(--sand-500);
   --tint-sand: var(--sand-600);
   --tint-lichen: var(--green-300);
-  --tint-sky: var(--cream-200);
+  /* un azzurro-grigio chiaro: prima era lo stesso crema del pannello, e l'area non aveva colore */
+  --tint-sky: #dce5e6;
   --tint: var(--tint-sage);
 
   --line: rgb(43 42 36 / 0.16);
@@ -285,6 +286,22 @@ a:hover {
   gap: 0.75rem 1.5rem;
 }
 
+/* Sui telefoni i pulsanti in fila diventano una colonna di pulsanti larghi uguali, ovunque. */
+@media (max-width: 480px) {
+  .btn-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-row .btn {
+    justify-content: center;
+  }
+
+  .btn-row .btn--quiet {
+    align-self: flex-start;
+  }
+}
+
 /* A text link with the system's arrow. */
 .arrow-link {
   display: inline-flex;
@@ -359,44 +376,6 @@ a:hover {
 .page-hero .lead {
   max-width: 36rem;
   margin-top: 1.4rem;
-}
-
-/* A branch of the hero tree in the top right corner of an inner page's
-   opening. Decorative; hidden where there is no room beside the text. */
-.page-hero--branch {
-  position: relative;
-  overflow: hidden;
-}
-
-.page-hero--branch::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: min(44vw, 38rem);
-  /* fills the opening from top to bottom: the section's edge crops it; the
-     left side fades out, so the crop never shows as a straight cut */
-  background: url('/covers/ramo-a.svg') no-repeat right top / cover;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 45%);
-  mask-image: linear-gradient(to right, transparent, #000 45%);
-  pointer-events: none;
-}
-
-.page-hero--branch.page-hero--b::after {
-  background-image: url('/covers/ramo-b.svg');
-}
-
-.page-hero--branch > .wrap {
-  position: relative;
-  z-index: 1;
-}
-
-/* Shown only where there is room beside the text. */
-@media (max-width: 1280px) {
-  .page-hero--branch::after {
-    display: none;
-  }
 }
 
 /* ---------- Utilities ---------- */

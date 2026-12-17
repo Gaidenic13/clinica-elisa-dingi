@@ -1,0 +1,28 @@
+---
+// Un dato che manca ancora. Finché in src/data/site.ts showPlaceholders è
+// true, compare nella pagina come [DA COMPLETARE: …], ben visibile, così
+// nessun fatto viene inventato e l'elenco di ciò che manca si vede a colpo
+// d'occhio. Con showPlaceholders false non compare nulla: usare il contenuto
+// dello slot "fallback" per ciò che va mostrato al suo posto (anche niente).
+import { site } from '../data/site';
+import type { Lang } from '../i18n';
+
+interface Props {
+  /** Che cosa manca, in poche parole (in italiano: è una nota per la titolare). */
+  what: string;
+  lang?: Lang;
+}
+
+const { what, lang = 'it' } = Astro.props;
+const prefix = lang === 'it' ? 'DA COMPLETARE' : 'TO BE COMPLETED';
+---
+
+{
+  site.showPlaceholders ? (
+    <span class="todo" data-todo={what}>
+      [{prefix}: {what}]
+    </span>
+  ) : (
+    <slot name="fallback" />
+  )
+}

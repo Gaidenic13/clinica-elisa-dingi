@@ -1,0 +1,67 @@
+---
+// Un'immagine sotto un arco di portico. Le immagini di public/images/riparo/
+// sono generate (Higgsfield): sono d'atmosfera, non ritraggono lo studio né
+// persone reali, e per questo portano la dicitura "Immagine illustrativa".
+import type { Lang } from '../i18n';
+import { ui } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  /** Nome del file in public/images/riparo/, senza estensione. */
+  name: 'portico' | 'stanza' | 'foglie';
+  /** Larghezze disponibili (px), dalla più piccola. */
+  widths?: [number, number];
+  /** Proporzioni del riquadro. */
+  ratio?: string;
+  sizes?: string;
+  /** Senza arco: un riquadro semplice. */
+  plain?: boolean;
+  /** La dicitura "Immagine illustrativa". */
+  caption?: boolean;
+}
+
+const { lang, name, ratio = '4 / 5', sizes = '(max-width: 860px) 90vw, 30rem', plain = false, caption = true } = Astro.props;
+const widths = Astro.props.widths ?? (name === 'portico' || name === 'stanza' ? [720, 1200] : [900, 1600]);
+const set = (ext: string) => widths.map((w) => `/images/riparo/${name}-${w}.${ext} ${w}w`).join(', ');
+---
+
+<figure class="arch-figure">
+  <span class:list={[plain ? 'frame' : 'arch']} style={`aspect-ratio:${ratio}`} data-reveal={plain ? '' : 'arch'}>
+    <picture>
+      <source type="image/avif" srcset={set('avif')} sizes={sizes} />
+      <source type="image/webp" srcset={set('webp')} sizes={sizes} />
+      <img src={`/images/riparo/${name}.jpg`} alt="" loading="lazy" decoding="async" width={widths[1]} height={Math.round(widths[1] * 1.25)} />
+    </picture>
+  </span>
+  {caption && <figcaption>{ui(lang).illustrative}</figcaption>}
+</figure>
+
+<style>
+  .arch-figure {
+    margin: 0;
+  }
+
+  .arch,
+  .frame {
+    display: block;
+    overflow: hidden;
+    background: var(--paper-deep);
+  }
+
+  .frame {
+    border-radius: var(--radius-l);
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  figcaption {
+    margin-top: 0.6rem;
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+  }
+</style>

@@ -1,0 +1,253 @@
+---
+// La richiesta di primo colloquio in una finestra, apribile da qualsiasi
+// pagina con un collegamento [data-appointment] (intestazione, barra del
+// telefono, inviti nelle pagine). Il collegamento resta un vero indirizzo:
+// senza JavaScript porta alla pagina del primo colloquio.
+//
+// Il contesto (area, percorso, per chi) viaggia nel frammento dell'indirizzo
+// del collegamento e viene passato al modulo: nulla raggiunge un server.
+//
+// Nella pagina del primo colloquio la finestra non c'è: lì il modulo è già
+// nella pagina (id="richiesta") e gli stessi collegamenti scorrono fino a lui.
+import AppointmentRequest from './AppointmentRequest.astro';
+import { appointment } from '../data/appointment';
+import { routes, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const f = appointment(lang).form;
+
+const here = `${Astro.url.pathname.replace(/\/+$/, '')}/`;
+const onFirstSessionPage = (Object.values(routes.firstSession) as string[]).includes(here);
+---
+
+{
+  !onFirstSessionPage && (
+    <dialog class="apd" aria-labelledby="apd-title" data-appointment-dialog>
+      <div class="apd-head">
+        <h2 id="apd-title">{f.title}</h2>
+        <button class="apd-close" type="button" data-apd-close>
+          <span>{f.close}</span>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M2.5 2.5l11 11M13.5 2.5l-11 11" />
+          </svg>
+        </button>
+      </div>
+      <div class="apd-body" data-apd-body>
+        <AppointmentRequest lang={lang} uid="finestra" />
+      </div>
+    </dialog>
+  )
+}
+
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    var dialog = document.querySelector('[data-appointment-dialog]');
+
+    function still() {
+      if (window.movimento) return window.movimento.fermo();
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    function linkFrom(event) {
+      // Con un tasto modificatore o il tasto centrale il collegamento fa il suo
+      // corso (nuova scheda): la pagina del primo colloquio esiste davvero.
+      if (event.defaultPrevented || event.button !== 0) return null;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return null;
+      return event.target.closest ? event.target.closest('a[data-appointment]') : null;
+    }
+
+    function parts(link) {
+      try {
+        return new URL(link.getAttribute('href'), window.location.href);
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function tell(request, name, detail) {
+      if (request) request.dispatchEvent(new CustomEvent(name, { detail: detail || {} }));
+    }
+
+    var clean = function (pathname) {
+      return pathname.replace(/\/+$/, '');
+    };
+
+    // ---- Pagina del primo colloquio: il modulo è già qui, si scorre fino a lui ----
+    if (!dialog) {
+      var section = document.getElementById('richiesta');
+      if (!section) return;
+      document.addEventListener('click', function (event) {
+        var link = linkFrom(event);
+        var url = link && parts(link);
+        if (!url || clean(url.pathname) !== clean(window.location.pathname)) return;
+        event.preventDefault();
+        var request = section.querySelector('[data-appointment-request]');
+        tell(request, 'ar:prefill', { hash: url.hash });
+        section.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' });
+        tell(request, 'ar:focus');
+      });
+      return;
+    }
+
+    // Un browser senza finestre native: i collegamenti portano alla pagina.
+    if (typeof dialog.showModal !== 'function') return;
+
+    // ---- Tutte le altre pagine: la richiesta si apre in una finestra ----
+    var request = dialog.querySelector('[data-appointment-request]');
+    var body = dialog.querySelector('[data-apd-body]');
+    var opener = null;
+
+    function visible(element) {
+      return !!element && element.getClientRects().length > 0;
+    }
+
+    function open(link, hash) {
+      opener = link;
+      tell(request, 'ar:prefill', { hash: hash });
+      if (!dialog.open) {
+        // Lo sfondo non scorre; lo spazio della barra di scorrimento resta dov'è.
+        var gap = window.innerWidth - root.clientWidth;
+        root.classList.add('dialog-open');
+        if (gap > 0) document.body.style.paddingRight = gap + 'px';
+        dialog.showModal();
+      }
+      if (body) body.scrollTop = 0;
+      tell(request, 'ar:focus');
+    }
+
+    document.addEventListener('click', function (event) {
+      var link = linkFrom(event);
+      if (!link) return;
+      var url = parts(link);
+      event.preventDefault();
+      open(link, url ? url.hash : '');
+    });
+
+    dialog.querySelector('[data-apd-close]').addEventListener('click', function () {
+      dialog.close();
+    });
+
+    // Un tocco sullo sfondo chiude; le risposte restano dove sono.
+    dialog.addEventListener('click', function (event) {
+      if (event.target === dialog) dialog.close();
+    });
+
+    // Chiusura (pulsante, sfondo, Esc): la pagina torna com'era e il fuoco
+    // torna a ciò che aveva aperto la finestra.
+    dialog.addEventListener('close', function () {
+      root.classList.remove('dialog-open');
+      document.body.style.paddingRight = '';
+      var back = visible(opener) ? opener : null;
+      if (!back) {
+        // Il collegamento era in un menu che nel frattempo si è chiuso.
+        var toggle = document.querySelector('[data-menu-toggle]');
+        back = visible(toggle) ? toggle : null;
+      }
+      if (!back) {
+        back = Array.prototype.filter.call(document.querySelectorAll('a[data-appointment]'), visible)[0] || null;
+      }
+      if (back) back.focus();
+      opener = null;
+    });
+  })();
+</script>
+
+<style>
+  .apd {
+    width: min(44rem, calc(100vw - 2rem));
+    max-width: none;
+    max-height: calc(100vh - 3rem);
+    max-height: calc(100dvh - 3rem);
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  .apd[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .apd::backdrop {
+    background: rgb(43 42 36 / 0.55);
+  }
+
+  .apd-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 0.75rem 0.75rem clamp(1.25rem, 4vw, 2rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .apd-head h2 {
+    font-size: clamp(1.2rem, 2.2vw, 1.4rem);
+    line-height: 1.2;
+  }
+
+  .apd-close {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--line-control);
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--fast) var(--ease);
+  }
+
+  .apd-close:hover {
+    border-color: var(--ink);
+  }
+
+  .apd-close svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+  }
+
+  .apd-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: clamp(1.25rem, 4vw, 2rem);
+  }
+
+  /* Sui telefoni la finestra è un foglio a tutto schermo. */
+  @media (max-width: 760px) {
+    .apd {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      max-height: none;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+    }
+  }
+</style>
+
+<style is:global>
+  /* Mentre la finestra è aperta la pagina dietro non scorre. */
+  html.dialog-open {
+    overflow: hidden;
+  }
+</style>

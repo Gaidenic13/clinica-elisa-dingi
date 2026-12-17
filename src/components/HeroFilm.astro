@@ -1,0 +1,1110 @@
+---
+// L'apertura della home: "Il riparo".
+//
+// Un film (una ripresa unica che sale dal tronco alla chioma di un grande
+// albero) scorre avanti e indietro con la pagina.
+// - Schermi larghi: il film riempie l'apertura, che resta ferma mentre la
+//   pagina scorre per un'altezza di schermo; il titolo lascia il posto a una
+//   frase sotto la chioma.
+// - Telefoni e schermi bassi: in cima il film sotto un arco (il portico), che
+//   avanza al primo scorrimento; subito sotto il titolo e il testo.
+// - Da fermi la fotografia respira: si avvicina e si allontana pianissimo.
+// - Senza JavaScript, con "riduci movimento" o con il movimento fermato: resta
+//   il primo fotogramma, come una fotografia. I fotogrammi non vengono scaricati.
+//
+// "Tieni premuto: cadono le foglie": tenendo premuto sul film (o sul pulsante,
+// anche da tastiera) le foglie cadono; quelle che arrivano in fondo si posano
+// sul bordo della sezione successiva e restano lì.
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { film } from '../data/film';
+import { getContent } from '../i18n/content';
+import { appointmentHref, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { t } = getContent(lang);
+const h = t.home;
+const u = ui(lang);
+
+// Il titolo, riga per riga (ogni riga entra con una maschera morbida).
+const lines =
+  lang === 'it'
+    ? ['Uno spazio di', 'ascolto <em>autentico</em>,', 'a Bologna.']
+    : ['A space where you', 'are truly <em>heard</em>,', 'in Bologna.'];
+
+// "Tieni premuto: cadono le foglie" → sugli schermi stretti si vede solo la prima parte.
+const [holdShort, ...holdTail] = t.tree.hold.split(':');
+const holdRest = holdTail.join(':');
+
+const second =
+  lang === 'it'
+    ? { voice: 'Non serve avere già le parole giuste.', link: 'Da dove vuoi cominciare?' }
+    : { voice: 'You do not need to have the right words yet.', link: 'Where would you like to begin?' };
+---
+
+<section
+  class="hero"
+  data-lang={lang}
+  aria-labelledby="hero-title"
+  data-hero
+  data-desktop={`${film.desktop.prefix}:${film.desktop.count}`}
+  data-mobile={`${film.mobile.prefix}:${film.mobile.count}`}
+>
+  <div class="stage" data-hero-stage>
+    <div class="film" data-hero-film>
+      <picture>
+        <source media="(max-width: 960px)" srcset="/film/poster-m.avif" type="image/avif" />
+        <source media="(max-width: 960px)" srcset="/film/poster-m.webp" type="image/webp" />
+        <source srcset="/film/poster.avif" type="image/avif" />
+        <source srcset="/film/poster.webp" type="image/webp" />
+        <img src="/film/poster.jpg" alt="" width="1600" height="900" decoding="async" fetchpriority="high" />
+      </picture>
+      <canvas class="frames" aria-hidden="true" data-hero-frames></canvas>
+      <span class="scrim scrim--light" aria-hidden="true" data-hero-light></span>
+      <span class="scrim scrim--dark" aria-hidden="true" data-hero-dark></span>
+    </div>
+
+    <canvas class="leaves" aria-hidden="true" data-hero-leaves></canvas>
+
+    <div class="controls" data-hero-controls hidden>
+      <button type="button" class="hold" data-hero-hold>
+        {holdShort}{holdRest && <span class="hold-more">:{holdRest}</span>}
+      </button>
+      <button type="button" class="pause" aria-pressed="false" data-motion-global>
+        <span class="when-playing"><Icon name="pausa" size={16} /> {u.stopMotion}</span>
+        <span class="when-paused"><Icon name="play" size={16} /> {u.resumeMotion}</span>
+      </button>
+    </div>
+    <div class="wrap content">
+      <div class="first" data-hero-first>
+        <p class="label">{h.label}</p>
+        <h1 id="hero-title">
+          {
+            lines.map((line, index) => (
+              <>
+                <span class="line" style={`--i:${index}`}>
+                  <span set:html={line} />
+                </span>{' '}
+              </>
+            ))
+          }
+        </h1>
+        <p class="lead">{h.lead}</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href={appointmentHref(lang)} data-appointment data-magnet>{u.request}</a>
+          <a class="btn btn--outline" href={site.phoneHref}>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M5 4h3.5l1.6 4.2-2 1.5a12 12 0 0 0 6.2 6.2l1.5-2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"></path>
+            </svg>
+            <span>{u.call} <span class="figure">{site.phone}</span></span>
+          </a>
+        </div>
+        <p class="reassure">{u.reassure}</p>
+      </div>
+
+      <div class="second" data-hero-second>
+        <p class="voice">{second.voice}</p>
+        <a class="arrow-link" href="#esplora">{second.link}</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var hero = document.querySelector('[data-hero]');
+    if (!hero) return;
+    var stage = hero.querySelector('[data-hero-stage]');
+    var filmBox = hero.querySelector('[data-hero-film]');
+    var frames = hero.querySelector('[data-hero-frames]');
+    var leavesCanvas = hero.querySelector('[data-hero-leaves]');
+    var first = hero.querySelector('[data-hero-first]');
+    var second = hero.querySelector('[data-hero-second]');
+    var light = hero.querySelector('[data-hero-light]');
+    var dark = hero.querySelector('[data-hero-dark]');
+    var controls = hero.querySelector('[data-hero-controls]');
+    var holdButton = hero.querySelector('[data-hero-hold]');
+    var ctx = frames.getContext && frames.getContext('2d');
+    var leafCtx = leavesCanvas.getContext && leavesCanvas.getContext('2d');
+    if (!ctx || !leafCtx || !window.movimento) return;
+
+    var wide = window.matchMedia('(min-width: 961px) and (min-height: 560px)');
+    // la serie di fotogrammi segue la stessa regola della fotografia: solo la larghezza
+    var broad = window.matchMedia('(min-width: 961px)');
+    var still = function () {
+      return window.movimento.fermo();
+    };
+
+    controls.hidden = false;
+
+    // ------------------------------------------------------------------
+    // Modalità: "fissa" (schermi larghi, il film resta fermo mentre si scorre)
+    // oppure "arco" (il film avanza mentre attraversa lo schermo).
+    // ------------------------------------------------------------------
+    function setMode() {
+      var pinned = wide.matches && !still();
+      if (pinned !== hero.classList.contains('is-pinned')) {
+        // L'apertura cambia altezza (ferma: uno schermo; in movimento: due). Chi sta leggendo più
+        // in basso non deve vedersi spostare la pagina; chi è dentro l'apertura torna al suo inizio.
+        var before = hero.offsetHeight;
+        var y = window.pageYOffset || 0;
+        var below = hero.getBoundingClientRect().bottom <= 0;
+        hero.classList.toggle('is-pinned', pinned);
+        var after = hero.offsetHeight;
+        if (after !== before) {
+          var target = below ? y + (after - before) : pinned ? y : 0;
+          if (target !== y) window.scrollTo({ top: Math.max(0, target), behavior: 'instant' });
+        }
+      }
+      if (!pinned) {
+        // senza scorrimento guidato resta la fotografia iniziale, con il testo tutto visibile
+        progress = 0;
+        shown = 0;
+        frames.classList.remove('is-on');
+      }
+      measure();
+      onScroll();
+    }
+
+    // ------------------------------------------------------------------
+    // I fotogrammi: si scaricano solo se il movimento è attivo, dopo il
+    // caricamento della pagina, prima uno ogni otto e poi gli altri.
+    // ------------------------------------------------------------------
+    var set = null; // { prefix, count, images: [], loaded: [] }
+    var started = false;
+
+    function startLoading() {
+      if (started || still()) return;
+      if (navigator.connection && navigator.connection.saveData) return;
+      started = true;
+      loadSprites();
+      var spec = (broad.matches ? hero.dataset.desktop : hero.dataset.mobile).split(':');
+      set = { prefix: spec[0], count: parseInt(spec[1], 10), images: [], ready: [] };
+      var order = [];
+      [8, 4, 2, 1].forEach(function (step) {
+        for (var i = 0; i < set.count; i += step) if (order.indexOf(i) === -1) order.push(i);
+      });
+      var next = 0;
+      function pump() {
+        if (next >= order.length) return;
+        var index = order[next++];
+        var image = new Image();
+        image.decoding = 'async';
+        image.onload = function () {
+          set.ready[index] = true;
+          set.images[index] = image;
+          draw();
+          pump();
+        };
+        image.onerror = function () {
+          // un browser che non legge il formato dei fotogrammi resta sulla fotografia iniziale
+          if (index === 0) next = order.length;
+          else pump();
+        };
+        image.src = '/film/' + set.prefix + '-' + ('00' + index).slice(-3) + '.avif';
+      }
+      for (var lane = 0; lane < 4; lane++) pump();
+    }
+
+    // ------------------------------------------------------------------
+    // Misure e avanzamento
+    // ------------------------------------------------------------------
+    var progress = 0; // dove la pagina dice di essere (0–1)
+    var shown = 0; // dove il film è arrivato (insegue "progress" con dolcezza)
+    var box = { w: 0, h: 0 };
+    var focusY = 0.5; // quale fascia della fotografia resta in vista (vedi --focus-y)
+    var raf = 0;
+
+    function measure() {
+      var rect = filmBox.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      box.w = Math.max(1, Math.round(rect.width));
+      box.h = Math.max(1, Math.round(rect.height));
+      frames.width = Math.round(box.w * dpr);
+      frames.height = Math.round(box.h * dpr);
+      ctx.imageSmoothingQuality = 'high';
+      focusY = parseFloat(getComputedStyle(frames).getPropertyValue('--focus-y')) || 0.5;
+      sizeLeaves();
+      draw();
+    }
+
+    function stageTop() {
+      return parseFloat(getComputedStyle(hero).getPropertyValue('--stage-top')) * 16 || 72;
+    }
+
+    function onScroll() {
+      var view = window.innerHeight;
+      if (hero.classList.contains('is-pinned')) {
+        var rect = hero.getBoundingClientRect();
+        var top = parseFloat(getComputedStyle(stage).top) || 0;
+        var travel = rect.height - stage.offsetHeight;
+        progress = travel > 0 ? (top - rect.top) / travel : 0;
+      } else {
+        var film = filmBox.getBoundingClientRect();
+        var y = window.pageYOffset || 0;
+        var docTop = film.top + y;
+        // Parte quando il film è tutto in vista (in cima alla pagina, oppure appena entrato dal basso)
+        // e finisce quando ne è uscito per due quinti: così il movimento si vede per intero.
+        var from = Math.max(0, docTop + film.height - view);
+        var to = Math.max(from + 80, docTop - stageTop() + film.height * 0.4);
+        progress = (y - from) / (to - from);
+      }
+      progress = Math.max(0, Math.min(1, progress));
+      if (still()) {
+        progress = 0;
+        shown = 0;
+      }
+      paintText();
+      wake();
+    }
+
+    function paintText() {
+      if (!hero.classList.contains('is-pinned')) {
+        first.style.opacity = '';
+        first.style.translate = '';
+        first.style.visibility = '';
+        second.style.opacity = '';
+        second.style.translate = '';
+        second.style.visibility = '';
+        light.style.opacity = '';
+        dark.style.opacity = '';
+        return;
+      }
+      var p = progress;
+      var ramp = function (from, span) {
+        return Math.max(0, Math.min(1, (p - from) / span));
+      };
+      // Il testo non resta mai a metà trasparenza sopra i rami: esce in fretta mentre il velo chiaro
+      // è ancora pieno, e la frase entra solo quando il velo scuro è già arrivato.
+      var out = ramp(0.12, 0.08); // il titolo esce
+      var inn = ramp(0.64, 0.08); // la frase entra
+      var lightOut = ramp(0.2, 0.14);
+      var darkIn = ramp(0.48, 0.14);
+      first.style.opacity = String(1 - out);
+      first.style.translate = '0 ' + (-24 * out).toFixed(1) + 'px';
+      first.style.visibility = out >= 1 ? 'hidden' : '';
+      second.style.opacity = String(inn);
+      second.style.translate = '0 ' + (16 * (1 - inn)).toFixed(1) + 'px';
+      second.style.visibility = inn <= 0 ? 'hidden' : '';
+      light.style.opacity = String(1 - lightOut);
+      dark.style.opacity = String(darkIn);
+    }
+
+    function draw() {
+      if (!set) return;
+      // Da fermi, in cima alla pagina, resta la fotografia iniziale (più nitida dei fotogrammi).
+      if (shown < 0.004) {
+        frames.classList.remove('is-on');
+        return;
+      }
+      var target = Math.round(shown * (set.count - 1));
+      // il fotogramma già scaricato più vicino
+      var best = -1;
+      for (var d = 0; d < set.count; d++) {
+        if (set.ready[target - d]) {
+          best = target - d;
+          break;
+        }
+        if (set.ready[target + d]) {
+          best = target + d;
+          break;
+        }
+      }
+      if (best < 0) return;
+      var image = set.images[best];
+      var cw = frames.width;
+      var ch = frames.height;
+      var scale = Math.max(cw / image.naturalWidth, ch / image.naturalHeight);
+      var w = image.naturalWidth * scale;
+      var hgt = image.naturalHeight * scale;
+      // (la serie per i telefoni è già ritagliata in verticale attorno al tronco)
+      ctx.drawImage(image, (cw - w) * 0.5, (ch - hgt) * focusY, w, hgt);
+      frames.classList.add('is-on');
+    }
+
+    // ------------------------------------------------------------------
+    // Le foglie: fotografie di foglie vere (tre foglie, ciascuna a tre livelli
+    // di nitidezza) che cadono a tre profondità. Quelle lontane sono piccole,
+    // nitide e lente; quelle vicine all'obiettivo sono grandi, sfocate e veloci.
+    // Le foglie lontane e di mezzo, arrivate in fondo, si posano sul bordo
+    // della sezione che segue e restano lì; quelle vicine escono dal quadro.
+    // ------------------------------------------------------------------
+    var OVERHANG = 56; // quanto il foglio delle foglie scende sotto l'apertura (schermi larghi)
+    var field = { w: 1, h: 1, over: 56, arch: false }; // dove cadono le foglie
+    var SPRITES = {}; // '1-a' → Image
+    var spritesAsked = false;
+    var falling = [];
+    var resting = [];
+    var holding = false;
+    var lastSpawn = 0;
+    var nextIdle = 0;
+    var lastTime = 0;
+    var leafDpr = 1;
+
+    function loadSprites() {
+      if (spritesAsked) return;
+      spritesAsked = true;
+      ['1', '2', '3'].forEach(function (leaf) {
+        ['a', 'b', 'c'].forEach(function (sharpness) {
+          var image = new Image();
+          image.decoding = 'async';
+          image.onload = function () {
+            SPRITES[leaf + '-' + sharpness] = image;
+          };
+          image.src = '/images/riparo/foglie/' + leaf + '-' + sharpness + '.webp';
+        });
+      });
+    }
+
+    function sizeLeaves() {
+      // Schermi larghi: le foglie cadono su tutta l'apertura e si posano sul bordo della sezione
+      // che segue. Sotto l'arco (telefoni): solo dentro la fotografia, e si posano sulla sua base.
+      var arch = !wide.matches;
+      var stageRect = stage.getBoundingClientRect();
+      var rect = arch ? filmBox.getBoundingClientRect() : stageRect;
+      if (arch !== field.arch) {
+        falling.length = 0;
+        resting.length = 0;
+      }
+      field = { w: rect.width, h: rect.height, over: arch ? 8 : OVERHANG, arch: arch };
+      var style = leavesCanvas.style;
+      style.left = arch ? rect.left - stageRect.left + 'px' : '';
+      style.top = arch ? rect.top - stageRect.top + 'px' : '';
+      style.width = arch ? rect.width + 'px' : '';
+      style.height = arch ? rect.height + field.over + 'px' : '';
+      style.borderRadius = arch ? getComputedStyle(filmBox).borderRadius : '';
+      leafDpr = Math.min(window.devicePixelRatio || 1, 2);
+      leavesCanvas.width = Math.round(field.w * leafDpr);
+      leavesCanvas.height = Math.round((field.h + field.over) * leafDpr);
+    }
+
+    function spawn(x) {
+      var width = field.w;
+      var narrow = width < 700;
+      // profondità: 0 lontana, 1 di mezzo, 2 vicina all'obiettivo
+      var roll = Math.random();
+      var depth = roll < 0.5 ? 0 : roll < 0.9 ? 1 : 2;
+      var size =
+        depth === 0 ? 16 + Math.random() * 12 : depth === 1 ? 30 + Math.random() * 22 : (narrow ? 64 : 96) + Math.random() * 60;
+      // più verdi che dorate: è un albero in piena foglia, con qualche foglia che gira
+      var kind = Math.random() < 0.5 ? '1' : Math.random() < 0.62 ? '2' : '3';
+      var speed = depth === 0 ? 0.62 : depth === 1 ? 1 : 1.75;
+      falling.push({
+        // sugli schermi larghi solo sopra l'albero (metà destra): mai sopra il testo
+        x: Math.max(
+          field.arch ? size * 0.4 : width * 0.47,
+          Math.min(width - size * 0.3, x == null ? width * (field.arch ? 0.08 + Math.random() * 0.84 : 0.5 + Math.random() * 0.5) : x + (Math.random() - 0.5) * width * 0.4)
+        ),
+        y: -size - Math.random() * 60,
+        vx: (Math.random() - 0.5) * 18 * speed,
+        vy: (22 + Math.random() * 26) * speed,
+        speed: speed,
+        size: size,
+        depth: depth,
+        sprite: kind + '-' + (depth === 0 ? 'a' : depth === 1 ? (Math.random() < 0.6 ? 'a' : 'b') : 'c'),
+        rot: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 1.6,
+        sway: Math.random() * Math.PI * 2,
+        swaySpeed: 0.9 + Math.random() * 1.1,
+        flip: Math.random() * Math.PI * 2,
+        flipSpeed: 0.8 + Math.random() * 1.5,
+        alpha: depth === 2 ? 0.82 : 0.96,
+        // dove si poserà: sul bordo inferiore, un po' dentro la sezione che segue
+        ground: field.arch ? field.h - 5 + Math.random() * 5 : field.h - 10 + Math.random() * (OVERHANG - 22),
+      });
+    }
+
+    function drawLeaf(context, leaf, flat) {
+      var image = SPRITES[leaf.sprite];
+      if (!image) return;
+      var h = leaf.size;
+      var w = (h * image.naturalWidth) / image.naturalHeight;
+      context.save();
+      context.translate(leaf.x, leaf.y);
+      if (flat) {
+        // l'ombra di contatto di una foglia posata: appena accennata
+        context.globalAlpha = 0.1;
+        context.fillStyle = '#2b2a24';
+        context.beginPath();
+        context.ellipse(1, h * 0.16, w * 0.4, h * 0.11, 0, 0, Math.PI * 2);
+        context.fill();
+      }
+      context.rotate(leaf.rot);
+      // la foglia che gira su se stessa si assottiglia e si riallarga
+      var turn = flat ? 1 : Math.cos(leaf.flip);
+      context.scale(flat ? 1 : (turn < 0 ? -1 : 1) * (0.22 + 0.78 * Math.abs(turn)), flat ? 0.86 : 1);
+      context.globalAlpha = leaf.alpha;
+      context.drawImage(image, -w / 2, -h / 2, w, h);
+      context.restore();
+    }
+
+    function stepLeaves(now) {
+      var dt = Math.min(0.05, (now - lastTime) / 1000 || 0);
+      lastTime = now;
+      var moving = !still();
+
+      // poche foglie alla volta: una pioggia fitta sembra un effetto, non un albero
+      if (moving && holding && now - lastSpawn > 320 && falling.length < (field.arch ? 6 : 10)) {
+        spawn(holdX);
+        lastSpawn = now;
+      }
+      if (moving && !holding && now > nextIdle && onScreen) {
+        if (nextIdle && falling.length < 3) spawn(null);
+        nextIdle = now + 3200 + Math.random() * 3600;
+      }
+
+      for (var i = falling.length - 1; i >= 0; i--) {
+        var leaf = falling[i];
+        leaf.sway += leaf.swaySpeed * dt;
+        leaf.flip += leaf.flipSpeed * dt;
+        leaf.vy = Math.min(118 * leaf.speed, leaf.vy + 40 * leaf.speed * dt);
+        leaf.vx += Math.sin(leaf.sway) * 30 * leaf.speed * dt;
+        leaf.vx *= 1 - 0.9 * dt;
+        leaf.x += leaf.vx * dt;
+        // di taglio la foglia scende più in fretta, di piatto plana
+        leaf.y += leaf.vy * dt * (0.5 + 0.5 * Math.abs(Math.sin(leaf.flip)));
+        leaf.rot += leaf.spin * dt;
+        if (leaf.depth === 2) {
+          if (leaf.y - leaf.size > leavesCanvas.height / leafDpr) falling.splice(i, 1);
+        } else if (leaf.y >= leaf.ground) {
+          leaf.y = leaf.ground;
+          resting.push(leaf);
+          falling.splice(i, 1);
+          if (resting.length > (field.arch ? 6 : 12)) resting.shift();
+        }
+      }
+
+      leafCtx.setTransform(leafDpr, 0, 0, leafDpr, 0, 0);
+      leafCtx.clearRect(0, 0, leavesCanvas.width, leavesCanvas.height);
+      for (var r = 0; r < resting.length; r++) drawLeaf(leafCtx, resting[r], true);
+      // dalle più lontane alle più vicine
+      for (var d = 0; d < 3; d++) {
+        for (var f = 0; f < falling.length; f++) if (falling[f].depth === d) drawLeaf(leafCtx, falling[f], false);
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Un solo ciclo di disegno, che dorme quando non c'è nulla da muovere
+    // ------------------------------------------------------------------
+    var onScreen = true;
+
+    function frame(now) {
+      raf = 0;
+      var gap = progress - shown;
+      if (Math.abs(gap) > 0.0015) {
+        shown += gap * 0.16;
+        draw();
+      } else if (shown !== progress) {
+        shown = progress;
+        draw();
+      }
+      stepLeaves(now);
+      if (Math.abs(progress - shown) > 0.0005 || falling.length || holding || (!still() && onScreen)) wake();
+    }
+
+    function wake() {
+      if (!raf && onScreen && !document.hidden) raf = requestAnimationFrame(frame);
+    }
+
+    // ------------------------------------------------------------------
+    // Tenere premuto: puntatore sul film, oppure il pulsante (anche tastiera)
+    // ------------------------------------------------------------------
+    var holdX = null;
+
+    function setHold(on, x) {
+      if (on && still()) return;
+      holding = on;
+      holdX = x == null ? null : x;
+      stage.classList.toggle('is-holding', on);
+      if (on) wake();
+    }
+
+    filmBox.addEventListener('pointerdown', function (event) {
+      if (event.button) return;
+      setHold(true, event.clientX - leavesCanvas.getBoundingClientRect().left);
+    });
+    ['pointerup', 'pointercancel', 'blur'].forEach(function (name) {
+      window.addEventListener(name, function () {
+        if (holding) setHold(false);
+      });
+    });
+    filmBox.addEventListener('contextmenu', function (event) {
+      if (holding) event.preventDefault();
+    });
+
+    holdButton.addEventListener('pointerdown', function () {
+      setHold(true, null);
+    });
+    holdButton.addEventListener('keydown', function (event) {
+      if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) {
+        event.preventDefault();
+        setHold(true, null);
+      }
+    });
+    holdButton.addEventListener('keyup', function (event) {
+      if (event.key === ' ' || event.key === 'Enter') setHold(false);
+    });
+    holdButton.addEventListener('blur', function () {
+      setHold(false);
+    });
+
+    // ------------------------------------------------------------------
+    // Avvio
+    // ------------------------------------------------------------------
+    document.addEventListener('ambient-motion', function () {
+      if (still()) {
+        setHold(false);
+        falling.length = 0;
+      }
+      setMode();
+      startLoading();
+      wake();
+    });
+    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', setMode);
+    wide.addEventListener('change', setMode);
+    broad.addEventListener('change', function () {
+      // la serie di fotogrammi dipende dalla larghezza: si riparte
+      started = false;
+      set = null;
+      frames.classList.remove('is-on');
+      setMode();
+      startLoading();
+    });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', function () {
+      measure();
+      onScroll();
+    });
+    document.addEventListener('visibilitychange', wake);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(
+        function (entries) {
+          onScreen = entries[0].isIntersecting;
+          hero.classList.toggle('is-away', !onScreen);
+          wake();
+        },
+        { rootMargin: '80px' }
+      ).observe(hero);
+    }
+
+    setMode();
+    var begin = function () {
+      if (window.requestIdleCallback) window.requestIdleCallback(startLoading, { timeout: 1500 });
+      else window.setTimeout(startLoading, 400);
+    };
+    if (document.readyState === 'complete') begin();
+    else window.addEventListener('load', begin);
+  })();
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    --stage-top: 4.5rem;
+  }
+
+  .stage {
+    position: relative;
+  }
+
+  .film {
+    position: relative;
+    overflow: hidden;
+    /* l'arco ritaglia anche ciò che si muove al suo interno (Safari) */
+    isolation: isolate;
+    container: film / size;
+    background: var(--paper-deep);
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .film img,
+  .frames {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* quale fascia della fotografia resta in vista: sotto l'arco alto, la chioma intera */
+    --focus-y: 0.36;
+    object-position: 50% calc(var(--focus-y) * 100%);
+  }
+
+  /* Più il riquadro è largo e basso, più si scende verso il tronco: un albero senza tronco
+     è solo fogliame. (La misura è quella del riquadro, non dello schermo.) */
+  @container film (min-aspect-ratio: 11 / 10) {
+    .film img,
+    .frames {
+      --focus-y: 0.52;
+    }
+  }
+
+  @container film (min-aspect-ratio: 13 / 10) {
+    .film img,
+    .frames {
+      --focus-y: 0.66;
+    }
+  }
+
+  @container film (min-aspect-ratio: 2 / 1) {
+    .film img,
+    .frames {
+      --focus-y: 0.74;
+    }
+  }
+
+  .frames {
+    opacity: 0;
+    transition: opacity 240ms linear;
+  }
+
+  /* Da ferma, la fotografia respira: si avvicina e si allontana pianissimo, attorno al tronco.
+     La fotografia e i fotogrammi si muovono insieme. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js:not(.motion-off)) .film img,
+    :global(html.js:not(.motion-off)) .frames {
+      transform-origin: 60% 62%;
+      animation: breathe 28s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    .hero:global(.is-away) .film img,
+    .hero:global(.is-away) .frames {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes breathe {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.05);
+    }
+  }
+
+  .frames:global(.is-on) {
+    opacity: 1;
+  }
+
+  .scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .leaves {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+    width: 100%;
+    height: calc(100% + 56px);
+    pointer-events: none;
+  }
+
+  .content {
+    position: relative;
+    z-index: 2;
+  }
+
+  h1 {
+    /* come il titolo delle pagine interne */
+    font-size: clamp(2.5rem, 5vw, 4.6rem);
+    line-height: 1.04;
+  }
+
+  /* il titolo inglese ha una prima riga più lunga: un corpo appena più piccolo la tiene su una riga */
+  .hero[data-lang='en'] h1 {
+    font-size: clamp(2.1rem, 10.4vw, 2.5rem);
+  }
+
+  @media (min-width: 961px) and (min-height: 560px) {
+    .hero[data-lang='en'] h1 {
+      font-size: clamp(2.4rem, 4.6vw, 4.2rem);
+    }
+  }
+
+  h1 :global(em) {
+    font-style: italic;
+  }
+
+  .line {
+    display: inline-block;
+    overflow: hidden;
+    /* spazio per le discendenti e per il corsivo, senza spostare le righe */
+    padding: 0 0.08em 0.14em 0;
+    margin-bottom: -0.14em;
+    vertical-align: top;
+  }
+
+  .line > span {
+    display: inline-block;
+  }
+
+  /* Il titolo entra riga per riga, da sotto una maschera. Solo con il movimento attivo. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js:not(.motion-off)) .line > span {
+      animation: line-in 1000ms var(--ease-out) both;
+      animation-delay: calc(120ms + var(--i) * 110ms);
+    }
+  }
+
+  @keyframes line-in {
+    from {
+      translate: 0 108%;
+    }
+    to {
+      translate: 0 0;
+    }
+  }
+
+  .lead {
+    max-width: 33rem;
+    margin-top: 1.5rem;
+    color: var(--ink);
+  }
+
+  .btn-row {
+    margin-top: 2rem;
+  }
+
+  .second .voice {
+    font-size: clamp(1.9rem, 4.4vw, 3.5rem);
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  .second .arrow-link {
+    margin-top: 1rem;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+  }
+
+  .controls[hidden] {
+    display: none;
+  }
+
+  .controls button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.3rem 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .controls .hold {
+    font-weight: 600;
+  }
+
+  .pause span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .pause .when-paused,
+  :global(html.motion-off) .pause .when-playing {
+    display: none;
+  }
+
+  :global(html.motion-off) .pause .when-paused {
+    display: inline-flex;
+  }
+
+  :global(html.motion-off) .hold {
+    display: none;
+  }
+
+  /* Con "riduci movimento" non si muove nulla: i due comandi non servono. */
+  @media (prefers-reduced-motion: reduce) {
+    .controls {
+      display: none;
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     Telefoni e schermi bassi: in cima il film sotto un arco, poi il testo.
+     L'arco non supera i due quinti dello schermo: il titolo si vede subito.
+     ------------------------------------------------------------------ */
+  .stage {
+    display: grid;
+    grid-template-areas:
+      'film'
+      'controls'
+      'content';
+    padding-top: clamp(0.75rem, 3vw, 1.5rem);
+  }
+
+  .content {
+    grid-area: content;
+    display: grid;
+    gap: 2.5rem;
+    /* sugli schermi medi il testo sta in colonna sotto l'arco, con lo stesso margine */
+    max-width: 34rem;
+    margin-top: 1.1rem;
+    padding-bottom: clamp(2.5rem, 7vw, 4rem);
+  }
+
+
+  .film {
+    --film-w: min(100vw - var(--gutter) * 2, 34rem);
+    grid-area: film;
+    width: var(--film-w);
+    aspect-ratio: 4 / 5;
+    max-height: max(15rem, 42svh);
+    margin: 0 auto;
+    /* lo stesso arco delle altre immagini del sito, misurato sulla larghezza */
+    border-radius: calc(var(--film-w) / 2) calc(var(--film-w) / 2) 0 0 / calc(var(--film-w) * 0.425)
+      calc(var(--film-w) * 0.425) 0 0;
+  }
+
+  .controls {
+    grid-area: controls;
+    justify-content: space-between;
+    width: min(100% - var(--gutter) * 2, 34rem);
+    margin: 0.25rem auto 0;
+    color: var(--ink-soft);
+  }
+
+  .controls button {
+    font-size: 0.85rem;
+  }
+
+  /* la seconda parte dell'invito resta per chi usa un lettore di schermo */
+  .hold-more {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .scrim {
+    display: none;
+  }
+
+  .second {
+    order: 2;
+  }
+
+  /* ------------------------------------------------------------------
+     Schermi larghi: il film a tutta larghezza dietro il titolo.
+     ------------------------------------------------------------------ */
+  @media (min-width: 961px) and (min-height: 560px) {
+    .stage {
+      display: block;
+      min-height: min(calc(100svh - var(--stage-top)), 56rem);
+      padding-top: 0;
+      color: var(--ink);
+    }
+
+    .film {
+      position: absolute;
+      inset: 0;
+      width: auto;
+      max-height: none;
+      aspect-ratio: auto;
+      margin: 0;
+      border-radius: 0;
+    }
+
+    .hold-more {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+    }
+
+    .controls button {
+      font-size: 0.9rem;
+    }
+
+    .scrim {
+      display: block;
+    }
+
+    /* un velo di nebbia chiara dietro il testo: l'albero resta nitido tutto intorno */
+    .scrim--light {
+      background:
+        radial-gradient(ellipse 50% 70% at 17% 52%, rgb(246 240 228 / 0.95) 0%, rgb(246 240 228 / 0.88) 48%, rgb(246 240 228 / 0) 100%),
+        linear-gradient(90deg, rgb(246 240 228 / 0.6) 0%, rgb(246 240 228 / 0) 40%);
+    }
+
+    .scrim--dark {
+      background: linear-gradient(90deg, rgb(31 51 25 / 0.78) 0%, rgb(31 51 25 / 0.5) 44%, rgb(31 51 25 / 0) 78%);
+      opacity: 0;
+    }
+
+    .content {
+      display: block;
+      min-height: inherit;
+      max-width: var(--wrap);
+      margin-top: 0;
+      padding-bottom: 0;
+      pointer-events: none;
+    }
+
+    .content :global(a),
+    .content :global(button) {
+      pointer-events: auto;
+    }
+
+    .first {
+      max-width: min(36rem, 46vw);
+      padding-block: clamp(3rem, 9vh, 6rem) 6rem;
+    }
+
+    .controls {
+      position: absolute;
+      z-index: 4;
+      /* nell'angolo in basso a destra, su due righe: il tronco e la colonna del testo restano liberi */
+      right: 1.25rem;
+      bottom: 1.25rem;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+      width: auto;
+      margin: 0;
+      padding: 0.2rem 0.9rem;
+      /* una targhetta di carta: leggibile sia sulla nebbia chiara sia sotto la chioma scura */
+      --row: 2.75rem;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-m);
+      color: var(--ink);
+    }
+
+    .controls button {
+      min-height: var(--row);
+    }
+
+    @media (pointer: fine) {
+      .controls {
+        --row: 2.1rem;
+      }
+    }
+
+    /* Senza scorrimento guidato (movimento fermo, niente JavaScript): la frase resta sotto il testo. */
+    .second {
+      max-width: 36rem;
+      padding-bottom: 5rem;
+      margin-top: -3.5rem;
+    }
+
+    .second .voice {
+      font-size: clamp(1.5rem, 2.4vw, 2rem);
+    }
+
+    /* --- Il film resta fermo mentre la pagina scorre per un'altezza di schermo --- */
+    .hero:global(.is-pinned) {
+      height: calc(200svh - var(--stage-top));
+    }
+
+    .hero:global(.is-pinned) .stage {
+      position: sticky;
+      top: var(--stage-top);
+      height: calc(100svh - var(--stage-top));
+      min-height: 0;
+    }
+
+    .hero:global(.is-pinned) .content {
+      height: 100%;
+      min-height: 0;
+    }
+
+    .hero:global(.is-pinned) .first {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      padding: 0;
+      margin-top: -1.5rem;
+      transform: translateY(-50%);
+    }
+
+    .hero:global(.is-pinned) .second {
+      position: absolute;
+      left: 0;
+      bottom: 22%;
+      max-width: 40rem;
+      margin: 0;
+      padding: 0;
+      opacity: 0;
+      color: var(--on-evening);
+    }
+
+    .hero:global(.is-pinned) .second .voice {
+      font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+      color: var(--on-evening);
+    }
+
+    .hero:global(.is-pinned) .second .arrow-link {
+      color: var(--on-evening);
+    }
+
+    .hero:global(.is-pinned) .second .arrow-link:focus-visible {
+      outline-color: var(--on-evening);
+    }
+
+  }
+
+  /* Schermi larghi ma bassi (portatili): il testo si stringe per stare tutto nell'apertura. */
+  @media (min-width: 961px) and (min-height: 560px) and (max-height: 760px) {
+    h1,
+    .hero[data-lang='en'] h1 {
+      font-size: clamp(2.2rem, 7.6vh, 3.6rem);
+    }
+
+    .lead {
+      margin-top: 1rem;
+      font-size: 1.0625rem;
+      line-height: 1.5;
+    }
+
+    .btn-row {
+      margin-top: 1.25rem;
+    }
+
+    .first :global(.reassure) {
+      margin-top: 0.6rem;
+    }
+  }
+
+  .stage:global(.is-holding) .film {
+    cursor: grabbing;
+  }
+
+  @media (hover: hover) {
+    .film {
+      cursor: grab;
+    }
+  }
+</style>

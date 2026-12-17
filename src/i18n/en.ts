@@ -49,15 +49,14 @@ export const en: Dict = typo({
     note: 'More than 25 years of experience',
     quoteLabel: 'Quotation',
     quote: 'Even in the last moment of our lives we have the chance to change our destiny.',
-    quoteCredit: 'Photo: Jonny Gios / Unsplash',
 
     explorerTitle: 'Where would you like to begin?',
 
     approachTitle: 'Therapeutic approach',
     approachLead:
-      'Alongside the treatment of symptoms, the psychodynamic approach involves a wider work aimed at developing personal resources.',
+      'Alongside the treatment of symptoms, the psychodynamic approach involves broader work aimed at developing personal resources.',
     approachText: [
-      'The essence of psychodynamic psychotherapy is the exploration of those aspects of the Self that are not fully known to the patient, and of their consequences on behaviour, especially in close relationships and in any psychological symptoms.',
+      'The essence of psychodynamic psychotherapy is the exploration of those aspects of the Self that are not fully known to the patient, and of their consequences for behaviour, especially in close relationships and in any psychological symptoms.',
       'Through the therapeutic relationship the patient can recognise and understand their own unconscious patterns, integrate them into awareness, and develop a greater knowledge of themselves.',
     ],
     frequencyLabel: 'How often.',
@@ -115,7 +114,7 @@ export const en: Dict = typo({
       },
       {
         q: 'What is Dott.ssa Dingi’s therapeutic approach?',
-        a: 'The approach is psychodynamic: alongside the work on symptoms it involves a wider work aimed at developing personal resources and greater self-awareness.',
+        a: 'The approach is psychodynamic: alongside the work on symptoms it involves broader work aimed at developing personal resources and greater self-awareness.',
       },
       {
         q: 'Which difficulties does Dott.ssa Dingi work with?',
@@ -136,12 +135,18 @@ export const en: Dict = typo({
     rootTitle: 'All areas',
     rootIntro: 'There is no right place to start.',
     rootText:
-      'Enter the bubble that feels closest and move in one step at a time. You can go back whenever you like.',
+      'Choose the area that feels closest and move in one step at a time. You can go back whenever you like.',
+    rootLabel: 'Areas of help',
+    rootCount: 'starting points',
+    rootSteps: 'steps in each area',
+    rootEsc: 'to go back',
+    rootPictures: 'Illustrative images',
     crumbsLabel: 'Where you are',
     stepsNav: 'The three steps',
     deeper: 'Go deeper',
     steps: ['How it can feel', 'How we work together', 'The first step'],
     signalsNote: 'Everyone is different: you do not need to recognise yourself in all of it, or to have a diagnosis.',
+    medicalNote: 'If there are physical symptoms, talk to your doctor as well: a physical cause should be ruled out first.',
     pathsLink: 'See the therapy paths',
     next: 'Next:',
     call: 'Call now',
@@ -178,7 +183,7 @@ export const en: Dict = typo({
   },
 
   about: {
-    title: 'Dott.ssa Elisa Dingi: training and experience | Psychologist in Bologna',
+    title: 'Dott.ssa Elisa Dingi, psychologist in Bologna: training',
     description:
       'Dott.ssa Elisa Dingi, psychologist and psychotherapist in Bologna: University of Bologna degree, specialisation in psychotherapy, in practice since 2001.',
     label: 'About',
@@ -190,16 +195,13 @@ export const en: Dict = typo({
   },
 
   therapies: {
-    title: 'Therapies and psychological support in Bologna | Dott.ssa Elisa Dingi',
+    title: 'Therapies and support in Bologna | Dott.ssa Elisa Dingi',
     description:
       'Individual therapy, couples therapy, parenting consultation, therapy with adolescents and addictions: the paths offered by Dott.ssa Elisa Dingi in Bologna.',
     label: 'Therapies',
     h1: 'The paths I offer',
     lead: 'Every person, every couple and every family arrives with a different question. If you are not sure which path is yours, we work it out together in the first session.',
     jumpLabel: 'Paths on this page',
-    talk: 'Let’s talk',
-    photoAlt: 'Hills in the morning mist, with a bell tower rising among the trees.',
-    photoCredit: 'Photo: Nikola Tomašić / Unsplash',
     readMore: 'Read more',
   },
 
@@ -208,10 +210,10 @@ export const en: Dict = typo({
     description:
       'Clear, sourced articles on anxiety, panic attacks, couples therapy, teenagers, family mediation and how to choose a psychologist in Bologna.',
     label: 'Articles',
-    h1: 'Common questions, clear answers',
-    lead: 'What is happening to me, when to ask for help, who to turn to. Each article answers one question, names its sources and says when it was checked.',
+    h1: 'Clear answers, one question at a time',
+    lead: 'What is happening to me, when to ask for help, who to turn to. Each article answers one question, names its sources and gives the date they were checked.',
     breadcrumbHome: 'Home',
-    verified: 'Checked on',
+    verified: 'Sources checked on',
     minutes: 'min read',
     summaryTitle: 'In brief',
     tocTitle: 'In this article',
@@ -234,11 +236,11 @@ export const en: Dict = typo({
   },
 
   privacy: {
-    title: 'Privacy and cookies | Dott.ssa Elisa Dingi',
+    title: 'Privacy | Dott.ssa Elisa Dingi',
     description: 'Privacy and cookie notice for the website of Dott.ssa Elisa Dingi.',
     label: 'Notice',
-    h1: 'Privacy and cookies',
-    lead: 'In short: this site uses no profiling cookies, keeps no visitor statistics and does not store the messages you write.',
+    h1: 'Privacy',
+    lead: 'In short: this site sets no cookies, keeps no visitor statistics and does not store the messages you write.',
     sections: [
       {
         id: 'titolare',
@@ -253,6 +255,7 @@ export const en: Dict = typo({
         html: [
           '<strong>Browsing.</strong> No personal data are required to visit the site. As with any website, the hosting provider may briefly record some technical data (for example IP address, date and time of the request) for the sole purpose of keeping the service running and secure.',
           '<strong>Contact.</strong> The “Write me a few lines” form sends nothing to this site: it prepares the message and opens it in your own email application, where you decide whether to send it. If you choose to write, call or use WhatsApp, the data you share (name, contact details, content of the message) are used only to reply to you and to arrange an appointment.',
+          '<strong>First-session request.</strong> It works the same way: the answers you choose stay in your browser, make up a message and open it in WhatsApp or in your email application. The site does not save or receive them: you decide whether to send the message.',
           'Please do not include very personal information or details about your health in a first message: we can talk about them, if you wish, directly and in confidence.',
         ],
       },
@@ -260,8 +263,7 @@ export const en: Dict = typo({
         id: 'cookie',
         title: 'Cookies',
         html: [
-          'This site uses no profiling cookies and no visit analytics. Fonts and images are hosted on the site itself, with no requests to external services.',
-          'Links to WhatsApp and to the map (OpenStreetMap) open third-party services, which apply their own privacy notices.',
+          'This site sets no cookies of any kind and uses no visit analytics. The details are on the <a href="/en/cookies/">Cookies</a> page.',
         ],
       },
       {

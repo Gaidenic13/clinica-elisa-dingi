@@ -1,0 +1,1321 @@
+---
+// La richiesta di primo colloquio, un passo alla volta. Sei passi brevi, tutti
+// facoltativi; alla fine un riepilogo e due modi per inviare: WhatsApp o email.
+//
+// Riservatezza (regola ferma): il sito non salva e non trasmette nulla. Le
+// risposte vivono solo nella pagina aperta (nessun localStorage, nessun
+// cookie, nessuna richiesta di rete). Il messaggio si apre nell'app di chi
+// scrive e parte solo quando lo invia da lì.
+//
+// Senza JavaScript il modulo non compare: al suo posto ci sono i tre contatti
+// diretti (telefono, WhatsApp, email).
+//
+// Il contesto di partenza (area, percorso, per chi) arriva dal frammento
+// dell'indirizzo (#area=…&percorso=…&per=…), che il browser non invia mai al
+// server. Dall'esterno si usano due eventi sull'elemento radice:
+// "ar:prefill" ({ hash }) e "ar:focus".
+import Icon from './Icon.astro';
+import Todo from './Todo.astro';
+import { site } from '../data/site';
+import { appointment, DAY_IDS, PERCORSO_BY_PER } from '../data/appointment';
+import { getContent } from '../i18n/content';
+import { path, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  /** Prefisso degli id: diverso per ogni copia del modulo nella stessa pagina. */
+  uid?: string;
+}
+
+const { lang, uid = 'rc' } = Astro.props;
+const a = appointment(lang);
+const f = a.form;
+const s = a.summary;
+const u = ui(lang);
+const { aree, terapie } = getContent(lang);
+
+const TOTAL = 6;
+const id = (name: string) => `${uid}-${name}`;
+
+// Se lo studio ha indicato i giorni di ricevimento compaiono solo quelli.
+const days = site.days.length ? DAY_IDS.filter((day) => site.days.includes(day)) : [...DAY_IDS];
+
+const rows = [
+  { key: 'per', label: s.rows.per, step: 1 },
+  { key: 'area', label: s.rows.area, step: 2 },
+  { key: 'percorso', label: s.rows.percorso, step: 3 },
+  { key: 'quando', label: s.rows.quando, step: 4 },
+  { key: 'da', label: s.rows.da, step: 4 },
+  { key: 'canale', label: s.rows.canale, step: 5 },
+  { key: 'chi', label: s.rows.chi, step: 5 },
+];
+
+// Ciò che serve allo script: nessun testo è scritto nel codice.
+const config = {
+  locale: lang === 'it' ? 'it-IT' : 'en-GB',
+  whatsapp: site.whatsappHref,
+  email: site.email,
+  byPer: PERCORSO_BY_PER,
+  empty: s.empty,
+  missingName: s.missingName,
+  missingContact: s.missingContact,
+  missingBoth: s.missingBoth,
+  fromWeek: s.fromWeek,
+  errors: a.contact.errors,
+  message: a.message,
+};
+---
+
+<div class="ar" data-appointment-request data-uid={uid}>
+  <noscript>
+    <div class="ar-nojs">
+      <p>{f.noscript.text}</p>
+      <ul>
+        <li><a href={site.phoneHref}>{f.noscript.call} {site.phone}</a></li>
+        <li><a href={site.whatsappHref} rel="noopener">{f.noscript.whatsapp}</a></li>
+        <li><a href={`mailto:${site.email}`}>{f.noscript.email} {site.email}</a></li>
+      </ul>
+      <p class="ar-small">{u.noData}</p>
+    </div>
+  </noscript>
+
+  <form class="ar-form" data-ar-form novalidate autocomplete="off">
+    <ol class="ar-track" aria-hidden="true">
+      {Array.from({ length: TOTAL }).map((_, index) => <li data-ar-mark class:list={[index === 0 && 'is-now']} />)}
+    </ol>
+
+    <!-- 1. Per chi è -->
+    <div class="ar-step is-current" data-ar-step="1">
+      <fieldset>
+        <legend>
+          <h3 id={id('passo-1')} tabindex="-1" data-ar-title>
+            <span class="ar-count">{f.step(1, TOTAL)}</span>
+            <span class="ar-question">{a.who.title}</span>
+          </h3>
+        </legend>
+        <div class="ar-options ar-options--two">
+          {
+            a.who.options.map((option) => (
+              <label class="ar-option">
+                <input type="radio" name="per" value={option.id} data-msg={option.msg} />
+                <span class="ar-text" data-ar-text>
+                  {option.label}
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+    </div>
+
+    <!-- 2. Di che cosa -->
+    <div class="ar-step" data-ar-step="2">
+      <fieldset aria-describedby={id('aiuto-2')}>
+        <legend>
+          <h3 id={id('passo-2')} tabindex="-1" data-ar-title>
+            <span class="ar-count">{f.step(2, TOTAL)}</span>
+            <span class="ar-question">{a.topic.title}</span>
+          </h3>
+        </legend>
+        <p class="ar-hint" id={id('aiuto-2')}>{a.topic.hint}</p>
+        <div class="ar-options ar-options--two">
+          {
+            aree.map((area) => (
+              <label class={`ar-option tint-${area.tint}`}>
+                <input type="radio" name="area" value={area.id} />
+                <span class="ar-text" data-ar-text>
+                  {area.title}
+                </span>
+                {/* la stessa fotografia che l'area ha nel menu della home, in piccolo */}
+                <span class="ar-swatch" aria-hidden="true">
+                  <picture>
+                    <source type="image/avif" srcset={`/images/riparo/aree/${area.id}-480.avif`} />
+                    <source type="image/webp" srcset={`/images/riparo/aree/${area.id}-480.webp`} />
+                    <img src={`/images/riparo/aree/${area.id}.jpg`} alt="" width="80" height="80" loading="lazy" decoding="async" />
+                  </picture>
+                </span>
+              </label>
+            ))
+          }
+          <label class="ar-option ar-option--wide">
+            <input type="radio" name="area" value={a.topic.unsure.id} data-msg={a.topic.unsure.msg} />
+            <span class="ar-text" data-ar-text>
+              {a.topic.unsure.label}
+            </span>
+            <span class="ar-swatch" aria-hidden="true">
+              <picture>
+                <source type="image/avif" srcset={`/images/riparo/aree/${'non-so-da-dove-cominciare'}-480.avif`} />
+                <source type="image/webp" srcset={`/images/riparo/aree/${'non-so-da-dove-cominciare'}-480.webp`} />
+                <img src={`/images/riparo/aree/${'non-so-da-dove-cominciare'}.jpg`} alt="" width="80" height="80" loading="lazy" decoding="async" />
+              </picture>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+    </div>
+
+    <!-- 3. Tipo di percorso -->
+    <div class="ar-step" data-ar-step="3">
+      <fieldset aria-describedby={id('aiuto-3')}>
+        <legend>
+          <h3 id={id('passo-3')} tabindex="-1" data-ar-title>
+            <span class="ar-count">{f.step(3, TOTAL)}</span>
+            <span class="ar-question">{a.path.title}</span>
+          </h3>
+        </legend>
+        <p class="ar-hint" id={id('aiuto-3')}>{a.path.hint}</p>
+        <p class="ar-hint ar-hint--rule" data-ar-suggested hidden>{a.path.suggested}</p>
+        <div class="ar-options ar-options--two">
+          {
+            terapie.map((item) => (
+              <label class="ar-option">
+                <input type="radio" name="percorso" value={item.id} />
+                <span class="ar-text" data-ar-text>
+                  {item.title}
+                </span>
+              </label>
+            ))
+          }
+          <label class="ar-option">
+            <input type="radio" name="percorso" value={a.path.mediation.id} />
+            <span class="ar-text" data-ar-text>
+              {a.path.mediation.label}
+            </span>
+          </label>
+          <label class="ar-option ar-option--wide">
+            <input type="radio" name="percorso" value={a.path.unsure.id} data-msg={a.path.unsure.msg} />
+            <span class="ar-text" data-ar-text>
+              {a.path.unsure.label}
+            </span>
+          </label>
+        </div>
+      </fieldset>
+    </div>
+
+    <!-- 4. Quando -->
+    <div class="ar-step" data-ar-step="4">
+      <h3 id={id('passo-4')} tabindex="-1" data-ar-title>
+        <span class="ar-count">{f.step(4, TOTAL)}</span>
+        <span class="ar-question">{a.when.title}</span>
+      </h3>
+      <p class="ar-hint ar-hint--rule ar-hint--ink">{a.when.note}</p>
+      {
+        site.hours && (
+          <p class="ar-hint">
+            {a.when.hoursLabel} {site.hours}
+          </p>
+        )
+      }
+      {
+        !site.days.length && site.showPlaceholders && (
+          <p class="ar-hint">
+            <Todo what="giorni e orari di ricevimento" lang={lang} />
+          </p>
+        )
+      }
+
+      <fieldset class="ar-set">
+        <legend class="ar-legend">{a.when.daysLegend}</legend>
+        <div class="ar-options ar-options--days">
+          {
+            days.map((day) => (
+              <label class="ar-option">
+                <input
+                  type="checkbox"
+                  name="giorni"
+                  value={day}
+                  data-msg={lang === 'it' ? a.when.days[day].toLowerCase() : a.when.days[day]}
+                />
+                <span class="ar-text">
+                  <span class="ar-day-full" data-ar-text>
+                    {a.when.days[day]}
+                  </span>
+                  <span class="ar-day-short" aria-hidden="true">
+                    {a.when.daysShort[day]}
+                  </span>
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="ar-set">
+        <legend class="ar-legend">{a.when.windowsLegend}</legend>
+        <div class="ar-options ar-options--windows">
+          {
+            a.when.windows.map((slot) => (
+              <label class="ar-option ar-option--window">
+                <input type="checkbox" name="fasce" value={slot.id} data-msg={slot.label.toLowerCase()} />
+                <span class="ar-text" data-ar-text>
+                  {slot.label}
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <div class="ar-field">
+        <label for={id('da')}>
+          {a.when.fromLabel} <span class="ar-aside">({f.optional})</span>
+        </label>
+        <input id={id('da')} name="da" type="date" data-ar-input="da" aria-describedby={id('da-aiuto')} />
+        <p class="ar-small" id={id('da-aiuto')}>{a.when.fromHint}</p>
+      </div>
+    </div>
+
+    <!-- 5. Come essere ricontattati -->
+    <div class="ar-step" data-ar-step="5">
+      <fieldset>
+        <legend>
+          <h3 id={id('passo-5')} tabindex="-1" data-ar-title>
+            <span class="ar-count">{f.step(5, TOTAL)}</span>
+            <span class="ar-question">{a.contact.title}</span>
+          </h3>
+        </legend>
+        <div class="ar-options ar-options--windows">
+          {
+            a.contact.channels.map((item) => (
+              <label class="ar-option">
+                <input type="radio" name="canale" value={item.id} />
+                <span class="ar-text" data-ar-text>
+                  {item.label}
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <p class="ar-hint">{a.contact.hint}</p>
+
+      <div class="ar-field">
+        <label for={id('nome')}>
+          {a.contact.name} <span class="ar-aside">({f.needed})</span>
+        </label>
+        <input id={id('nome')} name="nome" type="text" autocomplete="name" aria-required="true" data-ar-input="nome" />
+        <p class="ar-error" id={id('nome-errore')} data-ar-error="nome" hidden></p>
+      </div>
+
+      <div class="ar-field" data-ar-contact="telefono">
+        <label for={id('telefono')}>
+          {a.contact.phone} <span class="ar-aside">({f.needed})</span>
+        </label>
+        <input
+          id={id('telefono')}
+          name="telefono"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel"
+          aria-required="true"
+          data-ar-input="telefono"
+        />
+        <p class="ar-error" id={id('telefono-errore')} data-ar-error="telefono" hidden></p>
+      </div>
+
+      <div class="ar-field" data-ar-contact="email" hidden>
+        <label for={id('email')}>
+          {a.contact.email} <span class="ar-aside">({f.needed})</span>
+        </label>
+        <input
+          id={id('email')}
+          name="email"
+          type="email"
+          autocomplete="email"
+          autocapitalize="off"
+          spellcheck="false"
+          aria-required="true"
+          data-ar-input="email"
+        />
+        <p class="ar-error" id={id('email-errore')} data-ar-error="email" hidden></p>
+      </div>
+    </div>
+
+    <!-- 6. Riepilogo e invio -->
+    <div class="ar-step" data-ar-step="6">
+      <h3 id={id('passo-6')} tabindex="-1" data-ar-title>
+        <span class="ar-count">{f.step(6, TOTAL)}</span>
+        <span class="ar-question">{s.title}</span>
+      </h3>
+      <p class="ar-hint">{s.lead}</p>
+
+      <dl class="ar-summary">
+        {
+          rows.map((row) => (
+            <div>
+              <dt>{row.label}</dt>
+              <dd class="ar-value is-empty" data-ar-out={row.key}>
+                {s.empty}
+              </dd>
+              <dd class="ar-edit-cell">
+                <button class="ar-edit" type="button" data-ar-goto={row.step}>
+                  {s.edit}
+                  <span class="visually-hidden">: {row.label}</span>
+                </button>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <div class="ar-send">
+        <a class="btn btn--primary" href={site.whatsappHref} target="_blank" rel="noopener" data-ar-send="whatsapp">
+          {s.sendWhatsapp}
+        </a>
+        <a class="btn btn--outline" href={`mailto:${site.email}`} data-ar-send="email">{s.sendEmail}</a>
+      </div>
+      <p class="reassure">{u.reassure}</p>
+
+      <div class="ar-status" role="status">
+        <p data-ar-sent="whatsapp" hidden>
+          <strong>{s.sent.whatsapp}</strong>
+          {s.sent.fallback} <a href={`mailto:${site.email}`}>{site.email}</a>
+          {s.sent.or} <a href={site.phoneHref}>{site.phone}</a>.
+        </p>
+        <p data-ar-sent="email" hidden>
+          <strong>{s.sent.email}</strong>
+          {s.sent.fallback} <a href={`mailto:${site.email}`}>{site.email}</a>
+          {s.sent.or} <a href={site.phoneHref}>{site.phone}</a>.
+        </p>
+      </div>
+
+      <p class="ar-small ar-privacy">
+        {u.noData}
+        {s.ownApp}
+        <a href={path('privacy', lang)}>{s.privacy}</a>
+      </p>
+    </div>
+
+    <div class="ar-nav">
+      <button class="btn btn--primary" type="submit" data-ar-next>{f.next}</button>
+      <button class="btn btn--quiet" type="button" data-ar-skip>{f.skip}</button>
+      <button class="btn btn--quiet ar-back" type="button" data-ar-back hidden>
+        <Icon name="indietro" size={16} />
+        {f.back}
+      </button>
+    </div>
+    <p class="reassure ar-reassure">{u.reassure}</p>
+
+    <p class="ar-voice">
+      {f.voice}
+      <a href={site.phoneHref}>{u.callNow}</a>
+      <span class="figure">{site.phone}</span>
+    </p>
+  </form>
+
+  <script is:inline type="application/json" data-ar-config set:html={JSON.stringify(config).replace(/</g, '\\u003c')} />
+</div>
+
+<script is:inline>
+  (function () {
+    var each = Array.prototype.forEach;
+    var list = function (nodes) {
+      return Array.prototype.slice.call(nodes);
+    };
+
+    each.call(document.querySelectorAll('[data-appointment-request]'), function (root) {
+      // Lo script è scritto una volta per ogni copia del modulo: ognuna parte una volta sola.
+      if (root.getAttribute('data-ar-ready')) return;
+      root.setAttribute('data-ar-ready', 'true');
+
+      var form = root.querySelector('[data-ar-form]');
+      var cfg;
+      try {
+        cfg = JSON.parse(root.querySelector('[data-ar-config]').textContent);
+      } catch (error) {
+        return;
+      }
+
+      var steps = list(root.querySelectorAll('[data-ar-step]'));
+      var marks = list(root.querySelectorAll('[data-ar-mark]'));
+      var nextButton = root.querySelector('[data-ar-next]');
+      var skipButton = root.querySelector('[data-ar-skip]');
+      var backButton = root.querySelector('[data-ar-back]');
+      var suggested = root.querySelector('[data-ar-suggested]');
+      var total = steps.length;
+      var current = 1;
+      // Da dove arriva il percorso selezionato: 'link' (dal collegamento),
+      // 'user' (scelto a mano), 'auto' (proposto dal passo 1) oppure null.
+      var pathSource = null;
+
+      function still() {
+        if (window.movimento) return window.movimento.fermo();
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+
+      // ---- Lettura delle risposte: lo stato è nei campi, da nessun'altra parte ----
+      function inputs(name) {
+        return list(form.querySelectorAll('input[name="' + name + '"]'));
+      }
+
+      function picked(name) {
+        return inputs(name).filter(function (input) {
+          return input.checked;
+        });
+      }
+
+      function textOf(input) {
+        var text = input.closest('label').querySelector('[data-ar-text]');
+        return text ? text.textContent.trim() : '';
+      }
+
+      function msgOf(input) {
+        return input.getAttribute('data-msg') || textOf(input);
+      }
+
+      function choose(name, value) {
+        var found = false;
+        inputs(name).forEach(function (input) {
+          if (input.value === value) {
+            input.checked = true;
+            found = true;
+          }
+        });
+        return found;
+      }
+
+      function field(name) {
+        return form.querySelector('[data-ar-input="' + name + '"]');
+      }
+
+      function fill(template, value) {
+        return template.split('{v}').join(value);
+      }
+
+      // ---- Passo 3: il percorso proposto in base al passo 1 ----
+      function suggest() {
+        if (pathSource === 'link' || pathSource === 'user') return;
+        var per = picked('per')[0];
+        var target = per && cfg.byPer[per.value];
+        if (target && choose('percorso', target)) pathSource = 'auto';
+      }
+
+      function paintSuggested() {
+        if (suggested) suggested.hidden = !((pathSource === 'auto' || pathSource === 'link') && picked('percorso').length);
+      }
+
+      // ---- Passo 5: numero o email, secondo il canale scelto ----
+      function contactKind() {
+        var channel = picked('canale')[0];
+        return channel && channel.value === 'email' ? 'email' : 'telefono';
+      }
+
+      function setError(name, text) {
+        var input = field(name);
+        var box = form.querySelector('[data-ar-error="' + name + '"]');
+        box.textContent = text;
+        box.hidden = !text;
+        if (text) {
+          input.setAttribute('aria-invalid', 'true');
+          input.setAttribute('aria-describedby', box.id);
+        } else {
+          input.removeAttribute('aria-invalid');
+          input.removeAttribute('aria-describedby');
+        }
+      }
+
+      function paintContact() {
+        var kind = contactKind();
+        ['telefono', 'email'].forEach(function (name) {
+          form.querySelector('[data-ar-contact="' + name + '"]').hidden = name !== kind;
+          if (name !== kind) setError(name, '');
+        });
+      }
+
+      // Nessun controllo oltre "non vuoto" e una forma di email plausibile.
+      function problem(name) {
+        var value = field(name).value.trim();
+        if (name === 'nome') return value ? '' : cfg.errors.name;
+        if (name === 'telefono') return value ? '' : cfg.errors.phone;
+        if (!value) return cfg.errors.email;
+        return /^\S+@\S+\.\S+$/.test(value) ? '' : cfg.errors.emailShape;
+      }
+
+      /** Mostra gli errori accanto ai campi; restituisce il primo campo da correggere. */
+      function validate() {
+        var first = null;
+        ['nome', contactKind()].forEach(function (name) {
+          var text = problem(name);
+          setError(name, text);
+          if (text && !first) first = field(name);
+        });
+        return first;
+      }
+
+      // ---- Riepilogo e messaggio ----
+      function dateText() {
+        var input = field('da');
+        if (!input.value || (input.validity && !input.validity.valid)) return '';
+        var parts = input.value.split('-');
+        if (parts.length !== 3) return '';
+        var day = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (isNaN(day.getTime())) return '';
+        try {
+          return day.toLocaleDateString(cfg.locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        } catch (error) {
+          return input.value;
+        }
+      }
+
+      function answers() {
+        return {
+          per: picked('per')[0],
+          area: picked('area')[0],
+          percorso: picked('percorso')[0],
+          giorni: picked('giorni'),
+          fasce: picked('fasce'),
+          da: dateText(),
+          canale: picked('canale')[0],
+          nome: field('nome').value.trim(),
+          recapito: field(contactKind()).value.trim(),
+        };
+      }
+
+      /** Il testo del messaggio: solo le righe a cui è stata data una risposta. */
+      // "brief": senza l'area e il percorso. Serve per WhatsApp, dove il testo viaggia nell'indirizzo
+      // del collegamento e raggiunge il servizio già all'apertura: lì non deve esserci nulla che
+      // riguardi la salute. Per email il testo resta nell'app di posta di chi scrive.
+      function compose(a, brief) {
+        var m = cfg.message;
+        var lines = [];
+        if (a.per) lines.push(fill(m.per, msgOf(a.per)));
+        if (a.area && !brief) lines.push(fill(m.area, msgOf(a.area)));
+        if (a.percorso && !brief) lines.push(fill(m.percorso, msgOf(a.percorso)));
+        if (a.giorni.length) lines.push(fill(m.giorni, a.giorni.map(msgOf).join(', ')));
+        if (a.fasce.length) lines.push(fill(m.fasce, a.fasce.map(msgOf).join(', ')));
+        if (a.da) lines.push(fill(m.da, a.da));
+        if (a.recapito) lines.push(fill(m.contatto[a.canale ? a.canale.value : 'none'], a.recapito));
+        var text = m.greeting + '\n' + m.opening;
+        if (lines.length) text += '\n\n' + lines.join('\n');
+        text += '\n\n' + m.thanks;
+        if (a.nome) text += '\n' + a.nome;
+        return text;
+      }
+
+      function out(key, text, missing) {
+        var cell = root.querySelector('[data-ar-out="' + key + '"]');
+        cell.textContent = text || cfg.empty;
+        cell.classList.toggle('is-empty', !text);
+        cell.classList.toggle('is-missing', !!missing);
+      }
+
+      function summarise() {
+        var a = answers();
+        out('per', a.per ? textOf(a.per) : '');
+        out('area', a.area ? textOf(a.area) : '');
+        out('percorso', a.percorso ? textOf(a.percorso) : '');
+        out('quando', [a.giorni.map(textOf).join(', '), a.fasce.map(textOf).join(', ')].filter(Boolean).join(' · '));
+        out('da', a.da ? fill(cfg.fromWeek, a.da) : '');
+        out('canale', a.canale ? textOf(a.canale) : '');
+        // Il recapito non va a capo a metà (un numero spezzato si legge male).
+        var reach = a.recapito.replace(/ /g, '\u00a0');
+        var who = cfg.missingBoth;
+        if (a.nome || reach) who = [a.nome || cfg.missingName, reach || cfg.missingContact].join(' · ');
+        out('chi', who, !a.nome || !reach);
+
+        // I due collegamenti di invio portano il messaggio nell'app di chi scrive.
+        var text = compose(a);
+        root.querySelector('[data-ar-send="whatsapp"]').href = cfg.whatsapp + '?text=' + encodeURIComponent(compose(a, true));
+        root.querySelector('[data-ar-send="email"]').href =
+          'mailto:' +
+          cfg.email +
+          '?subject=' +
+          encodeURIComponent(cfg.message.subject) +
+          '&body=' +
+          encodeURIComponent(text.replace(/\n/g, '\r\n'));
+      }
+
+      // La nota "il messaggio è pronto" vale per l'invio appena fatto: se si
+      // torna a cambiare una risposta, scompare.
+      function hideSent() {
+        each.call(root.querySelectorAll('[data-ar-sent]'), function (note) {
+          note.hidden = true;
+        });
+      }
+
+      // ---- Un passo alla volta ----
+      function show(number, options) {
+        options = options || {};
+        current = Math.max(1, Math.min(total, number));
+        steps.forEach(function (step, index) {
+          step.classList.toggle('is-current', index + 1 === current);
+          step.classList.remove('ar-enter');
+        });
+        marks.forEach(function (mark, index) {
+          mark.classList.toggle('is-done', index + 1 < current);
+          mark.classList.toggle('is-now', index + 1 === current);
+        });
+        root.setAttribute('data-ar-current', String(current));
+        backButton.hidden = current === 1;
+        nextButton.hidden = current === total;
+        skipButton.hidden = current === total;
+        paintSuggested();
+        if (current === total) summarise();
+        else hideSent();
+        if (options.quiet) return;
+
+        var step = steps[current - 1];
+        // Una breve entrata, solo se il movimento non è fermo.
+        if (!still()) {
+          void step.offsetWidth;
+          step.classList.add('ar-enter');
+        }
+        var target = options.focus || step.querySelector('[data-ar-title]');
+        if (target) target.focus();
+      }
+
+      var contactStep = Number(field('nome').closest('[data-ar-step]').getAttribute('data-ar-step'));
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (current >= total) return;
+        if (current === contactStep) {
+          var bad = validate();
+          if (bad) {
+            bad.focus();
+            return;
+          }
+        }
+        show(current + 1);
+      });
+
+      skipButton.addEventListener('click', function () {
+        show(current + 1);
+      });
+
+      backButton.addEventListener('click', function () {
+        show(current - 1);
+      });
+
+      root.addEventListener('click', function (event) {
+        var edit = event.target.closest('[data-ar-goto]');
+        if (edit) show(Number(edit.getAttribute('data-ar-goto')));
+      });
+
+      // A entrata finita la classe se ne va; se ne va anche quando chi naviga
+      // ferma (o riprende) il movimento: nessun passo resta a metà e nulla riparte.
+      function settle() {
+        steps.forEach(function (step) {
+          step.classList.remove('ar-enter');
+        });
+      }
+
+      ['animationend', 'animationcancel'].forEach(function (type) {
+        form.addEventListener(type, function (event) {
+          if (event.target.classList) event.target.classList.remove('ar-enter');
+        });
+      });
+
+      document.addEventListener('ambient-motion', settle);
+
+      form.addEventListener('change', function (event) {
+        var name = event.target.name;
+        if (name === 'per') suggest();
+        if (name === 'percorso') pathSource = 'user';
+        if (name === 'canale') paintContact();
+        paintSuggested();
+      });
+
+      // Un errore scompare appena il campo torna a posto.
+      form.addEventListener('input', function (event) {
+        var name = event.target.getAttribute('data-ar-input');
+        if (name && event.target.getAttribute('aria-invalid') && !problem(name)) setError(name, '');
+      });
+
+      // ---- Invio: il messaggio si apre nell'app di chi scrive ----
+      each.call(root.querySelectorAll('[data-ar-send]'), function (link) {
+        link.addEventListener('click', function (event) {
+          var bad = validate();
+          if (bad) {
+            event.preventDefault();
+            show(contactStep, { focus: bad });
+            return;
+          }
+          summarise();
+          var kind = link.getAttribute('data-ar-send');
+          // Chi non ha l'app configurata non resta senza una strada.
+          window.setTimeout(function () {
+            each.call(root.querySelectorAll('[data-ar-sent]'), function (note) {
+              note.hidden = note.getAttribute('data-ar-sent') !== kind;
+            });
+          }, 0);
+        });
+      });
+
+      // ---- Il contesto di partenza, dal frammento dell'indirizzo ----
+      function applyHash(hash) {
+        var raw = String(hash || '').replace(/^#/, '');
+        if (raw.indexOf('=') === -1) return false;
+        var applied = false;
+        raw.split('&').forEach(function (pair) {
+          var cut = pair.indexOf('=');
+          if (cut < 1) return;
+          var key = pair.slice(0, cut);
+          var value;
+          try {
+            value = decodeURIComponent(pair.slice(cut + 1));
+          } catch (error) {
+            return;
+          }
+          // I valori sconosciuti non fanno nulla: si accetta solo ciò che esiste tra le opzioni.
+          if (key === 'per' || key === 'area' || key === 'percorso') {
+            if (!choose(key, value)) return;
+            if (key === 'percorso') pathSource = 'link';
+            applied = true;
+          }
+        });
+        if (applied) {
+          suggest();
+          paintSuggested();
+          if (current === total) summarise();
+        }
+        return applied;
+      }
+
+      root.addEventListener('ar:prefill', function (event) {
+        applyHash(event.detail && event.detail.hash);
+      });
+
+      root.addEventListener('ar:focus', function () {
+        var title = steps[current - 1].querySelector('[data-ar-title]');
+        if (title) title.focus({ preventScroll: true });
+      });
+
+      // Nella pagina (non nella finestra) il contesto si legge dall'indirizzo e
+      // poi si toglie: non resta nella barra, nei segnalibri o nei link copiati.
+      if (!root.closest('dialog')) {
+        var readLocation = function () {
+          if (applyHash(window.location.hash) && window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+        };
+        readLocation();
+        window.addEventListener('hashchange', readLocation);
+      }
+
+      // "Dalla settimana del…": non prima di oggi.
+      var today = new Date();
+      var two = function (value) {
+        return (value < 10 ? '0' : '') + value;
+      };
+      field('da').min = today.getFullYear() + '-' + two(today.getMonth() + 1) + '-' + two(today.getDate());
+
+      paintContact();
+      show(1, { quiet: true });
+    });
+  })();
+</script>
+
+<style>
+  .ar {
+    container-type: inline-size;
+  }
+
+  /* Senza JavaScript: i contatti diretti al posto di un modulo che non risponderebbe. */
+  :global(html:not(.js)) .ar-form {
+    display: none;
+  }
+
+  .ar [hidden] {
+    display: none !important;
+  }
+
+  .ar-nojs ul {
+    display: grid;
+    gap: 0.25rem;
+    margin: 1rem 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ar-nojs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+  }
+
+  /* ---------- Il filo dei passi ---------- */
+
+  .ar-track {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    height: 4px;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ar-track li {
+    flex: 1;
+    height: 2px;
+    background: var(--line-strong);
+  }
+
+  .ar-track li.is-done {
+    background: var(--ink-soft);
+  }
+
+  /* Il passo in corso: l'unico segno in terracotta (con la fascia oraria scelta). */
+  .ar-track li.is-now {
+    height: 4px;
+    background: var(--terra-500);
+  }
+
+  /* ---------- Un passo ---------- */
+
+  :global(html.js) .ar-step:not(.is-current) {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not(.motion-off)) .ar-step.ar-enter {
+      animation: ar-step-in 320ms var(--ease-out) backwards;
+    }
+  }
+
+  @keyframes ar-step-in {
+    from {
+      opacity: 0;
+      translate: 0 var(--rise);
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    display: block;
+    width: 100%;
+    padding: 0;
+  }
+
+  h3 {
+    display: grid;
+    gap: 0.45rem;
+    width: fit-content;
+    max-width: 100%;
+    font-size: clamp(1.5rem, 2.4vw, 1.85rem);
+  }
+
+  h3:focus-visible {
+    outline-offset: 6px;
+  }
+
+  .ar-count {
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .ar-hint {
+    max-width: 36rem;
+    margin-top: 0.75rem;
+    color: var(--ink-soft);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .ar-hint--rule {
+    padding-left: 0.9rem;
+    border-left: 2px solid var(--line-strong);
+  }
+
+  .ar-hint--ink {
+    color: var(--ink);
+  }
+
+  .ar-small {
+    color: var(--ink-soft);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  .ar-set {
+    margin-top: 1.5rem;
+  }
+
+  .ar-legend {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  /* ---------- Le opzioni: grandi, facili da toccare ---------- */
+
+  .ar-options {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+  }
+
+  .ar-set .ar-options {
+    margin-top: 0.6rem;
+  }
+
+  .ar-options--days {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* I giorni: dove lo spazio è poco si vede la sigla (Lun, Mar…); il nome
+     intero resta per chi usa uno screen reader. */
+  .ar-day-full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  @container (min-width: 20.25rem) {
+    .ar-day-full {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip: auto;
+    }
+
+    .ar-day-short {
+      display: none;
+    }
+  }
+
+  @container (min-width: 31rem) {
+    .ar-options--days,
+    .ar-options--windows {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @container (min-width: 34rem) {
+    .ar-options--two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ar-option--wide {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .ar-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--line-control);
+    border-radius: var(--radius-m);
+    background: var(--white);
+    line-height: 1.3;
+    cursor: pointer;
+    transition: border-color var(--fast) var(--ease);
+  }
+
+  /* Solo dove c'è un puntatore: sul tocco il bordo non resta "acceso" dopo il tap. */
+  @media (hover: hover) {
+    .ar-option:hover {
+      border-color: var(--ink);
+    }
+  }
+
+  .ar-option input {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    accent-color: var(--green);
+    cursor: pointer;
+  }
+
+  .ar-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* La bolla dell'area, con la sua tinta (la stessa dell'esploratore in home). */
+  .ar-swatch {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--tint);
+  }
+
+  .ar-swatch :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* La fascia oraria scelta: il segno in terracotta. */
+  .ar-option--window input {
+    accent-color: var(--terra-700);
+  }
+
+  @supports selector(:has(*)) {
+    /* Il fuoco resta sul controllo (anello verde); l'opzione intera lo accompagna. */
+    .ar-option:has(input:focus-visible) {
+      border-color: var(--ink);
+    }
+
+    .ar-option:has(input:checked) {
+      padding: calc(0.55rem - 1px) calc(0.9rem - 1px);
+      border-width: 2px;
+      border-color: var(--green);
+    }
+
+    .ar-option--window:has(input:checked) {
+      border-color: var(--terra-700);
+    }
+  }
+
+  /* ---------- Campi di testo ---------- */
+
+  .ar-field {
+    display: grid;
+    gap: 0.45rem;
+    max-width: 26rem;
+    margin-top: 1.25rem;
+  }
+
+  .ar-field label {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .ar-aside {
+    color: var(--ink-soft);
+    font-weight: 400;
+  }
+
+  .ar-field input {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--line-control);
+    border-radius: var(--radius-s);
+    background: var(--white);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .ar-field input:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 1px;
+    border-color: var(--green);
+  }
+
+  .ar-field input[aria-invalid='true'] {
+    border-color: var(--ink);
+    border-width: 2px;
+    padding: calc(0.7rem - 1px) calc(0.9rem - 1px);
+  }
+
+  .ar-error {
+    color: var(--ink);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  /* ---------- Riepilogo ---------- */
+
+  .ar-summary {
+    margin: 1.25rem 0 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-m);
+    background: var(--white);
+  }
+
+  .ar-summary > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.1rem 1rem;
+    padding: 0.6rem 0.5rem 0.65rem 1rem;
+  }
+
+  .ar-summary > div + div {
+    border-top: 1px solid var(--line);
+  }
+
+  .ar-summary dt {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .ar-summary dd {
+    margin: 0;
+  }
+
+  .ar-value {
+    grid-column: 1;
+    grid-row: 2;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+
+  .ar-edit-cell {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .ar-value.is-empty {
+    color: var(--ink-soft);
+  }
+
+  .ar-value.is-missing {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .ar-edit {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.5rem;
+    border: 0;
+    background: none;
+    color: var(--green);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .ar-edit:hover {
+    color: var(--green-deep);
+  }
+
+  @container (min-width: 30rem) {
+    .ar-summary > div {
+      grid-template-columns: 9.5rem minmax(0, 1fr) auto;
+      padding-block: 0.15rem;
+    }
+
+    .ar-value,
+    .ar-edit-cell {
+      grid-column: auto;
+      grid-row: auto;
+    }
+  }
+
+  /* ---------- Invio ---------- */
+
+  .ar-send {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .ar-status p {
+    margin-top: 1.25rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line-strong);
+    border-left: 3px solid var(--green);
+    border-radius: var(--radius-m);
+    background: var(--white);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .ar-status strong {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+  }
+
+  .ar-status a[href^='tel:'] {
+    white-space: nowrap;
+  }
+
+  .ar-privacy {
+    max-width: 36rem;
+    margin-top: 1.1rem;
+  }
+
+  /* Un'area di tocco più alta della riga, senza spostare il testo. */
+  .ar-privacy a {
+    display: inline-block;
+    margin-block: -0.75rem;
+    padding-block: 0.75rem;
+  }
+
+  /* ---------- Avanti, salta, indietro ---------- */
+
+  .ar-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    margin-top: 1.75rem;
+  }
+
+  /* "Salta" e "Indietro" sono parole corte: il bersaglio resta largo almeno 44px. */
+  .ar-nav .btn--quiet {
+    min-width: 2.75rem;
+    padding-inline: 0.5rem;
+  }
+
+  .ar-back {
+    margin-left: auto;
+  }
+
+  /* Nel riepilogo la rassicurazione sta accanto ai pulsanti di invio. */
+  .ar[data-ar-current='6'] .ar-reassure {
+    display: none;
+  }
+
+  .ar-voice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.6rem;
+    margin-top: 1.25rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+    color: var(--ink-soft);
+    font-size: 0.97rem;
+  }
+
+  .ar-voice a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+  }
+
+  @container (max-width: 26rem) {
+    .ar-nav .btn--primary,
+    .ar-send .btn {
+      width: 100%;
+    }
+  }
+</style>

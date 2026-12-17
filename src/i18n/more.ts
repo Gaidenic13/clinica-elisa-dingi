@@ -9,7 +9,7 @@ const it = {
     filterLabel: 'Articoli per categoria',
     featured: 'Da dove partire',
     readFeatured: 'Leggi l’articolo',
-    latest: 'Tutti gli articoli',
+    latest: 'Gli altri articoli',
     categoriesTitle: 'Le categorie',
     openCategory: 'Apri la categoria',
     backToAll: 'Tutti gli articoli',
@@ -19,7 +19,7 @@ const it = {
     moreIn: 'Tutti gli articoli di questa categoria',
     read: 'Leggi',
     homeTitle: 'Articoli',
-    homeLead: 'Risposte chiare alle domande più frequenti, con le fonti e la data di verifica.',
+    homeLead: 'Risposte chiare alle domande più frequenti, con le fonti.',
     homeAll: 'Tutti gli articoli',
   },
   next: {
@@ -31,12 +31,22 @@ const it = {
     contact: { label: 'Contatti', text: 'Telefono, WhatsApp o email per un primo colloquio.' },
     home: { label: 'Home', text: 'Lo studio, le aree di intervento e le domande frequenti.' },
   },
+  spotlight: {
+    voice: 'Da più di 25 anni accompagno persone, coppie e famiglie in uno spazio di ascolto autentico.',
+  },
+  paths: {
+    all: 'Tutti i percorsi, uno per uno',
+  },
+  faq: {
+    note: 'Non trovi la tua domanda? Puoi farmela direttamente.',
+    link: 'Scrivimi o chiamami',
+  },
   contactPage: {
     title: 'Contatti | Dott.ssa Elisa Dingi, psicologa a Bologna',
     description:
       'Contatti dello studio della Dott.ssa Elisa Dingi, psicologa e psicoterapeuta a Bologna: telefono, WhatsApp, email e indirizzo in Via Valdossola 20, zona Saragozza.',
     label: 'Contatti',
-    h1: 'Scrivimi o chiamami',
+    h1: 'Scrivimi o chiamami',
     lead: 'Il primo passo è un breve contatto: per telefono, su WhatsApp o per email. Ci accordiamo per un primo colloquio nel mio studio a Bologna.',
     detailsTitle: 'I recapiti',
     notesTitle: 'Prima di scrivere',
@@ -46,11 +56,9 @@ const it = {
       { title: 'Non è un servizio di emergenza', text: 'Se tu o un’altra persona siete in pericolo immediato, chiama il 112 o vai al pronto soccorso più vicino.' },
     ],
     urgentLink: 'Numeri per un aiuto urgente',
-    whereTitle: 'Dove si trova lo studio',
-    whereText: 'Via Valdossola 20, 40134 Bologna, in zona Saragozza (quartiere Porto-Saragozza).',
   },
   form: {
-    done: 'Il messaggio è pronto nella tua app di posta: per inviarlo premi «Invia» lì.',
+    done: 'Se la tua app di posta si è aperta, il messaggio è pronto: per inviarlo premi «Invia» lì.',
     fallback: 'Se non si è aperto nulla, scrivi direttamente a',
     or: 'oppure chiama il',
   },
@@ -80,8 +88,8 @@ const en: typeof it = {
     filterLabel: 'Articles by category',
     featured: 'Where to start',
     readFeatured: 'Read the article',
-    latest: 'All articles',
-    categoriesTitle: 'The categories',
+    latest: 'More articles',
+    categoriesTitle: 'Categories',
     openCategory: 'Open the category',
     backToAll: 'All articles',
     categoryLabel: 'Category',
@@ -90,7 +98,7 @@ const en: typeof it = {
     moreIn: 'All articles in this category',
     read: 'Read',
     homeTitle: 'Articles',
-    homeLead: 'Clear answers to common questions, with their sources and the date they were checked.',
+    homeLead: 'Clear answers to common questions, with their sources.',
     homeAll: 'All articles',
   },
   next: {
@@ -102,13 +110,23 @@ const en: typeof it = {
     contact: { label: 'Contact', text: 'Phone, WhatsApp or email to arrange a first session.' },
     home: { label: 'Home', text: 'The practice, the areas of help and common questions.' },
   },
+  spotlight: {
+    voice: 'For more than 25 years I have worked with individuals, couples and families in Bologna.',
+  },
+  paths: {
+    all: 'All the paths, one by one',
+  },
+  faq: {
+    note: 'Can’t find your question? You can ask me directly.',
+    link: 'Write to me or call',
+  },
   contactPage: {
     title: 'Contact | Dott.ssa Elisa Dingi, psychologist in Bologna',
     description:
       'Contact Dott.ssa Elisa Dingi, psychologist and psychotherapist in Bologna: phone, WhatsApp, email and address at Via Valdossola 20, Saragozza area.',
     label: 'Contact',
     h1: 'Write to me or call',
-    lead: 'The first step is a short contact: by phone, on WhatsApp or by email. We then arrange a first session at my practice in Bologna.',
+    lead: 'The first step is to get in touch: by phone, on WhatsApp or by email. We then arrange a first session at my practice in Bologna. The practice works in Italian: if you need another language, ask when you write.',
     detailsTitle: 'Contact details',
     notesTitle: 'Before you write',
     notes: [
@@ -117,11 +135,9 @@ const en: typeof it = {
       { title: 'This is not an emergency service', text: 'If you or someone else is in immediate danger, call 112 or go to the nearest emergency department.' },
     ],
     urgentLink: 'Numbers for urgent help',
-    whereTitle: 'Where the practice is',
-    whereText: 'Via Valdossola 20, 40134 Bologna, in the Saragozza area (Porto-Saragozza district).',
   },
   form: {
-    done: 'Your message is ready in your email app: press “Send” there to send it.',
+    done: 'If your email app opened, the message is ready: press “Send” there to send it.',
     fallback: 'If nothing opened, write directly to',
     or: 'or call',
   },

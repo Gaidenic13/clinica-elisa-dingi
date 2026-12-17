@@ -1,10 +1,13 @@
 ---
-// La pagina Contatti: recapiti e modulo, tre cose da sapere prima di
-// scrivere, dove si trova lo studio.
+// La pagina Contatti: le tre azioni dirette in apertura (primo colloquio,
+// telefono, WhatsApp), recapiti e modulo, tre cose da sapere prima di
+// scrivere, lo studio con la mappa e come arrivare.
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
+import Invite from '../components/Invite.astro';
 import NextSteps from '../components/NextSteps.astro';
-import { site } from '../data/site';
+import PageHero from '../components/PageHero.astro';
+import StudioSection from '../components/StudioSection.astro';
 import { getContent } from '../i18n/content';
 import { path, routes, type Lang } from '../i18n';
 import { more } from '../i18n/more';
@@ -36,20 +39,17 @@ const schema = [
 ---
 
 <Base lang={lang} title={c.title} description={c.description} alternates={routes.contact} schema={schema}>
-  <section class="page-hero page-hero--branch">
-    <div class="wrap">
-      <p class="label">{c.label}</p>
-      <h1>{c.h1}</h1>
-      <p class="lead">{c.lead}</p>
-    </div>
-  </section>
+  <!-- L'apertura: le tre azioni dirette, subito. -->
+  <PageHero lang={lang} label={c.label} title={c.h1} lead={c.lead} picture="portico-collina">
+    <Invite slot="actions" lang={lang} call="outline" whatsapp />
+  </PageHero>
 
   <Contact lang={lang} title={c.detailsTitle} compact />
 
   <section class="section section--ruled" aria-labelledby="prima-title">
     <div class="wrap cols">
-      <h2 id="prima-title">{c.notesTitle}</h2>
-      <div>
+      <h2 id="prima-title" data-reveal>{c.notesTitle}</h2>
+      <div data-reveal style="--i:1">
         <dl class="ruled notes">
           {
             c.notes.map((note) => (
@@ -65,24 +65,12 @@ const schema = [
     </div>
   </section>
 
-  <section class="section section--ruled" aria-labelledby="dove-title">
-    <div class="wrap cols">
-      <h2 id="dove-title">{c.whereTitle}</h2>
-      <div class="where">
-        <p>{c.whereText}</p>
-        <a class="arrow-link" href={site.address.mapHref} rel="noopener">{t.contact.map}</a>
-      </div>
-    </div>
-  </section>
+  <StudioSection lang={lang} />
 
   <NextSteps lang={lang} steps={['therapies', 'about', 'blog', 'explorer']} deep />
 </Base>
 
 <style>
-  .page-hero h1 {
-    max-width: 14ch;
-  }
-
   .notes > div {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
@@ -91,9 +79,10 @@ const schema = [
     padding-block: 1.3rem;
   }
 
+  /* il titolo di una riga: la misura di h3, come in tutti gli elenchi */
   .notes dt {
     font-family: var(--font-display);
-    font-size: clamp(1.3rem, 1.9vw, 1.5rem);
+    font-size: clamp(1.35rem, 2vw, 1.6rem);
     line-height: 1.2;
   }
 
@@ -104,16 +93,6 @@ const schema = [
 
   .after {
     margin-top: 1rem;
-  }
-
-  .where p {
-    max-width: 34rem;
-    font-size: clamp(1.125rem, 1.5vw, 1.25rem);
-    color: var(--ink-soft);
-  }
-
-  .where .arrow-link {
-    margin-top: 0.75rem;
   }
 
   @media (max-width: 700px) {

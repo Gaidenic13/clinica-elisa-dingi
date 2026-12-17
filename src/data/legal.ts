@@ -32,6 +32,10 @@ export interface Doc {
 
 export const DOCS_UPDATED = new Date('2026-12-16T00:00:00Z');
 
+// Un dato professionale che manca: in anteprima compare come [DA COMPLETARE: …].
+const todo = (what: string, lang: Lang) =>
+  site.showPlaceholders ? [`<span class="todo">[${lang === 'it' ? 'DA COMPLETARE' : 'TO BE COMPLETED'}: ${what}]</span>`] : [];
+
 const mail = `<a href="mailto:${site.email}">${site.email}</a>`;
 const tel = `<a href="${site.phoneHref}">${site.phone}</a>`;
 const address = `${site.address.street}, ${site.address.postalCode} ${site.address.city}`;
@@ -60,8 +64,8 @@ const it = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         title: 'Dati professionali',
         html: [
           'Titolo professionale: psicologa, psicoterapeuta. Titolo rilasciato in Italia.',
-          ...(site.albo ? [`Ordine professionale e numero di iscrizione: ${site.albo}.`] : []),
-          ...(site.partitaIva ? [`Partita IVA: ${site.partitaIva}.`] : []),
+          ...(site.albo ? [`Ordine professionale e numero di iscrizione: ${site.albo}.`] : todo('Ordine professionale e numero di iscrizione all’Albo', 'it')),
+          ...(site.partitaIva ? [`Partita IVA: ${site.partitaIva}.`] : todo('partita IVA', 'it')),
           `La professione di psicologo è regolata dalla legge 18 febbraio 1989, n. 56 e dal Codice Deontologico degli Psicologi Italiani, consultabile sul sito del <a href="${CODE_URL}" rel="noopener">Consiglio Nazionale dell’Ordine degli Psicologi</a>.`,
         ],
       },
@@ -96,18 +100,15 @@ const it = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         title: 'Testi e immagini',
         html: [
           'I testi e l’impostazione grafica del sito appartengono alla titolare. È possibile citarne brevi parti indicando la fonte e il collegamento alla pagina; ogni altro utilizzo richiede un’autorizzazione scritta.',
-          site.blogPublished
-            ? 'Le due fotografie di paesaggio sono di Jonny Gios e di Nikola Tomašić, pubblicate su Unsplash con licenza Unsplash. Le copertine degli articoli e l’albero della pagina iniziale sono disegni generati per questo sito.'
-            : 'Le due fotografie di paesaggio sono di Jonny Gios e di Nikola Tomašić, pubblicate su Unsplash con licenza Unsplash. L’albero della pagina iniziale è un disegno generato per questo sito.',
+          'Il ritratto della Dott.ssa Dingi è una fotografia reale. Il film dell’apertura e le immagini d’atmosfera (l’albero, i portici, le stanze con le poltrone, le foglie, il cielo e le immagini che accompagnano le aree di intervento) sono generati con strumenti di intelligenza artificiale: non ritraggono lo studio né persone o luoghi reali, e dove serve portano la dicitura «Immagine illustrativa».',
+          'La mappa dello studio è un disegno realizzato per questo sito e usa dati © OpenStreetMap contributors.',
         ],
       },
       {
         id: 'collegamenti',
         title: 'Collegamenti ad altri siti',
         html: [
-          site.blogPublished
-            ? 'Gli articoli rimandano alle fonti (enti pubblici, linee guida, ordini professionali) e alcune pagine rimandano a WhatsApp e a OpenStreetMap. Questi siti sono gestiti da altri soggetti, con i propri contenuti e le proprie informative: la titolare non ne è responsabile.'
-            : 'Alcune pagine rimandano a WhatsApp e a OpenStreetMap. Questi siti sono gestiti da altri soggetti, con i propri contenuti e le proprie informative: la titolare non ne è responsabile.',
+          `${site.blogPublished ? 'Gli articoli rimandano alle fonti (enti pubblici, linee guida, ordini professionali). ' : ''}Alcune pagine rimandano a WhatsApp, a OpenStreetMap e, per le indicazioni stradali, a Google Maps, Apple Maps e Waze. Questi servizi sono gestiti da altri soggetti, con i propri contenuti e le proprie informative: la titolare non ne è responsabile.`,
         ],
       },
       {
@@ -128,7 +129,7 @@ const it = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
       'Informativa sui cookie del sito della Dott.ssa Elisa Dingi: il sito non installa cookie, non fa statistiche sulle visite e non usa strumenti di tracciamento.',
     label: 'Informativa',
     h1: 'Cookie',
-    lead: 'In breve: questo sito non installa cookie e non usa altri strumenti di tracciamento. Per questo non trovi un banner da accettare.',
+    lead: 'In breve: questo sito non installa cookie e non usa strumenti di tracciamento. Per questo non trovi un banner da accettare.',
     sections: [
       {
         id: 'cosa-sono',
@@ -141,8 +142,9 @@ const it = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         id: 'questo-sito',
         title: 'Che cosa fa questo sito',
         html: [
-          'Questo sito non installa cookie di alcun tipo e non salva dati nel tuo browser. Non usa strumenti di analisi delle visite, pubblicità, pulsanti dei social network, mappe o video incorporati.',
-          'I caratteri tipografici, le immagini e le animazioni sono ospitati sul sito stesso e funzionano nel tuo browser, senza richieste a servizi esterni.',
+          'Questo sito non installa cookie di alcun tipo. Non usa strumenti di analisi delle visite, pubblicità, pulsanti dei social network, né mappe o video di altri servizi.',
+          'I caratteri tipografici, le immagini, il film dell’apertura, la mappa dello studio e le animazioni sono file del sito stesso e funzionano nel tuo browser, senza richieste a servizi esterni.',
+          'L’unica cosa che il sito ricorda è la scelta «Ferma il movimento»: resta nel tuo browser fino alla chiusura della scheda (memoria di sessione), non contiene dati personali e non viene inviata a nessuno.',
           `Secondo le <a href="${GARANTE_COOKIE_URL}" rel="noopener">Linee guida del Garante per la protezione dei dati personali del 10 giugno 2021</a>, il banner per il consenso serve quando un sito usa cookie o strumenti diversi da quelli tecnici. Qui non ce ne sono, quindi il banner non c’è.`,
         ],
       },
@@ -150,9 +152,7 @@ const it = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         id: 'terze-parti',
         title: 'Collegamenti a servizi esterni',
         html: [
-          site.blogPublished
-            ? 'Alcuni collegamenti aprono servizi gestiti da altri: WhatsApp, la mappa di OpenStreetMap, i siti delle fonti citate negli articoli. Questi servizi possono usare cookie propri, ma solo dopo che hai scelto di aprirli; valgono le loro informative.'
-            : 'Alcuni collegamenti aprono servizi gestiti da altri: WhatsApp e la mappa di OpenStreetMap. Questi servizi possono usare cookie propri, ma solo dopo che hai scelto di aprirli; valgono le loro informative.',
+          `Alcuni collegamenti aprono servizi gestiti da altri: WhatsApp, la mappa di OpenStreetMap, le indicazioni stradali di Google Maps, Apple Maps e Waze${site.blogPublished ? ', i siti delle fonti citate negli articoli' : ''}. Questi servizi possono usare cookie propri, ma solo dopo che hai scelto di aprirli; valgono le loro informative.`,
         ],
       },
       {
@@ -195,7 +195,7 @@ const it = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
           '<strong>Tastiera.</strong> Tutte le pagine si possono percorrere con la sola tastiera; l’elemento attivo è sempre evidenziato e un collegamento iniziale permette di saltare al contenuto.',
           '<strong>Contrasto e testo.</strong> Il contrasto dei testi è controllato con uno strumento automatico sulle pagine principali. Il testo si può ingrandire dal browser senza perdere contenuti.',
           '<strong>Movimento.</strong> Le animazioni hanno un comando per fermarle. Se nel tuo dispositivo è attiva l’opzione «riduci movimento», le animazioni non partono.',
-          '<strong>Senza JavaScript.</strong> I contenuti restano leggibili anche se JavaScript non è disponibile. Il modulo di contatto, in quel caso, indica l’indirizzo email a cui scrivere.',
+          '<strong>Senza JavaScript.</strong> I contenuti restano leggibili anche se JavaScript non è disponibile. Il modulo di contatto, in quel caso, indica l’indirizzo email a cui scrivere; la richiesta di primo colloquio mostra telefono, WhatsApp ed email.',
           '<strong>Lingue.</strong> Il sito è in italiano e in inglese, e ogni pagina dichiara la propria lingua.',
         ],
       },
@@ -204,9 +204,7 @@ const it = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         title: 'Limiti noti',
         html: [
           'Il sito non è ancora stato provato con i lettori di schermo più diffusi né su un’ampia varietà di telefoni e tablet.',
-          site.blogPublished
-            ? 'L’albero della pagina iniziale e le copertine degli articoli sono decorativi: non contengono informazioni e sono nascosti alle tecnologie assistive.'
-            : 'L’albero della pagina iniziale è decorativo: non contiene informazioni ed è nascosto alle tecnologie assistive.',
+          `Il film dell’albero nella pagina iniziale, le fotografie d’atmosfera${site.blogPublished ? ' e le copertine degli articoli' : ''} sono decorativi: non contengono informazioni e sono nascosti alle tecnologie assistive.`,
         ],
       },
       {
@@ -294,8 +292,8 @@ const en = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         title: 'Professional details',
         html: [
           'Professional title: psychologist (psicologa), psychotherapist (psicoterapeuta). Title awarded in Italy.',
-          ...(site.albo ? [`Professional body and registration number: ${site.albo}.`] : []),
-          ...(site.partitaIva ? [`VAT number (partita IVA): ${site.partitaIva}.`] : []),
+          ...(site.albo ? [`Professional body and registration number: ${site.albo}.`] : todo('Ordine professionale e numero di iscrizione all’Albo', 'en')),
+          ...(site.partitaIva ? [`VAT number (partita IVA): ${site.partitaIva}.`] : todo('partita IVA', 'en')),
           `The profession of psychologist in Italy is governed by Law no. 56 of 18 February 1989 and by the Code of Ethics of Italian Psychologists, available in Italian on the website of the <a href="${CODE_URL}" rel="noopener">National Council of the Order of Psychologists</a>.`,
         ],
       },
@@ -330,18 +328,15 @@ const en = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         title: 'Text and images',
         html: [
           'The text and the design of the website belong to the owner. Short passages may be quoted with the source and a link to the page; any other use requires written permission.',
-          site.blogPublished
-            ? 'The two landscape photographs are by Jonny Gios and Nikola Tomašić, published on Unsplash under the Unsplash License. The article covers and the tree on the home page are drawings generated for this website.'
-            : 'The two landscape photographs are by Jonny Gios and Nikola Tomašić, published on Unsplash under the Unsplash License. The tree on the home page is a drawing generated for this website.',
+          'The portrait of Dott.ssa Dingi is a real photograph. The opening film and the atmospheric images (the tree, the porticoes, the rooms with armchairs, the leaves, the sky and the pictures that accompany the areas of help) are generated with artificial intelligence tools: they do not show the practice or any real person or place, and where it matters they carry the caption “Illustrative image”.',
+          'The map of the practice is a drawing made for this website and uses data © OpenStreetMap contributors.',
         ],
       },
       {
         id: 'links',
         title: 'Links to other websites',
         html: [
-          site.blogPublished
-            ? 'The articles link to their sources (public bodies, guidelines, professional orders) and some pages link to WhatsApp and OpenStreetMap. Those sites are run by others, with their own content and privacy notices: the owner is not responsible for them.'
-            : 'Some pages link to WhatsApp and OpenStreetMap. Those sites are run by others, with their own content and privacy notices: the owner is not responsible for them.',
+          `${site.blogPublished ? 'The articles link to their sources (public bodies, guidelines, professional orders). ' : ''}Some pages link to WhatsApp, to OpenStreetMap and, for directions, to Google Maps, Apple Maps and Waze. Those services are run by others, with their own content and privacy notices: the owner is not responsible for them.`,
         ],
       },
       {
@@ -375,8 +370,9 @@ const en = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         id: 'this-site',
         title: 'What this website does',
         html: [
-          'This website sets no cookies of any kind and saves no data in your browser. It uses no visitor analytics, advertising, social network buttons, embedded maps or embedded videos.',
-          'Fonts, images and animations are hosted on the site itself and run in your browser, with no requests to outside services.',
+          'This website sets no cookies of any kind. It uses no visitor analytics, advertising, social network buttons, and no maps or videos from other services.',
+          'Fonts, images, the opening film, the map of the practice and the animations are files of the site itself and run in your browser, with no requests to outside services.',
+          'The only thing the site remembers is the “Stop the movement” choice: it stays in your browser until you close the tab (session storage), contains no personal data and is sent to no one.',
           `Under the <a href="${GARANTE_COOKIE_URL}" rel="noopener">guidelines of the Italian data protection authority (Garante) of 10 June 2021</a>, a consent banner is needed when a site uses cookies or tools other than technical ones. There are none here, so there is no banner.`,
         ],
       },
@@ -384,9 +380,7 @@ const en = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         id: 'third-parties',
         title: 'Links to outside services',
         html: [
-          site.blogPublished
-            ? 'Some links open services run by others: WhatsApp, the OpenStreetMap map, the websites of the sources cited in the articles. Those services may use their own cookies, but only after you choose to open them; their own notices apply.'
-            : 'Some links open services run by others: WhatsApp and the OpenStreetMap map. Those services may use their own cookies, but only after you choose to open them; their own notices apply.',
+          `Some links open services run by others: WhatsApp, the OpenStreetMap map, directions in Google Maps, Apple Maps and Waze${site.blogPublished ? ', the websites of the sources cited in the articles' : ''}. Those services may use their own cookies, but only after you choose to open them; their own notices apply.`,
         ],
       },
       {
@@ -429,7 +423,7 @@ const en = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
           '<strong>Keyboard.</strong> Every page can be used with the keyboard alone; the active element is always highlighted and an opening link lets you skip to the content.',
           '<strong>Contrast and text.</strong> Text contrast is checked with an automatic tool on the main pages. Text can be enlarged in the browser without losing content.',
           '<strong>Movement.</strong> Animations have a control to stop them. If “reduce motion” is switched on in your device, the animations do not start.',
-          '<strong>Without JavaScript.</strong> Content stays readable when JavaScript is not available. In that case the contact form shows the email address to write to.',
+          '<strong>Without JavaScript.</strong> Content stays readable when JavaScript is not available. In that case the contact form shows the email address to write to, and the first-session request shows phone, WhatsApp and email.',
           '<strong>Languages.</strong> The website is in Italian and English, and each page declares its language.',
         ],
       },
@@ -438,9 +432,7 @@ const en = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         title: 'Known limits',
         html: [
           'The website has not yet been tried with the most common screen readers, nor on a wide range of phones and tablets.',
-          site.blogPublished
-            ? 'The tree on the home page and the article covers are decorative: they carry no information and are hidden from assistive technology.'
-            : 'The tree on the home page is decorative: it carries no information and is hidden from assistive technology.',
+          `The film of the tree on the home page, the atmospheric photographs${site.blogPublished ? ' and the article covers' : ''} are decorative: they carry no information and are hidden from assistive technology.`,
         ],
       },
       {

@@ -46,7 +46,7 @@ const c = t.contact;
           <dd>
             {site.address.street}, {site.address.postalCode}
             {site.address.city}<br />
-            <a href={site.address.mapHref} rel="noopener">{c.map}</a>
+            <a href={`${path('contact', lang)}#studio`}>{c.map}</a>
           </dd>
         </div>
       </dl>
@@ -99,6 +99,8 @@ const c = t.contact;
         event.preventDefault();
         var nome = form.elements.nome.value.trim();
         var messaggio = form.elements.messaggio.value.trim();
+        form.elements.nome.setAttribute('aria-invalid', String(!nome));
+        form.elements.messaggio.setAttribute('aria-invalid', String(!messaggio));
         if (!nome || !messaggio) {
           error.hidden = false;
           (nome ? form.elements.messaggio : form.elements.nome).focus();
@@ -115,12 +117,22 @@ const c = t.contact;
           encodeURIComponent(body);
         // Chi non ha un'app di posta configurata non resta senza una strada.
         done.hidden = false;
+        done.scrollIntoView({ block: 'nearest' });
       });
     });
   })();
 </script>
 
 <style>
+  /* al tocco ogni recapito è un bersaglio comodo */
+  @media (pointer: coarse), (max-width: 760px) {
+    .ways a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+    }
+  }
+
   .layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -224,7 +236,6 @@ const c = t.contact;
     margin-top: 1.25rem;
     padding: 0.9rem 1rem;
     border: 1px solid var(--line-strong);
-    border-left: 3px solid var(--green);
     border-radius: var(--radius-m);
     background: var(--surface);
     font-size: 0.95rem;

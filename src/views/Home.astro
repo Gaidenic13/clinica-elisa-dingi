@@ -1,16 +1,18 @@
 ---
 // La home, in italiano o in inglese: stessa struttura, testi da src/i18n.
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import Base from '../layouts/Base.astro';
 import BubbleExplorer from '../components/BubbleExplorer.astro';
 import Contact from '../components/Contact.astro';
-import Field from '../components/Field.astro';
+import ArchImage from '../components/ArchImage.astro';
+import CredentialTimeline from '../components/CredentialTimeline.astro';
+import Invite from '../components/Invite.astro';
+import HeroFilm from '../components/HeroFilm.astro';
 import Portrait from '../components/Portrait.astro';
-import Tree from '../components/Tree.astro';
+import StudioSection from '../components/StudioSection.astro';
 import { site } from '../data/site';
 import { getContent } from '../i18n/content';
-import { articlePath, path, routes, type Lang } from '../i18n';
+import { appointmentHref, articlePath, path, routes, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
 import ArticleCard from '../components/ArticleCard.astro';
 import { more } from '../i18n/more';
 import { getArticles, slugOf } from '../lib/blog';
@@ -25,11 +27,6 @@ const { lang } = Astro.props;
 const { t, terapie } = getContent(lang);
 const h = t.home;
 
-// Fotografia per la fascia della citazione: se in public/images/ c'è un file
-// "natura-nebbia" (.webp o .jpg) viene usato come sfondo.
-const quotePhoto = ['natura-nebbia.webp', 'natura-nebbia.jpg'].find((file) =>
-  existsSync(join(process.cwd(), 'public', 'images', file))
-);
 
 const articles = await getArticles(lang);
 // Quattro schede in home: una per categoria, più il primo colloquio.
@@ -38,6 +35,7 @@ const featured = homeKeys
   .map((key) => articles.find((article) => article.data.key === key))
   .filter((article) => article !== undefined);
 const mb = more(lang).blog;
+const u = ui(lang);
 const slugFor = (key: string) => {
   const found = articles.find((article) => article.data.key === key);
   return found ? articlePath(slugOf(found), lang) : undefined;
@@ -47,54 +45,98 @@ const firstSessionArticle = slugFor('primo-colloquio');
 ---
 
 <Base lang={lang} title={h.title} description={h.description} alternates={routes.home} schema={[faqSchema(h.faq)]}>
-  <!-- Apertura -->
-  <section class="hero">
-    <div class="hero-field"><Field /></div>
-    <div class="wrap hero-grid">
-      <div class="hero-text">
-        <p class="label">{h.label}</p>
-        <h1 set:html={h.h1} />
-        <p class="lead">{h.lead}</p>
-        <div class="btn-row">
-          <a class="btn btn--primary" href="#contatti">{h.cta}</a>
-          <a class="arrow-link" href="#esplora">{h.ctaSecondary}</a>
+  <!-- Sugli schermi larghi la fotografia iniziale del film è la prima cosa che si vede: si chiede subito. -->
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    href="/film/poster.avif"
+    type="image/avif"
+    media="(min-width: 961px)"
+    fetchpriority="high"
+  />
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    href="/film/poster-m.avif"
+    type="image/avif"
+    media="(max-width: 960px)"
+    fetchpriority="high"
+  />
+
+  <!-- Apertura: il film e il titolo -->
+  <HeroFilm lang={lang} />
+
+  <!-- Mi presento: in primo piano, subito dopo l'apertura -->
+  <section class="section spotlight" id="chi-sono" aria-labelledby="chi-sono-title">
+    <div class="wrap spotlight-grid">
+      <div class="spotlight-figure">
+        <div class="spotlight-photo" data-reveal="arch">
+          <Portrait lang={lang} ratio="4 / 5" caption={false} />
         </div>
-        <p class="hero-note">
-          {h.note} · <a href={site.phoneHref}>{site.phone}</a>
-        </p>
       </div>
-    </div>
-    <div class="hero-tree">
-      <Tree lang={lang} />
+      <div class="spotlight-text">
+        <p class="label" data-reveal>{h.aboutTitle}</p>
+        <h2 id="chi-sono-title" data-reveal style="--i:1">
+          {site.name}
+          <span class="spotlight-role">{t.roleLong}</span>
+        </h2>
+        <p class="voice spotlight-voice" data-reveal style="--i:2">{more(lang).spotlight.voice}</p>
+        <p class="spotlight-body" data-reveal style="--i:3">{h.aboutText}</p>
+        <div class="btn-row" data-reveal style="--i:4">
+          <a class="btn btn--outline" href={path('about', lang)}>{h.aboutLink}</a>
+          <a class="btn btn--quiet" href={appointmentHref(lang)} data-appointment>{u.request}</a>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- Citazione -->
-  <section class:list={['quote', quotePhoto && 'quote--photo']} aria-label={h.quoteLabel}>
-    {quotePhoto && <img class="quote-bg" src={`/images/${quotePhoto}`} alt="" loading="lazy" decoding="async" />}
-    <div class="wrap">
-      <blockquote>
-        <p>{h.quote}</p>
-      </blockquote>
-      {quotePhoto && <p class="quote-credit">{h.quoteCredit}</p>}
-    </div>
-  </section>
+  <!-- Titoli e iscrizioni, in breve: la linea del tempo -->
+  <CredentialTimeline lang={lang} compact />
 
   <!-- Esploratore a bolle -->
   <section class="section" id="esplora" aria-labelledby="esplora-title">
     <div class="wrap">
       <div class="explore-head">
-        <h2 id="esplora-title">{h.explorerTitle}</h2>
+        <h2 id="esplora-title" data-reveal>{h.explorerTitle}</h2>
       </div>
       <BubbleExplorer lang={lang} />
+    </div>
+  </section>
+
+  <!-- Citazione -->
+  <section class="quote section--evening" aria-label={h.quoteLabel}>
+    <picture>
+      <source
+        type="image/avif"
+        srcset="/images/riparo/cielo-1200.avif 1200w, /images/riparo/cielo-2200.avif 2200w"
+        sizes="100vw"
+      />
+      <source
+        type="image/webp"
+        srcset="/images/riparo/cielo-1200.webp 1200w, /images/riparo/cielo-2200.webp 2200w"
+        sizes="100vw"
+      />
+      <img class="quote-bg" src="/images/riparo/cielo.jpg" alt="" loading="lazy" decoding="async" width="2200" height="943" />
+    </picture>
+    <div class="wrap">
+      <blockquote data-reveal>
+        <p>{h.quote}</p>
+      </blockquote>
     </div>
   </section>
 
   <!-- Approccio -->
   <section class="section section--ruled" id="approccio" aria-labelledby="approccio-title">
     <div class="wrap cols">
-      <h2 id="approccio-title">{h.approachTitle}</h2>
       <div>
+        <h2 id="approccio-title" data-reveal>{h.approachTitle}</h2>
+        <div class="approach-image">
+          <ArchImage lang={lang} name="portico" sizes="(max-width: 860px) 70vw, 22rem" />
+        </div>
+      </div>
+      <div data-reveal style="--i:1">
         <div class="prose">
           <p class="lead">{h.approachLead}</p>
           {h.approachText.map((paragraph) => <p>{paragraph}</p>)}
@@ -112,9 +154,10 @@ const firstSessionArticle = slugFor('primo-colloquio');
   <section class="section section--ruled" id="percorsi" aria-labelledby="percorsi-title">
     <div class="wrap cols">
       <div>
-        <h2 id="percorsi-title">{h.pathsTitle}</h2>
+        <h2 id="percorsi-title" data-reveal>{h.pathsTitle}</h2>
         <p class="side-note">{h.pathsNote}</p>
       </div>
+      <div data-reveal style="--i:1">
       <ul class="ruled paths">
         {
           terapie.map((item) => (
@@ -130,33 +173,11 @@ const firstSessionArticle = slugFor('primo-colloquio');
           ))
         }
       </ul>
-    </div>
-  </section>
-
-  <!-- Mi presento -->
-  <section class="section section--ruled" id="chi-sono" aria-labelledby="chi-sono-title">
-    <div class="wrap cols">
-      <div>
-        <h2 id="chi-sono-title">{h.aboutTitle}</h2>
-        <div class="about-photo">
-          <Portrait lang={lang} />
-        </div>
+      <div class="btn-row after-list">
+        <a class="btn btn--primary" href={appointmentHref(lang)} data-appointment data-magnet>{u.request}</a>
+        <a class="btn btn--quiet" href={path('therapies', lang)}>{more(lang).paths.all}</a>
       </div>
-      <div>
-        <div class="prose">
-          <p>{h.aboutText}</p>
-        </div>
-        <dl class="ruled facts">
-          {
-            h.facts.map((fact) => (
-              <div>
-                <dt>{fact.k}</dt>
-                <dd>{fact.v}</dd>
-              </div>
-            ))
-          }
-        </dl>
-        <a class="arrow-link" href={path('about', lang)}>{h.aboutLink}</a>
+      <p class="reassure">{u.reassure}</p>
       </div>
     </div>
   </section>
@@ -164,8 +185,13 @@ const firstSessionArticle = slugFor('primo-colloquio');
   <!-- Come si comincia -->
   <section class="section section--ruled" id="come-si-comincia" aria-labelledby="passi-title">
     <div class="wrap cols">
-      <h2 id="passi-title">{h.stepsTitle}</h2>
       <div>
+        <h2 id="passi-title" data-reveal>{h.stepsTitle}</h2>
+        <div class="approach-image">
+          <ArchImage lang={lang} name="foglie" ratio="4 / 5" sizes="(max-width: 860px) 70vw, 22rem" caption={false} />
+        </div>
+      </div>
+      <div data-reveal style="--i:1">
         <ol class="ruled steps">
           {
             h.steps.map((step, i) => (
@@ -181,7 +207,10 @@ const firstSessionArticle = slugFor('primo-colloquio');
             ))
           }
         </ol>
-        {firstSessionArticle && <a class="arrow-link after-list" href={firstSessionArticle}>{h.stepsLink}</a>}
+        <div class="after-steps">
+          <Invite lang={lang} call="outline" />
+        </div>
+        <a class="arrow-link after-list" href={path('firstSession', lang)}>{h.stepsLink}</a>
       </div>
     </div>
   </section>
@@ -193,7 +222,7 @@ const firstSessionArticle = slugFor('primo-colloquio');
         <div class="wrap">
           <div class="home-articles-head">
             <div>
-              <h2 id="articoli-title">{mb.homeTitle}</h2>
+              <h2 id="articoli-title" data-reveal>{mb.homeTitle}</h2>
               <p class="side-note">{mb.homeLead}</p>
             </div>
             <a class="arrow-link" href={path('blog', lang)}>
@@ -215,124 +244,86 @@ const firstSessionArticle = slugFor('primo-colloquio');
   <!-- Domande frequenti -->
   <section class="section section--ruled" id="domande" aria-labelledby="domande-title">
     <div class="wrap cols">
-      <h2 id="domande-title">{h.faqTitle}</h2>
-      <dl class="ruled faq">
+      <div>
+        <h2 id="domande-title" data-reveal>{h.faqTitle}</h2>
+        <p class="side-note">{more(lang).faq.note}</p>
+        <a class="arrow-link" href={path('contact', lang)}>{more(lang).faq.link}</a>
+      </div>
+      <!-- Ogni domanda si apre e si chiude (elemento nativo: funziona anche senza JavaScript). -->
+      <div class="ruled faq" data-reveal style="--i:1">
         {
-          h.faq.map((item) => (
-            <div>
-              <dt>{item.q}</dt>
-              <dd>{item.a}</dd>
-            </div>
+          h.faq.map((item, index) => (
+            <details open={index === 0}>
+              <summary>
+                <span>{item.q}</span>
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <path class="h" d="M2 8h12" />
+                  <path class="v" d="M8 2v12" />
+                </svg>
+              </summary>
+              <p>{item.a}</p>
+            </details>
           ))
         }
-      </dl>
+      </div>
     </div>
   </section>
+
+  <!-- Lo studio e la mappa -->
+  <StudioSection lang={lang} compact />
 
   <Contact lang={lang} />
 </Base>
 
 <style>
-  /* ---------- Hero ---------- */
+  /* ---------- Quote ---------- */
 
-  .hero {
+  /* The quote sits low in a deep evening band, under the evening sky. */
+  .quote {
     position: relative;
+    display: grid;
+    align-items: end;
+    min-height: clamp(22rem, 46vw, 34rem);
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
     overflow: hidden;
   }
 
-  .hero-field {
+  .quote-bg {
     position: absolute;
     inset: 0;
-    z-index: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
   }
 
-  /* The text sits above the tree; empty parts of this layer let presses
-     through, so the tree can be touched anywhere it shows. */
-  .hero-grid {
+  /* keeps the words readable over the lightest part of the sky */
+  .quote::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(31 51 25 / 0.86), rgb(31 51 25 / 0.5) 55%, rgb(31 51 25 / 0.2));
+  }
+
+  .quote .wrap {
     position: relative;
-    z-index: 2;
-    display: grid;
-    align-items: center;
-    min-height: clamp(36rem, 88vh, 52rem);
-    padding-block: clamp(2.5rem, 6vw, 4.5rem);
-    pointer-events: none;
-  }
-
-  .hero-text {
-    /* the left third of the hero: the crown spreads over the rest */
-    max-width: min(33rem, 33vw);
-    pointer-events: auto;
-  }
-
-  /* sized so the longest line fits the text column at every desktop width */
-  .hero-text :global(h1) {
-    font-size: clamp(2.5rem, 4.4vw, 4.1rem);
-  }
-
-  .hero-text :global(h1 em) {
-    font-style: italic;
-    font-weight: 400;
-  }
-
-  .hero-text .lead {
-    margin-top: 1.5rem;
-  }
-
-  .hero-text .btn-row {
-    margin-top: 2.25rem;
-  }
-
-  .hero-note {
-    margin-top: 2.25rem;
-    padding-top: 1.125rem;
-    border-top: 1px solid var(--line-strong);
-    font-family: var(--font-body);
-    font-size: 0.95rem;
-    color: var(--ink-soft);
-  }
-
-  .hero-note a {
-    color: var(--ink);
-  }
-
-  /* The tree is much larger than the hero and is cropped by its edges: the
-     crown enters from the top and spreads across, the trunk runs down the
-     right side and off the bottom. */
-  .hero-tree :global(.tree) {
-    position: absolute;
     z-index: 1;
-    top: -4vw;
-    right: -32vw;
-    width: 88vw;
-  }
-
-  .hero-tree :global(.tree-controls) {
-    position: absolute;
-    z-index: 3;
-    left: 56%;
-    bottom: 1.25rem;
-  }
-
-  /* ---------- Quote ---------- */
-
-  .quote {
-    padding-block: clamp(2.5rem, 6vw, 4.5rem);
-    border-top: 1px solid var(--line);
-    background: var(--paper-deep);
   }
 
   .quote blockquote {
     margin: 0;
     max-width: 46rem;
     padding-left: clamp(1rem, 3vw, 2rem);
-    border-left: 1px solid var(--green);
+    border-left: 1px solid var(--on-evening);
   }
 
   .quote p {
+    text-wrap: balance;
     font-family: var(--font-display);
     font-style: italic;
-    font-size: clamp(1.5rem, 3.2vw, 2.3rem);
-    line-height: 1.25;
+    font-size: clamp(1.6rem, 3.4vw, 2.5rem);
+    line-height: 1.22;
+    color: var(--on-evening);
   }
 
   /* With a photograph behind it, the quote sits low on a darkened image. */
@@ -421,6 +412,22 @@ const firstSessionArticle = slugFor('primo-colloquio');
     text-decoration: none;
   }
 
+  .approach-image {
+    max-width: 22rem;
+    margin-top: 2.25rem;
+  }
+
+  .btn-row.after-list,
+  .after-steps {
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 860px) {
+    .approach-image {
+      max-width: 18rem;
+    }
+  }
+
   .home-articles-head {
     display: flex;
     flex-wrap: wrap;
@@ -439,7 +446,7 @@ const firstSessionArticle = slugFor('primo-colloquio');
     list-style: none;
   }
 
-  @media (max-width: 1080px) {
+  @media (max-width: 1200px) {
     .home-cards {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -503,36 +510,95 @@ const firstSessionArticle = slugFor('primo-colloquio');
 
   /* ---------- About ---------- */
 
-  .about-photo {
-    width: min(100%, 17rem);
-    margin-top: 1.5rem;
+  .spotlight {
+    padding-block: clamp(3.5rem, 9vw, 7.5rem);
   }
 
-  .facts {
-    max-width: 40rem;
-    margin: 1.75rem 0 0.75rem;
-  }
-
-  .facts > div {
+  .spotlight-grid {
     display: grid;
-    grid-template-columns: 7rem 1fr;
-    gap: 1rem;
-    padding-block: 0.8rem;
-    align-items: baseline;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2rem, 7vw, 6rem);
+    align-items: center;
   }
 
-  .facts dt {
+  .spotlight-figure {
+    position: relative;
+    width: 100%;
+    max-width: 26rem;
+    justify-self: center;
+  }
+
+  /* un secondo arco, sottile, appena scostato: il portico */
+  .spotlight-figure::before {
+    content: '';
+    position: absolute;
+    inset: -0.8rem 0.8rem 0.8rem -0.8rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--arch);
+    pointer-events: none;
+  }
+
+  /* il ritratto sotto un arco di portico */
+  .spotlight-photo :global(.frame) {
+    border: 0;
+    border-radius: var(--arch);
+  }
+
+  .spotlight h2 {
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    line-height: 1.04;
+  }
+
+  .spotlight-role {
+    display: block;
+    margin-top: 0.7rem;
     font-family: var(--font-body);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    color: var(--green);
+    font-size: 1.125rem;
+    line-height: 1.4;
+    letter-spacing: 0;
+    color: var(--ink-soft);
   }
 
-  .facts dd {
-    margin: 0;
+  .spotlight-voice {
+    max-width: 31rem;
+    margin-top: 1.75rem;
+    font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+    line-height: 1.25;
+    color: var(--ink);
+  }
+
+  .spotlight-body {
+    max-width: 36rem;
+    margin-top: 1.25rem;
     color: var(--ink-soft);
+  }
+
+  .spotlight .btn-row {
+    margin-top: 1.75rem;
+  }
+
+  /* Tablet: il ritratto resta accanto al testo, più piccolo. */
+  @media (max-width: 860px) {
+    .spotlight-grid {
+      grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .spotlight-figure {
+      justify-self: start;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .spotlight-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .spotlight-figure {
+      max-width: 17rem;
+      margin-left: 0.8rem;
+    }
   }
 
   /* ---------- Steps ---------- */
@@ -562,66 +628,74 @@ const firstSessionArticle = slugFor('primo-colloquio');
 
   /* ---------- FAQ ---------- */
 
-  .faq > div {
-    padding-block: 1.35rem;
-  }
-
-  .faq dt {
+  .faq summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 1.25rem;
     font-family: var(--font-display);
     font-size: clamp(1.25rem, 1.8vw, 1.45rem);
-    font-weight: 400;
     line-height: 1.2;
+    cursor: pointer;
+    list-style: none;
+    transition: color var(--fast) var(--ease);
   }
 
-  .faq dd {
-    margin: 0.5rem 0 0;
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq summary:hover {
+    color: var(--green);
+  }
+
+  .faq summary svg {
+    flex: none;
+    translate: 0 0.1em;
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 1.4;
+  }
+
+  /* il più diventa un meno quando la risposta è aperta */
+  .faq summary .v {
+    transform-origin: 50% 50%;
+    transition: rotate 320ms var(--ease-out);
+  }
+
+  .faq details[open] summary .v {
+    rotate: 90deg;
+  }
+
+  .faq details p {
     max-width: 40rem;
+    padding-bottom: 1.4rem;
     color: var(--ink-soft);
   }
 
+  /* dove il browser lo consente, la risposta si apre con dolcezza */
+  @supports (interpolate-size: allow-keywords) {
+    @media (prefers-reduced-motion: no-preference) {
+      .faq details {
+        interpolate-size: allow-keywords;
+      }
+
+      .faq details::details-content {
+        height: 0;
+        overflow: clip;
+        transition:
+          height 360ms var(--ease-out),
+          content-visibility 360ms allow-discrete;
+      }
+
+      .faq details[open]::details-content {
+        height: auto;
+      }
+    }
+  }
+
   /* ---------- Small screens ---------- */
-
-  @media (max-width: 960px) {
-    .hero-grid {
-      min-height: 0;
-      padding-bottom: 0;
-    }
-
-    .hero-text {
-      max-width: 34rem;
-    }
-
-    /* Below the text: a tall band the crown fills from edge to edge. */
-    .hero-tree {
-      position: relative;
-      height: min(96vw, 40rem);
-    }
-
-    .hero-tree :global(.tree) {
-      top: -3vw;
-      right: -44vw;
-      width: 172vw;
-    }
-
-    /* A paper strip at the foot of the band, so the trunk never runs
-       behind the two controls. */
-    .hero-tree :global(.tree-controls) {
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 0.25rem var(--gutter);
-      background: var(--paper);
-      border-top: 1px solid var(--line);
-    }
-  }
-
-  @media (min-width: 480px) and (max-width: 960px) {
-    .hero-tree :global(.tree-controls) {
-      grid-auto-flow: column;
-      justify-content: start;
-      column-gap: 1.75rem;
-    }
-  }
 
   @media (max-width: 860px) {
 

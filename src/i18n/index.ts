@@ -11,6 +11,7 @@ export const routes = {
   about: { it: '/mi-presento/', en: '/en/about/' },
   therapies: { it: '/terapie-e-supporto/', en: '/en/therapies/' },
   blog: { it: '/blog/', en: '/en/blog/' },
+  firstSession: { it: '/primo-colloquio/', en: '/en/first-session/' },
   contact: { it: '/contatti/', en: '/en/contact/' },
   urgent: { it: '/aiuto-urgente/', en: '/en/urgent-help/' },
   privacy: { it: '/privacy/', en: '/en/privacy/' },
@@ -30,6 +31,19 @@ export const articlePath = (slug: string, lang: Lang) => `${routes.blog[lang]}${
 /** La pagina di una categoria di articoli. */
 export const categoryPath = (slug: string, lang: Lang) =>
   `${routes.blog[lang]}${lang === 'it' ? 'categoria' : 'category'}/${slug}/`;
+
+/**
+ * Il collegamento alla richiesta di primo colloquio, già compilata con l'area
+ * e il percorso da cui si arriva. I valori viaggiano nel frammento (#…), che
+ * il browser non invia mai al server: nessun dato sulla salute lascia il
+ * dispositivo di chi naviga.
+ */
+export function appointmentHref(lang: Lang, context: { area?: string; percorso?: string; per?: string } = {}) {
+  const parts = Object.entries(context)
+    .filter(([, value]) => value)
+    .map(([key, value]) => `${key}=${encodeURIComponent(value as string)}`);
+  return `${routes.firstSession[lang]}${parts.length ? `#${parts.join('&')}` : ''}`;
+}
 
 export const htmlLang = { it: 'it', en: 'en' } as const;
 export const ogLocale = { it: 'it_IT', en: 'en_GB' } as const;

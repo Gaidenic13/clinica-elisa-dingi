@@ -9,7 +9,8 @@ import Portrait from '../components/Portrait.astro';
 import { categoryOf } from '../data/categories';
 import { site } from '../data/site';
 import { getContent } from '../i18n/content';
-import { articlePath, categoryPath, formatDate, path, type Lang } from '../i18n';
+import { appointmentHref, articlePath, categoryPath, formatDate, path, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
 import { more } from '../i18n/more';
 import { getArticles, getTranslation, readingMinutes, slugOf, type Article } from '../lib/blog';
 import { articleSchema, breadcrumbSchema, faqSchema } from '../lib/seo';
@@ -24,6 +25,18 @@ const lang = article.data.lang as Lang;
 const { t } = getContent(lang);
 const b = t.blog;
 const m = more(lang).blog;
+const u = ui(lang);
+
+// La richiesta di primo colloquio che chiude l'articolo parte già dall'area o dal percorso di cui l'articolo parla.
+const context: Record<string, { area?: string; percorso?: string }> = {
+  ansia: { area: 'ansia-e-panico' },
+  'attacchi-di-panico': { area: 'ansia-e-panico' },
+  'doc-pensieri-intrusivi': { area: 'fobie-e-doc' },
+  'terapia-di-coppia': { percorso: 'terapia-di-coppia' },
+  'mediazione-familiare': { percorso: 'mediazione-familiare' },
+  'adolescenti-disagio': { percorso: 'terapia-con-adolescenti' },
+};
+const requestHref = appointmentHref(lang, context[article.data.key] ?? {});
 const category = categoryOf(article.data.key);
 const categoryUrl = category && categoryPath(category.slug[lang], lang);
 
@@ -134,14 +147,14 @@ const schema = [
         }
       </aside>
 
-      <div class="main">
-        <section class="summary" aria-labelledby="in-breve">
+      <section class="summary" aria-labelledby="in-breve">
           <h2 class="label" id="in-breve">{b.summaryTitle}</h2>
           <ul>
             {data.summary.map((item) => <li>{item}</li>)}
           </ul>
-        </section>
+      </section>
 
+      <div class="main">
         <div class="body">
           <Content />
         </div>
@@ -171,10 +184,7 @@ const schema = [
               <ol>
                 {article.data.sources.map((source) => (
                   <li>
-                    <a href={source.url} rel="noopener nofollow">
-                      {source.title}
-                    </a>
-                    {source.publisher && <span>, {source.publisher}</span>}
+                    <a href={source.url} rel="noopener nofollow">{source.title}</a>{source.publisher && <span>, {source.publisher}</span>}
                   </li>
                 ))}
               </ol>
@@ -202,9 +212,11 @@ const schema = [
           <h2 id="cta-title">{b.ctaTitle}</h2>
           <p>{b.ctaText}</p>
           <div class="btn-row">
-            <a class="btn btn--primary" href={path('contact', lang)}>{b.ctaButton}</a>
-            <a class="arrow-link" href={site.phoneHref}>{site.phone}</a>
+            <a class="btn btn--primary" href={requestHref} data-appointment data-magnet>{u.request}</a>
+            <a class="btn btn--outline" href={site.phoneHref}>{u.call} <span class="figure">{site.phone}</span></a>
+            <a class="btn btn--quiet" href={site.whatsappHref} rel="noopener">{u.whatsapp}</a>
           </div>
+          <p class="reassure">{u.reassure}</p>
         </section>
 
         {
@@ -274,14 +286,15 @@ const schema = [
   .crumbs {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
-    margin-bottom: 1.25rem;
+    align-items: center;
+    gap: 0 0.6rem;
+    margin-bottom: 0.5rem;
   }
 
   .crumbs a {
     display: inline-flex;
     align-items: center;
-    min-height: 1.75rem;
+    min-height: 2.75rem;
     color: var(--green);
     text-underline-offset: 0.2em;
   }
@@ -290,10 +303,15 @@ const schema = [
     margin-top: 1.5rem;
   }
 
+  /* Indice a sinistra; a destra prima "In breve", poi il testo. */
   .layout {
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-    gap: clamp(1.5rem, 6vw, 5rem);
+    grid-template-areas:
+      'side summary'
+      'side main';
+    column-gap: clamp(1.5rem, 6vw, 5rem);
+    row-gap: 0;
     align-items: start;
     padding-top: clamp(1.75rem, 4vw, 3rem);
     padding-bottom: var(--section);
@@ -301,8 +319,14 @@ const schema = [
   }
 
   .side {
+    grid-area: side;
     position: sticky;
     top: 6.5rem;
+  }
+
+  .main {
+    grid-area: main;
+    min-width: 0;
   }
 
   .toc ol {
@@ -337,6 +361,7 @@ const schema = [
 
   /* "In breve": the block that answers before the article starts. */
   .summary {
+    grid-area: summary;
     padding: clamp(1.25rem, 3vw, 1.875rem);
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-l);
@@ -562,17 +587,24 @@ const schema = [
   @media (max-width: 1000px) {
     .related {
       grid-template-columns: 1fr;
-      max-width: 34rem;
+      gap: 1.25rem;
     }
   }
 
   @media (max-width: 860px) {
+    /* Schermi piccoli: prima la risposta ("In breve"), poi l'indice, poi il testo. */
     .layout {
       grid-template-columns: 1fr;
+      grid-template-areas:
+        'summary'
+        'side'
+        'main';
+      row-gap: 2rem;
     }
 
     .side {
       position: static;
+      max-width: 42rem;
     }
 
     .author {

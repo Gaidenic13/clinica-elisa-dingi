@@ -82,7 +82,7 @@ const schema = [
       <ul class="grid">
         {
           items.map((article, index) => (
-            <li>
+            <li data-reveal style={`--i:${index}`}>
               <ArticleCard article={article} lang={lang} level={2} description category={false} eager={index < 2} />
             </li>
           ))
@@ -94,7 +94,7 @@ const schema = [
     </div>
   </section>
 
-  <NextSteps lang={lang} steps={['therapies', 'contact', 'about']} deep />
+  <NextSteps lang={lang} steps={['therapies', 'about', 'contact']} deep />
 </Base>
 
 <style>
@@ -105,10 +105,17 @@ const schema = [
 
   .crumbs {
     display: flex;
+    align-items: center;
     gap: 0.6rem;
-    margin-bottom: 1.75rem;
+    margin-bottom: 1rem;
     color: var(--ink-soft);
     font-size: 0.95rem;
+  }
+
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
   }
 
   .mast h1 {
@@ -122,8 +129,9 @@ const schema = [
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    max-width: 58rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -133,9 +141,4 @@ const schema = [
     margin-top: 2.5rem;
   }
 
-  @media (max-width: 700px) {
-    .grid {
-      grid-template-columns: 1fr;
-    }
-  }
 </style>

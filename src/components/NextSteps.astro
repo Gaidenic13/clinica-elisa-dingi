@@ -40,8 +40,8 @@ const items = steps
     <h2 class="label" id="continua-title">{m.title}</h2>
     <ul style={`--cols: ${items.length}`}>
       {
-        items.map((step) => (
-          <li>
+        items.map((step, index) => (
+          <li data-reveal style={`--i:${index}`}>
             <a href={href[step]}>
               <span class="step-title">{m[step].label}</span>
               <span class="step-text">{m[step].text}</span>
@@ -78,6 +78,7 @@ const items = steps
   a {
     position: relative;
     display: grid;
+    align-content: start;
     gap: 0.4rem;
     height: 100%;
     padding: 1.4rem 3rem 1.5rem 1.5rem;
@@ -125,7 +126,7 @@ const items = steps
     translate: 3px 0;
   }
 
-  @media (max-width: 760px) {
+  @media (max-width: 900px) {
     ul {
       grid-template-columns: 1fr;
     }
