@@ -54,9 +54,9 @@ export const en: Dict = typo({
 
     approachTitle: 'Therapeutic approach',
     approachLead:
-      'Alongside the treatment of symptoms, the psychodynamic approach involves a wider work aimed at developing personal resources.',
+      'Alongside the treatment of symptoms, the psychodynamic approach involves broader work aimed at developing personal resources.',
     approachText: [
-      'The essence of psychodynamic psychotherapy is the exploration of those aspects of the Self that are not fully known to the patient, and of their consequences on behaviour, especially in close relationships and in any psychological symptoms.',
+      'The essence of psychodynamic psychotherapy is the exploration of those aspects of the Self that are not fully known to the patient, and of their consequences for behaviour, especially in close relationships and in any psychological symptoms.',
       'Through the therapeutic relationship the patient can recognise and understand their own unconscious patterns, integrate them into awareness, and develop a greater knowledge of themselves.',
     ],
     frequencyLabel: 'How often.',
@@ -114,7 +114,7 @@ export const en: Dict = typo({
       },
       {
         q: 'What is Dott.ssa Dingi’s therapeutic approach?',
-        a: 'The approach is psychodynamic: alongside the work on symptoms it involves a wider work aimed at developing personal resources and greater self-awareness.',
+        a: 'The approach is psychodynamic: alongside the work on symptoms it involves broader work aimed at developing personal resources and greater self-awareness.',
       },
       {
         q: 'Which difficulties does Dott.ssa Dingi work with?',
@@ -135,7 +135,7 @@ export const en: Dict = typo({
     rootTitle: 'All areas',
     rootIntro: 'There is no right place to start.',
     rootText:
-      'Enter the bubble that feels closest and move in one step at a time. You can go back whenever you like.',
+      'Choose the area that feels closest and move in one step at a time. You can go back whenever you like.',
     rootLabel: 'Areas of help',
     rootCount: 'starting points',
     rootSteps: 'steps in each area',
@@ -146,6 +146,7 @@ export const en: Dict = typo({
     deeper: 'Go deeper',
     steps: ['How it can feel', 'How we work together', 'The first step'],
     signalsNote: 'Everyone is different: you do not need to recognise yourself in all of it, or to have a diagnosis.',
+    medicalNote: 'If there are physical symptoms, talk to your doctor as well: a physical cause should be ruled out first.',
     pathsLink: 'See the therapy paths',
     next: 'Next:',
     call: 'Call now',

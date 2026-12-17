@@ -126,7 +126,7 @@ const en: typeof it = {
       'Contact Dott.ssa Elisa Dingi, psychologist and psychotherapist in Bologna: phone, WhatsApp, email and address at Via Valdossola 20, Saragozza area.',
     label: 'Contact',
     h1: 'Write to me or call',
-    lead: 'The first step is to get in touch: by phone, on WhatsApp or by email. We then arrange a first session at my practice in Bologna.',
+    lead: 'The first step is to get in touch: by phone, on WhatsApp or by email. We then arrange a first session at my practice in Bologna. The practice works in Italian: if you need another language, ask when you write.',
     detailsTitle: 'Contact details',
     notesTitle: 'Before you write',
     notes: [

@@ -124,6 +124,15 @@ const c = t.contact;
 </script>
 
 <style>
+  /* al tocco ogni recapito è un bersaglio comodo */
+  @media (pointer: coarse), (max-width: 760px) {
+    .ways a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+    }
+  }
+
   .layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

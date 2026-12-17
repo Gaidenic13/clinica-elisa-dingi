@@ -197,14 +197,6 @@ const views: View[] = [
           <p class="voice root-voice">{e.rootIntro}</p>
           <p class="root-body">{e.rootText}</p>
           <ul class="legend" role="list">
-            <li>
-              <span class="key figure">{entries.length}</span>
-              <span>{e.rootCount}</span>
-            </li>
-            <li>
-              <span class="key figure">{steps.length}</span>
-              <span>{e.rootSteps}</span>
-            </li>
             <li class="legend-keys">
               <span class="key"><kbd>Esc</kbd></span>
               <span>{e.rootEsc}</span>
@@ -321,7 +313,11 @@ const views: View[] = [
                       <li>{s}</li>
                     ))}
                   </ul>
-                  <p class="small">{e.signalsNote}</p>
+                  <p class="small">
+                    {e.signalsNote}
+                    {/* dove tra i segnali ci sono sintomi fisici: prima il medico */}
+                    {['ansia-e-panico', 'sessualita-e-sonno', 'disturbi-alimentari'].includes(v.area.id) && <> {e.medicalNote}</>}
+                  </p>
                 </>
               )}
 

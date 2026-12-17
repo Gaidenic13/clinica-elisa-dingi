@@ -74,7 +74,9 @@ const it = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         title: 'A che cosa serve questo sito',
         html: [
           'Il sito presenta lo studio e l’attività professionale: formazione, esperienza, percorsi proposti e contatti. Le informazioni sono date secondo criteri di trasparenza e veridicità, come richiede il Codice Deontologico.',
-          'Gli articoli hanno scopo informativo. Non sostituiscono un colloquio, una valutazione o una diagnosi e non sono un consiglio rivolto alla tua situazione personale. Ogni articolo indica le fonti e la data in cui è stato verificato.',
+          ...(site.blogPublished
+            ? ['Gli articoli hanno scopo informativo. Non sostituiscono un colloquio, una valutazione o una diagnosi e non sono un consiglio rivolto alla tua situazione personale. Ogni articolo indica le fonti e la data in cui è stato verificato.']
+            : []),
           'Il sito non pubblica testimonianze di pazienti e non promette risultati.',
         ],
       },
@@ -106,7 +108,7 @@ const it = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         id: 'collegamenti',
         title: 'Collegamenti ad altri siti',
         html: [
-          'Gli articoli rimandano alle fonti (enti pubblici, linee guida, ordini professionali) e alcune pagine rimandano a WhatsApp e a OpenStreetMap. Questi siti sono gestiti da altri soggetti, con i propri contenuti e le proprie informative: la titolare non ne è responsabile.',
+          `${site.blogPublished ? 'Gli articoli rimandano alle fonti (enti pubblici, linee guida, ordini professionali). ' : ''}Alcune pagine rimandano a WhatsApp, a OpenStreetMap e, per le indicazioni stradali, a Google Maps, Apple Maps e Waze. Questi servizi sono gestiti da altri soggetti, con i propri contenuti e le proprie informative: la titolare non ne è responsabile.`,
         ],
       },
       {
@@ -150,7 +152,7 @@ const it = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         id: 'terze-parti',
         title: 'Collegamenti a servizi esterni',
         html: [
-          'Alcuni collegamenti aprono servizi gestiti da altri: WhatsApp, la mappa di OpenStreetMap, i siti delle fonti citate negli articoli. Questi servizi possono usare cookie propri, ma solo dopo che hai scelto di aprirli; valgono le loro informative.',
+          `Alcuni collegamenti aprono servizi gestiti da altri: WhatsApp, la mappa di OpenStreetMap, le indicazioni stradali di Google Maps, Apple Maps e Waze${site.blogPublished ? ', i siti delle fonti citate negli articoli' : ''}. Questi servizi possono usare cookie propri, ma solo dopo che hai scelto di aprirli; valgono le loro informative.`,
         ],
       },
       {
@@ -202,7 +204,7 @@ const it = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         title: 'Limiti noti',
         html: [
           'Il sito non è ancora stato provato con i lettori di schermo più diffusi né su un’ampia varietà di telefoni e tablet.',
-          'L’albero della pagina iniziale e le copertine degli articoli sono decorativi: non contengono informazioni e sono nascosti alle tecnologie assistive.',
+          `Il film dell’albero nella pagina iniziale, le fotografie d’atmosfera${site.blogPublished ? ' e le copertine degli articoli' : ''} sono decorativi: non contengono informazioni e sono nascosti alle tecnologie assistive.`,
         ],
       },
       {
@@ -300,7 +302,9 @@ const en = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         title: 'What this website is for',
         html: [
           'The website presents the practice and its professional activity: training, experience, the kinds of therapy offered and contact details. The information is given according to the criteria of transparency and truthfulness that the Code of Ethics requires.',
-          'The articles are for information. They do not replace a session, an assessment or a diagnosis, and they are not advice about your personal situation. Each article lists its sources and the date it was checked.',
+          ...(site.blogPublished
+            ? ['The articles are for information. They do not replace a session, an assessment or a diagnosis, and they are not advice about your personal situation. Each article lists its sources and the date it was checked.']
+            : []),
           'The website does not publish patient testimonials and does not promise results.',
         ],
       },
@@ -332,7 +336,7 @@ const en = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         id: 'links',
         title: 'Links to other websites',
         html: [
-          'The articles link to their sources (public bodies, guidelines, professional orders) and some pages link to WhatsApp and OpenStreetMap. Those sites are run by others, with their own content and privacy notices: the owner is not responsible for them.',
+          `${site.blogPublished ? 'The articles link to their sources (public bodies, guidelines, professional orders). ' : ''}Some pages link to WhatsApp, to OpenStreetMap and, for directions, to Google Maps, Apple Maps and Waze. Those services are run by others, with their own content and privacy notices: the owner is not responsible for them.`,
         ],
       },
       {
@@ -376,7 +380,7 @@ const en = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         id: 'third-parties',
         title: 'Links to outside services',
         html: [
-          'Some links open services run by others: WhatsApp, the OpenStreetMap map, the websites of the sources cited in the articles. Those services may use their own cookies, but only after you choose to open them; their own notices apply.',
+          `Some links open services run by others: WhatsApp, the OpenStreetMap map, directions in Google Maps, Apple Maps and Waze${site.blogPublished ? ', the websites of the sources cited in the articles' : ''}. Those services may use their own cookies, but only after you choose to open them; their own notices apply.`,
         ],
       },
       {
@@ -428,7 +432,7 @@ const en = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         title: 'Known limits',
         html: [
           'The website has not yet been tried with the most common screen readers, nor on a wide range of phones and tablets.',
-          'The tree on the home page and the article covers are decorative: they carry no information and are hidden from assistive technology.',
+          `The film of the tree on the home page, the atmospheric photographs${site.blogPublished ? ' and the article covers' : ''} are decorative: they carry no information and are hidden from assistive technology.`,
         ],
       },
       {

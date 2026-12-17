@@ -315,3 +315,35 @@ html.motion-off *::after {
     scroll-padding-bottom: calc(var(--bar-h) + 0.75rem);
   }
 }
+
+/* ---------- Print and "save as PDF" ----------
+   Entrances are driven by scrolling: on paper everything is simply there. */
+@media print {
+  html.reveal-ready [data-reveal],
+  html.reveal-ready [data-reveal] * {
+    opacity: 1 !important;
+    translate: none !important;
+    clip-path: none !important;
+    transition: none !important;
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  .site-header,
+  header {
+    position: static !important;
+  }
+
+  .action-bar,
+  [data-action-bar],
+  [data-hero-controls],
+  [data-motion-global],
+  dialog {
+    display: none !important;
+  }
+
+  body {
+    padding-bottom: 0 !important;
+    background: #fff !important;
+  }
+}

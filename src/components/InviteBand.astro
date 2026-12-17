@@ -1,0 +1,45 @@
+---
+// La chiusura delle pagine interne: una frase in corsivo e l'invito al primo
+// colloquio. Dopo viene "Continua da qui" e il piè di pagina: ogni pagina
+// interna finisce allo stesso modo. (Il modulo di contatto completo sta solo
+// nella home e nella pagina Contatti.)
+import Invite from './Invite.astro';
+import type { Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  /** La frase a sinistra. */
+  voice: string;
+  /** Da dove si arriva: compila già la richiesta. */
+  context?: { area?: string; percorso?: string; per?: string };
+}
+
+const { lang, voice, context } = Astro.props;
+---
+
+<section class="section section--ruled invite-band" aria-labelledby="invito-title">
+  <div class="wrap cols">
+    <h2 class="voice" id="invito-title" data-reveal>{voice}</h2>
+    <div class="act" data-reveal style="--i:1">
+      <Invite lang={lang} context={context} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .voice {
+    max-width: 16ch;
+    font-size: clamp(1.9rem, 3.4vw, 2.7rem);
+    line-height: 1.16;
+  }
+
+  .act {
+    align-self: center;
+  }
+
+  @media (max-width: 860px) {
+    .voice {
+      max-width: 22ch;
+    }
+  }
+</style>

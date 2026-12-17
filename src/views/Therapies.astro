@@ -3,15 +3,15 @@
 // per sezione (testo, dati pratici, invito al primo colloquio) e, una volta
 // sola, la nota sulla detrazione fiscale.
 import Base from '../layouts/Base.astro';
-import Contact from '../components/Contact.astro';
-import Invite from '../components/Invite.astro';
+import InviteBand from '../components/InviteBand.astro';
 import NextSteps from '../components/NextSteps.astro';
 import PageHero from '../components/PageHero.astro';
 import Todo from '../components/Todo.astro';
 import { site } from '../data/site';
-import { knownTints, taxSourceUrl, therapyDetails, therapyTodo } from '../data/therapy-details';
+import { taxSourceUrl, therapyDetails, therapyTodo } from '../data/therapy-details';
 import { getContent } from '../i18n/content';
-import { articlePath, path, routes, type Lang } from '../i18n';
+import { appointmentHref, articlePath, path, routes, type Lang } from '../i18n';
+import { ui } from '../i18n/ui';
 import { more } from '../i18n/more';
 import { getArticles, slugOf } from '../lib/blog';
 import { breadcrumbSchema } from '../lib/seo';
@@ -26,6 +26,10 @@ const { t, terapie } = getContent(lang);
 const p = t.therapies;
 const d = therapyDetails(lang);
 const f = more(lang).footer;
+const u = ui(lang);
+// La frase che chiude la pagina, dalle parole della home ("Non sai quale percorso fa per te?
+// Lo capiamo insieme nel primo colloquio.").
+const closing = typo({ it: 'Lo capiamo insieme, nel primo colloquio.', en: 'We work it out together, in the first session.' }[lang]);
 
 // Una riga con un dato dello studio si vede se il dato c'è in site.ts, oppure
 // se i segnaposto [DA COMPLETARE: …] sono attivi. Mai un valore inventato.
@@ -72,7 +76,6 @@ const schema = [
       const detail = d.details[item.id];
       // Il segno colorato accanto al titolo: solo se la tinta del percorso è
       // una di quelle delle aree. Una tinta per percorso, mai colore del testo.
-      const tint = knownTints.includes(item.tint) ? `tint-${item.tint}` : null;
       return (
         <section
           class:list={['section', index > 0 && 'section--ruled', 'therapy']}
@@ -81,7 +84,6 @@ const schema = [
         >
           <div class="wrap cols">
             <div class="therapy-head" data-reveal>
-              {tint && <span class:list={['marker', tint]} aria-hidden="true" />}
               <h2 id={`${item.id}-title`}>{item.title}</h2>
               <p class="summary">{item.summary}</p>
             </div>
@@ -155,8 +157,10 @@ const schema = [
                 </dl>
               </div>
 
+              <!-- Un collegamento sobrio per ogni percorso (apre la richiesta già compilata);
+                   l'invito completo sta una volta sola, in fondo alla pagina. -->
               <div class="act" data-reveal>
-                <Invite lang={lang} context={{ percorso: item.id }} />
+                <a class="arrow-link" href={appointmentHref(lang, { percorso: item.id })} data-appointment>{u.request}</a>
               </div>
 
               {article && (
@@ -187,9 +191,9 @@ const schema = [
     </div>
   </section>
 
-  <NextSteps lang={lang} steps={['about', 'blog', 'explorer', 'contact']} />
+  <InviteBand lang={lang} voice={closing} />
 
-  <Contact lang={lang} />
+  <NextSteps lang={lang} steps={['about', 'blog', 'explorer', 'contact']} deep />
 </Base>
 
 <style>
@@ -274,16 +278,6 @@ const schema = [
   }
 
   /* Il segno del percorso: un piccolo rettangolo piatto nella tinta dell'area. */
-  .marker {
-    display: block;
-    width: 2.75rem;
-    height: 0.625rem;
-    margin-bottom: 1.25rem;
-    background: var(--tint);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-s);
-  }
-
   /* ---------- In pratica: i dati del percorso, con filetti ---------- */
 
   .practical {

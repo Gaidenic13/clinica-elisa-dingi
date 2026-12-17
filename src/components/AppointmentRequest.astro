@@ -565,12 +565,15 @@ const config = {
       }
 
       /** Il testo del messaggio: solo le righe a cui è stata data una risposta. */
-      function compose(a) {
+      // "brief": senza l'area e il percorso. Serve per WhatsApp, dove il testo viaggia nell'indirizzo
+      // del collegamento e raggiunge il servizio già all'apertura: lì non deve esserci nulla che
+      // riguardi la salute. Per email il testo resta nell'app di posta di chi scrive.
+      function compose(a, brief) {
         var m = cfg.message;
         var lines = [];
         if (a.per) lines.push(fill(m.per, msgOf(a.per)));
-        if (a.area) lines.push(fill(m.area, msgOf(a.area)));
-        if (a.percorso) lines.push(fill(m.percorso, msgOf(a.percorso)));
+        if (a.area && !brief) lines.push(fill(m.area, msgOf(a.area)));
+        if (a.percorso && !brief) lines.push(fill(m.percorso, msgOf(a.percorso)));
         if (a.giorni.length) lines.push(fill(m.giorni, a.giorni.map(msgOf).join(', ')));
         if (a.fasce.length) lines.push(fill(m.fasce, a.fasce.map(msgOf).join(', ')));
         if (a.da) lines.push(fill(m.da, a.da));
@@ -605,7 +608,7 @@ const config = {
 
         // I due collegamenti di invio portano il messaggio nell'app di chi scrive.
         var text = compose(a);
-        root.querySelector('[data-ar-send="whatsapp"]').href = cfg.whatsapp + '?text=' + encodeURIComponent(text);
+        root.querySelector('[data-ar-send="whatsapp"]').href = cfg.whatsapp + '?text=' + encodeURIComponent(compose(a, true));
         root.querySelector('[data-ar-send="email"]').href =
           'mailto:' +
           cfg.email +

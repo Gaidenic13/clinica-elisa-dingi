@@ -135,7 +135,7 @@ export const it = typo({
     rootTitle: 'Tutte le aree',
     rootIntro: 'Non c’è un punto giusto da cui partire.',
     rootText:
-      'Entra nella bolla che senti più vicina e avvicinati un passo alla volta. Puoi tornare indietro quando vuoi.',
+      'Scegli l’area che senti più vicina e avvicinati un passo alla volta. Puoi tornare indietro quando vuoi.',
     // Accanto al menu: l'etichetta, la piccola legenda (i numeri arrivano dai dati) e la nota sulle immagini.
     rootLabel: 'Aree di intervento',
     rootCount: 'punti di partenza',
@@ -147,6 +147,7 @@ export const it = typo({
     deeper: 'Approfondisci',
     steps: ['Come può farsi sentire', 'Come lavoriamo insieme', 'Il primo passo'],
     signalsNote: 'Ogni persona è diversa: non serve riconoscersi in tutto, né avere una diagnosi.',
+    medicalNote: 'Se ci sono sintomi fisici, parlane anche con il tuo medico: è importante escludere prima una causa organica.',
     pathsLink: 'Scopri i percorsi di terapia',
     next: 'Continua:',
     call: 'Chiama ora',

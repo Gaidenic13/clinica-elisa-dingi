@@ -2,9 +2,8 @@
 // "Mi presento": chi è la dottoressa, i titoli (linea del tempo), l'esperienza
 // professionale anno per anno e, in fondo al testo, l'invito al primo colloquio.
 import Base from '../layouts/Base.astro';
-import Contact from '../components/Contact.astro';
 import CredentialTimeline from '../components/CredentialTimeline.astro';
-import Invite from '../components/Invite.astro';
+import InviteBand from '../components/InviteBand.astro';
 import NextSteps from '../components/NextSteps.astro';
 import PageHero from '../components/PageHero.astro';
 import Portrait from '../components/Portrait.astro';
@@ -68,18 +67,9 @@ const schema = [
   </section>
 
   <!-- Il testo finisce con un invito: il primo colloquio, oppure una telefonata. -->
-  <section class="section section--ruled invite" aria-labelledby="invito-title">
-    <div class="wrap cols">
-      <h2 class="voice" id="invito-title" data-reveal>{voice}</h2>
-      <div class="invite-act" data-reveal style="--i:1">
-        <Invite lang={lang} />
-      </div>
-    </div>
-  </section>
+  <InviteBand lang={lang} voice={voice} />
 
-  <NextSteps lang={lang} steps={['therapies', 'blog', 'explorer', 'contact']} />
-
-  <Contact lang={lang} />
+  <NextSteps lang={lang} steps={['therapies', 'blog', 'explorer', 'contact']} deep />
 </Base>
 
 <style>
@@ -135,24 +125,11 @@ const schema = [
 
   /* ---------- Invito ---------- */
 
-  .invite .voice {
-    max-width: 16ch;
-    font-size: clamp(1.9rem, 3.4vw, 2.7rem);
-    line-height: 1.16;
-  }
-
-  .invite-act {
-    align-self: center;
-  }
-
   @media (max-width: 860px) {
     .sticky {
       position: static;
     }
 
-    .invite .voice {
-      max-width: 22ch;
-    }
   }
 
   @media (max-width: 520px) {

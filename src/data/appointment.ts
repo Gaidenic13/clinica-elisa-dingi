@@ -135,7 +135,7 @@ const it = {
     sendWhatsapp: 'Invia con WhatsApp',
     sendEmail: 'Invia per email',
     privacy: 'Privacy',
-    ownApp: 'Il messaggio si apre nella tua app, dove puoi ancora cambiarlo, e parte solo quando premi «Invia» lì.',
+    ownApp: 'Il messaggio si apre nella tua app, dove puoi ancora cambiarlo: arriva allo studio solo quando premi «Invia» lì. Su WhatsApp parte senza l’area e il percorso che hai indicato: puoi aggiungerli tu, oppure dirli a voce.',
     sent: {
       whatsapp: 'Il messaggio è pronto in WhatsApp: per inviarlo premi «Invia» lì.',
       email: 'Il messaggio è pronto nella tua app di posta: per inviarlo premi «Invia» lì.',
@@ -321,7 +321,7 @@ const en: typeof it = {
     sendWhatsapp: 'Send with WhatsApp',
     sendEmail: 'Send by email',
     privacy: 'Privacy',
-    ownApp: 'The message opens in your own app, where you can still change it, and is sent only when you press “Send” there.',
+    ownApp: 'The message opens in your own app, where you can still change it: it reaches the practice only when you press “Send” there. On WhatsApp it leaves out the area and the therapy you chose: you can add them yourself, or say them in person. The practice works in Italian: if you need another language, ask in your message.',
     sent: {
       whatsapp: 'Your message is ready in WhatsApp: press “Send” there to send it.',
       email: 'Your message is ready in your email app: press “Send” there to send it.',
