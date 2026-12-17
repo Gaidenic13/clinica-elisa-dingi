@@ -38,7 +38,7 @@ const items = steps
 <section class:list={['section', 'section--ruled', 'next', deep && 'section--deep']} aria-labelledby="continua-title">
   <div class="wrap">
     <h2 class="label" id="continua-title">{m.title}</h2>
-    <ul>
+    <ul style={`--cols: ${items.length}`}>
       {
         items.map((step) => (
           <li>
@@ -63,7 +63,8 @@ const items = steps
 
   ul {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* Tante colonne quante sono le destinazioni: due quando il blog è spento. */
+    grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
     margin: 0;
     padding: 0;
     list-style: none;

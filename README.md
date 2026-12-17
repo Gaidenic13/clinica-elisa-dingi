@@ -105,7 +105,9 @@ What only the practice can do, after the domain points here:
 
 ## Switches in `src/data/site.ts`
 
-- `blogPublished`: when `false`, no blog page is built and the menu shows no "Articoli".
+- `blogPublished`: when `false`, no blog page is built and the menu shows no "Articoli". **Currently
+  `false`** (switched off on 17 December 2026): the three `/blog/` rows in the table above are not built.
+  The articles stay in `src/content/blog/`; setting the switch back to `true` restores them.
 - `articlesReviewed`: set to `true` only when Dott.ssa Dingi has read and approved the articles. Until
   then they are signed by the practice, not by her, and no "clinical review" line appears.
 

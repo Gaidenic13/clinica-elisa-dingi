@@ -40,8 +40,10 @@ export const site = {
   // quando esistono: finiscono nei dati strutturati come "sameAs".
   profiles: [] as string[],
 
-  // Il blog compare nel sito solo quando questo valore è true.
-  blogPublished: true,
+  // Il blog compare nel sito solo quando questo valore è true. Spento il
+  // 17.12.2026: gli articoli restano in src/content/blog e tornano online
+  // rimettendo true.
+  blogPublished: false,
 
   // Diventa true quando la Dott.ssa Dingi ha letto e approvato gli articoli:
   // solo allora compare la riga "Revisione clinica" e lei figura come revisore

@@ -70,7 +70,9 @@ const it = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         title: 'A che cosa serve questo sito',
         html: [
           'Il sito presenta lo studio e l’attività professionale: formazione, esperienza, percorsi proposti e contatti. Le informazioni sono date secondo criteri di trasparenza e veridicità, come richiede il Codice Deontologico.',
-          'Gli articoli hanno scopo informativo. Non sostituiscono un colloquio, una valutazione o una diagnosi e non sono un consiglio rivolto alla tua situazione personale. Ogni articolo indica le fonti e la data in cui è stato verificato.',
+          ...(site.blogPublished
+            ? ['Gli articoli hanno scopo informativo. Non sostituiscono un colloquio, una valutazione o una diagnosi e non sono un consiglio rivolto alla tua situazione personale. Ogni articolo indica le fonti e la data in cui è stato verificato.']
+            : []),
           'Il sito non pubblica testimonianze di pazienti e non promette risultati.',
         ],
       },
@@ -94,14 +96,18 @@ const it = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         title: 'Testi e immagini',
         html: [
           'I testi e l’impostazione grafica del sito appartengono alla titolare. È possibile citarne brevi parti indicando la fonte e il collegamento alla pagina; ogni altro utilizzo richiede un’autorizzazione scritta.',
-          'Le due fotografie di paesaggio sono di Jonny Gios e di Nikola Tomašić, pubblicate su Unsplash con licenza Unsplash. Le copertine degli articoli e l’albero della pagina iniziale sono disegni generati per questo sito.',
+          site.blogPublished
+            ? 'Le due fotografie di paesaggio sono di Jonny Gios e di Nikola Tomašić, pubblicate su Unsplash con licenza Unsplash. Le copertine degli articoli e l’albero della pagina iniziale sono disegni generati per questo sito.'
+            : 'Le due fotografie di paesaggio sono di Jonny Gios e di Nikola Tomašić, pubblicate su Unsplash con licenza Unsplash. L’albero della pagina iniziale è un disegno generato per questo sito.',
         ],
       },
       {
         id: 'collegamenti',
         title: 'Collegamenti ad altri siti',
         html: [
-          'Gli articoli rimandano alle fonti (enti pubblici, linee guida, ordini professionali) e alcune pagine rimandano a WhatsApp e a OpenStreetMap. Questi siti sono gestiti da altri soggetti, con i propri contenuti e le proprie informative: la titolare non ne è responsabile.',
+          site.blogPublished
+            ? 'Gli articoli rimandano alle fonti (enti pubblici, linee guida, ordini professionali) e alcune pagine rimandano a WhatsApp e a OpenStreetMap. Questi siti sono gestiti da altri soggetti, con i propri contenuti e le proprie informative: la titolare non ne è responsabile.'
+            : 'Alcune pagine rimandano a WhatsApp e a OpenStreetMap. Questi siti sono gestiti da altri soggetti, con i propri contenuti e le proprie informative: la titolare non ne è responsabile.',
         ],
       },
       {
@@ -144,7 +150,9 @@ const it = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         id: 'terze-parti',
         title: 'Collegamenti a servizi esterni',
         html: [
-          'Alcuni collegamenti aprono servizi gestiti da altri: WhatsApp, la mappa di OpenStreetMap, i siti delle fonti citate negli articoli. Questi servizi possono usare cookie propri, ma solo dopo che hai scelto di aprirli; valgono le loro informative.',
+          site.blogPublished
+            ? 'Alcuni collegamenti aprono servizi gestiti da altri: WhatsApp, la mappa di OpenStreetMap, i siti delle fonti citate negli articoli. Questi servizi possono usare cookie propri, ma solo dopo che hai scelto di aprirli; valgono le loro informative.'
+            : 'Alcuni collegamenti aprono servizi gestiti da altri: WhatsApp e la mappa di OpenStreetMap. Questi servizi possono usare cookie propri, ma solo dopo che hai scelto di aprirli; valgono le loro informative.',
         ],
       },
       {
@@ -196,7 +204,9 @@ const it = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         title: 'Limiti noti',
         html: [
           'Il sito non è ancora stato provato con i lettori di schermo più diffusi né su un’ampia varietà di telefoni e tablet.',
-          'L’albero della pagina iniziale e le copertine degli articoli sono decorativi: non contengono informazioni e sono nascosti alle tecnologie assistive.',
+          site.blogPublished
+            ? 'L’albero della pagina iniziale e le copertine degli articoli sono decorativi: non contengono informazioni e sono nascosti alle tecnologie assistive.'
+            : 'L’albero della pagina iniziale è decorativo: non contiene informazioni ed è nascosto alle tecnologie assistive.',
         ],
       },
       {
@@ -294,7 +304,9 @@ const en = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         title: 'What this website is for',
         html: [
           'The website presents the practice and its professional activity: training, experience, the kinds of therapy offered and contact details. The information is given according to the criteria of transparency and truthfulness that the Code of Ethics requires.',
-          'The articles are for information. They do not replace a session, an assessment or a diagnosis, and they are not advice about your personal situation. Each article lists its sources and the date it was checked.',
+          ...(site.blogPublished
+            ? ['The articles are for information. They do not replace a session, an assessment or a diagnosis, and they are not advice about your personal situation. Each article lists its sources and the date it was checked.']
+            : []),
           'The website does not publish patient testimonials and does not promise results.',
         ],
       },
@@ -318,14 +330,18 @@ const en = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         title: 'Text and images',
         html: [
           'The text and the design of the website belong to the owner. Short passages may be quoted with the source and a link to the page; any other use requires written permission.',
-          'The two landscape photographs are by Jonny Gios and Nikola Tomašić, published on Unsplash under the Unsplash License. The article covers and the tree on the home page are drawings generated for this website.',
+          site.blogPublished
+            ? 'The two landscape photographs are by Jonny Gios and Nikola Tomašić, published on Unsplash under the Unsplash License. The article covers and the tree on the home page are drawings generated for this website.'
+            : 'The two landscape photographs are by Jonny Gios and Nikola Tomašić, published on Unsplash under the Unsplash License. The tree on the home page is a drawing generated for this website.',
         ],
       },
       {
         id: 'links',
         title: 'Links to other websites',
         html: [
-          'The articles link to their sources (public bodies, guidelines, professional orders) and some pages link to WhatsApp and OpenStreetMap. Those sites are run by others, with their own content and privacy notices: the owner is not responsible for them.',
+          site.blogPublished
+            ? 'The articles link to their sources (public bodies, guidelines, professional orders) and some pages link to WhatsApp and OpenStreetMap. Those sites are run by others, with their own content and privacy notices: the owner is not responsible for them.'
+            : 'Some pages link to WhatsApp and OpenStreetMap. Those sites are run by others, with their own content and privacy notices: the owner is not responsible for them.',
         ],
       },
       {
@@ -368,7 +384,9 @@ const en = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         id: 'third-parties',
         title: 'Links to outside services',
         html: [
-          'Some links open services run by others: WhatsApp, the OpenStreetMap map, the websites of the sources cited in the articles. Those services may use their own cookies, but only after you choose to open them; their own notices apply.',
+          site.blogPublished
+            ? 'Some links open services run by others: WhatsApp, the OpenStreetMap map, the websites of the sources cited in the articles. Those services may use their own cookies, but only after you choose to open them; their own notices apply.'
+            : 'Some links open services run by others: WhatsApp and the OpenStreetMap map. Those services may use their own cookies, but only after you choose to open them; their own notices apply.',
         ],
       },
       {
@@ -420,7 +438,9 @@ const en = (): Record<'legal' | 'cookies' | 'accessibility' | 'urgent', Doc> => 
         title: 'Known limits',
         html: [
           'The website has not yet been tried with the most common screen readers, nor on a wide range of phones and tablets.',
-          'The tree on the home page and the article covers are decorative: they carry no information and are hidden from assistive technology.',
+          site.blogPublished
+            ? 'The tree on the home page and the article covers are decorative: they carry no information and are hidden from assistive technology.'
+            : 'The tree on the home page is decorative: it carries no information and is hidden from assistive technology.',
         ],
       },
       {
