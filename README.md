@@ -143,7 +143,12 @@ What only the practice can do, after the domain points here:
 - `showPlaceholders`: while `true`, every fact that is still missing shows on the page as
   `[DA COMPLETARE: …]`. Fill the fields listed just above it in `site.ts` (hours, fees, session
   length, online sessions, languages, entrance, transport, parking, Albo number) and then set it to
-  `false`. **It must be `false`, or every field filled in, before the redesign goes live.**
+  `false`. **It must be `false`, or every field filled in, before the domain points to this site.**
+- `linkPreviewBase`: the address the link preview uses (`og:image`, `og:url`) when someone pastes a
+  link into a chat or a social network. While the domain still points to the previous site it is the
+  Vercel address, because the preview picture does not exist on the domain yet. **Set it to `''` once
+  the domain points here**: the preview then uses the domain. The canonical address, `hreflang`, the
+  sitemap and the structured data always use the domain.
 
 ## To do before going live
 
@@ -160,6 +165,8 @@ What only the practice can do, after the domain points here:
 - [ ] Point the domain to Vercel in the Wix DNS panel: A record for `psicologadingi.com` →
       `216.198.79.1` (remove the three Wix A records), CNAME for `www` → `cname.vercel-dns.com`. Leave
       the MX record (`mail.register.it`) and the nameservers as they are, or email stops working.
+- [ ] Right after the domain points here: set `linkPreviewBase` to `''` in `src/data/site.ts` and
+      publish, so link previews use the domain.
 - [ ] A higher-quality portrait, if available (the current one is a phone photo from the previous site).
 - [ ] Fill the missing facts in `src/data/site.ts` (see `showPlaceholders`), add a real photo of the
       entrance, and check that the map pin is on the real entrance (`pinChecked` in `src/data/studio.ts`).

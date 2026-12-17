@@ -5,6 +5,12 @@
 
 export const site = {
   url: 'https://psicologadingi.com',
+  // Dove il sito risponde davvero oggi. Finché il dominio punta ancora al
+  // vecchio sito, l'anteprima dei link incollati in chat e sui social
+  // (og:image e og:url) usa questo indirizzo: sul dominio l'immagine non c'è
+  // ancora. Quando il dominio punta qui, lasciare vuoto (''): l'anteprima
+  // torna a usare `url`.
+  linkPreviewBase: 'https://clinica-elisa-dingi.vercel.app',
   name: 'Dott.ssa Elisa Dingi',
   personName: 'Elisa Dingi',
   honorific: 'Dott.ssa',
